@@ -19,7 +19,13 @@ import { expect, test } from '@playwright/test'
 
 import { legendsHtml, walkAt, walkRowsKeyHtml } from '../../src/overlays'
 
-import type { Graph, GraphSpec, WalkSpec } from '@jbrowse/bandage-core'
+import type {
+  ColorChannel,
+  Graph,
+  GraphSpec,
+  NodeField,
+  WalkSpec,
+} from '@jbrowse/bandage-core'
 
 const resolvedOn = (spec: GraphSpec, graph: Graph) =>
   resolveGraphSpec(spec, graph).spec ?? spec
@@ -91,6 +97,7 @@ function legendAt(
   reference = 'ref#0#chr',
   smallSites = false,
   zoom = 1,
+  color: ColorChannel<NodeField> = { value: UNIFORM_COLOR },
 ) {
   const graph = loadGraph(gfa, 'cut', { referencePath: reference })
   const layout = layoutModeByValue('ordered').run(graph, undefined)!
@@ -102,7 +109,7 @@ function legendAt(
     {
       nodes: {
         encoding: {
-          color: { value: UNIFORM_COLOR },
+          color,
           strokeWidth: { field: 'depth', scale: { type: 'sqrt' } },
         },
       },
@@ -220,4 +227,14 @@ test("a hovered node on a lifted walk reads as its stretch of the walk's contig,
   expect(thread.members).toEqual(['ref#0#chr'])
   const on = folded.nodes.find(node => thread.nodeIds.has(node.id))!
   expect(walkAt(thread, on)).toBeUndefined()
+})
+
+test('the legend keys nodes coloured by depth as a bar of their colours, named by the field and its range', () => {
+  const legend = legendAt(1200, [], SKIP, 'ref#0#chr', false, 1, {
+    field: 'depth',
+  })
+  expect(legend).toMatch(
+    /<div class="legend key-node-color">.*?<div class="swatch walk scale" style="background:linear-gradient.*?<span>nodes by depth<\/span><\/div><div class="walk-at">1 to 2<\/div>/,
+  )
+  expect(legendAt(1200)).not.toContain('key-node-color')
 })
