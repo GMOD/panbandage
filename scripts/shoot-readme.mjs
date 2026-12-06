@@ -108,6 +108,18 @@ const FIGURES = {
     spec: example('ecoli_rgfa_slice.gfa'),
     size: [1400, 800],
   },
+  ecoli_no_genes: {
+    spec: example('ecoli_rgfa_slice.gfa', { genes: { show: false } }),
+    size: [1400, 800],
+  },
+  // a gene file opened with File → Open genes…, then one of its genes found
+  // by name and the node under it selected
+  ecoli_own_genes: {
+    spec: example('ecoli_rgfa_slice.gfa'),
+    size: [1400, 800],
+    genes: 'examples/ecoli_hya_operon.gff3',
+    gene: 'hyaB',
+  },
   assembly_graph: {
     spec: example('assembly_graph.gfa', {
       nodes: {
@@ -146,7 +158,9 @@ const browser = await launch({
   headless: true,
 })
 try {
-  for (const [name, { spec, size, strip }] of Object.entries(FIGURES)) {
+  for (const [name, { spec, size, strip, genes, gene }] of Object.entries(
+    FIGURES,
+  )) {
     if (names.length && !names.includes(name)) {
       continue
     }
@@ -187,6 +201,26 @@ try {
         box.x + box.width * strip.along,
         box.y + rows[strip.row],
       )
+      await sleep(300)
+    }
+    if (genes) {
+      const picker = await page.$('input[aria-label="Genes file"]')
+      await picker.uploadFile(genes)
+      await page.waitForFunction(
+        file => document.querySelector('#legends')?.textContent.includes(file),
+        {},
+        genes.slice(genes.lastIndexOf('/') + 1),
+      )
+    }
+    if (gene) {
+      await page.keyboard.press('g')
+      await page.keyboard.type(gene)
+      await page.keyboard.press('Enter')
+      await sleep(1500)
+      const pane = await (await page.$('#pane')).boundingBox()
+      await page.mouse.click(pane.x + pane.width / 2, pane.y + pane.height / 2)
+      await sleep(800)
+      await page.mouse.move(0, size[1] - 1)
       await sleep(300)
     }
     await page.screenshot({ path: `img/${name}.png` })

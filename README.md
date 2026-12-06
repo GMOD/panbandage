@@ -19,6 +19,31 @@ holds many genomes, each haplotype as a walk through the segments, so where
 genomes differ their walks take different branches. panbandage opens these and
 the de novo assembly graphs [Bandage](https://github.com/rrwick/Bandage) draws.
 
+## Genes
+
+![An E. coli graph with a gene file opened: six genes outlined in gold and listed for the selected node](img/ecoli_own_genes.png)
+
+panbandage draws gene annotations on the graph's reference:
+
+- A gold outline rings each node an exon overlaps, with the gene's name beside
+  it
+- A node's hover and its details list the genes it overlaps
+- Pressing `g` and typing a gene's name frames that gene
+- In walk rows, each haplotype's bar is boxed with the genes annotated on that
+  haplotype's own assembly
+
+There are two ways to get them:
+
+- **Automatically.** For a reference panbandage recognises, such as GRCh38 or E.
+  coli K-12, it reads the gene track of that assembly from a JBrowse hub. File →
+  Choose reference genome… picks the assembly where it finds none
+- **From your own file.** File → Open genes… reads a GFF3, GTF or BED file,
+  plain or gzipped, whose sequence names match the graph's. The file's genes
+  take the place of the gene track while that graph is open. A shared link does
+  not hold the file
+
+[Genes in the user guide](docs/guide.md#genes) has a worked example.
+
 ## Loading your own data
 
 ### GFA
@@ -81,6 +106,8 @@ the same way as a walk file: paste its url into File → Open and type a region.
 </tr>
 </table>
 
+The genes in these figures were read automatically: RefSeq's genes for GRCh38
+from the HPRC portal's hub, and RefSeq's for E. coli K-12 from its GenArk hub.
 More in [the gallery](docs/gallery.md).
 
 ## See also

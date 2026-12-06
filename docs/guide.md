@@ -143,27 +143,114 @@ The address holds the walks and the facet in its spec:
 
 ## Genes
 
-panbandage draws genes along the reference nodes, with exons dark and each
-gene's name beside it. Hover a name for the span and strand. Genes appear in the
-force-directed, anchored, ordered and sample-row layouts, and on walk rows.
+panbandage draws genes on the nodes of the graph's reference, so a bubble or a
+loop can be read against the genes it lies in.
 
-- **Which assembly:** a graph's reference sample has a name such as
+![An E. coli graph with a gene file opened: the hya operon's six genes outlined in gold, hyaB found by name, and the node under it listing them](../img/ecoli_own_genes.png)
+
+### What genes add to a drawing
+
+- **On the drawing,** a gold outline rings each reference node an exon overlaps,
+  and the gene's name is written beside it in a gold box. Hovering a name gives
+  the gene's span and strand. The last row of the key says which file or track
+  the genes were read from, such as `exon, from NCBI RefSeq genes (hg38)`
+- **In a node's hover and details,** panbandage lists the genes a reference node
+  overlaps: up to three in the hover, and all of them under **Genes** in the
+  details a click opens. For a gene of several exons the line says how many the
+  node overlaps, `2 exons here`, or `intron here` where it overlaps none
+- **Jump to a gene:** press `g`, type a gene's name and press Enter, and the
+  drawing frames that gene. The name has to be a gene that is drawn, typed in
+  full, in any letter case: `hyab` finds `hyaB` and `hya` finds nothing
+- **On walk rows,** each haplotype's bar is boxed with genes from the annotation
+  of that haplotype's own assembly (`HG00097#1`), where the hub has one. The
+  HPRC portal has one for every release 2 haplotype. Click a bar for a link to
+  that span in JBrowse
+- **Layouts:** genes are drawn in the force-directed, anchored, ordered and
+  sample-row layouts and on walk rows. The tube maps draw none
+
+View → **Genes** turns them off and on. The row is greyed, with the reason under
+it, in a tube map and where panbandage has no genes to draw, and it is absent
+for a graph with no reference.
+
+### Genes for a reference panbandage recognises
+
+- **Most graphs need no setup.** A graph's reference sample has a name such as
   `GRCh38#0#chr6`, and `chr6` exists in every human assembly. The page matches
   the sample to an assembly in its JBrowse hubs by name or alias, then reads
-  that assembly's gene track, so most graphs need no setup
+  that assembly's gene track for the region drawn
 - **When nothing matches,** File → **Choose reference genome…** picks from the
   assemblies whose sequence names fit the reference, or searches every genome on
   genomes.jbrowse.org by name (`thale cress`), GenArk accession
   (`GCF_000005845.2`) or UCSC name (`mm39`). The browser remembers the choice
   for that sample; pick Automatic to forget it
-- **Walk rows:** each bar is boxed with genes from the assembly named for its
-  haplotype (`HG00097#1`), if the hub has one. The HPRC portal has them for
-  every release 2 haplotype. Click a bar for a link to that span in JBrowse
-- **Your own genes:** File → **Open genes…** reads a GFF3 or BED file, plain or
-  gzipped. It needs no assembly, only contig names that match the graph's
-  (`chr6` or `GRCh38#0#chr6`)
+- **An assembly with several gene tracks** adds a **Genes** list to that dialog,
+  to pick which one is drawn
 - **Site setup:** a deployer lists the hubs the page searches in `config.json`;
   see [developing.md](developing.md#gene-hubs)
+
+### Your own gene file
+
+File → **Open genes…** reads a gene file from your computer and draws its genes
+on the graph that is open.
+
+- **Formats:** GFF3, GTF or BED, plain or gzipped. A BED12 line's blocks are the
+  gene's exons
+- **Sequence names:** the file's first column has to name the reference's
+  sequences as the graph does, `chr6` or `GRCh38#0#chr6`, and no assembly has to
+  be chosen. A file with genes on other sequences is refused with a message that
+  names them
+- **The file takes the place of the gene track.** While it is open the drawing,
+  the hover, the details and the jump by name use the file's genes alone, and
+  the key names the file
+- **The file stays until another graph or region is opened.** A reload, or a
+  link you share, goes back to the gene track, since the file is on your
+  computer and is not part of the link
+
+### Worked example: an operon on the E. coli graph
+
+- Open Examples → **E. coli minigraph (rGFA)**. Its reference is K-12, which the
+  page finds in the GenArk hub, so it draws RefSeq's genes for K-12 with no
+  setup:
+
+  ![The E. coli example with the genes of K-12 from the GenArk hub](../img/ecoli_genes.png)
+
+- View → **Genes** turns them off, which leaves the graph alone:
+
+  ![The same graph with View → Genes off](../img/ecoli_no_genes.png)
+
+- Save
+  [ecoli_hya_operon.gff3](https://github.com/GMOD/panbandage/blob/main/examples/ecoli_hya_operon.gff3),
+  a file of the six genes of the hya operon. Its first column is `K12#1#chr`,
+  the name the graph gives K-12's chromosome:
+
+  ```text
+  ##gff-version 3
+  K12#1#chr	RefSeq	gene	1032139	1033257	.	+	.	ID=gene-b0972;Name=hyaA
+  K12#1#chr	RefSeq	gene	1033254	1035047	.	+	.	ID=gene-b0973;Name=hyaB
+  ```
+
+- Choose File → **Open genes…** and pick the file. The drawing now outlines the
+  six genes only, and the key reads `gene, from ecoli_hya_operon.gff3`
+- Press `g`, type `hyaB` and press Enter to frame the gene, then click the node
+  under it. Its details list `hyaA` to `hyaF` under **Genes**, as in the figure
+  at the top of this section
+
+### Limitations
+
+- View → **Colour** has no scheme that colours nodes by gene
+- The reference's genes are not placed on other haplotypes. A walk row shows the
+  genes annotated on that haplotype's own assembly, or none
+- The tube maps draw no genes
+- A gene file is opened from your computer, not from a url, and a shared link
+  does not hold it
+
+### Genes in a shared link
+
+- Whether View → **Genes** is on
+- The hubs, the assembly chosen for the reference and its names for the graph's
+  sequences, as `genes.data.hubs`, `genes.data.assembly` and
+  `genes.data.contigs` ([link reference](links.md))
+- Not a gene file opened with **Open genes…**
 
 ## Links
 

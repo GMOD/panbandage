@@ -1,0 +1,7 @@
+##gff-version 3
+K12#1#chr	RefSeq	gene	1032139	1033257	.	+	.	ID=gene-b0972;Name=hyaA
+K12#1#chr	RefSeq	gene	1033254	1035047	.	+	.	ID=gene-b0973;Name=hyaB
+K12#1#chr	RefSeq	gene	1035066	1035773	.	+	.	ID=gene-b0974;Name=hyaC
+K12#1#chr	RefSeq	gene	1035770	1036357	.	+	.	ID=gene-b0975;Name=hyaD
+K12#1#chr	RefSeq	gene	1036354	1036752	.	+	.	ID=gene-b0976;Name=hyaE
+K12#1#chr	RefSeq	gene	1036749	1037606	.	+	.	ID=gene-b0977;Name=hyaF

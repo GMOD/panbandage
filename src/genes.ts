@@ -278,7 +278,7 @@ onBindingChange(() => {
 
 const picker = Object.assign(document.createElement('input'), {
   type: 'file',
-  accept: '.gff,.gff3,.bed,.gz,.txt,text/plain',
+  accept: '.gff,.gff3,.gtf,.bed,.gz,.txt,text/plain',
   hidden: true,
 })
 picker.setAttribute('aria-label', 'Genes file')
@@ -291,7 +291,7 @@ async function readGenes(file: File) {
     const text = await gfaText(file)
     const all = genesFromText(text)
     if (all.length === 0) {
-      notify(`${file.name} has no genes in GFF3 or BED`)
+      notify(`${file.name} has no genes in GFF3, GTF or BED`)
       return
     }
     if (state.source !== source || !source || !backbone) {
