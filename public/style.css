@@ -905,6 +905,35 @@ main.faceted #back {
   border-color: var(--muted);
 }
 
+.asked-chips button {
+  position: relative;
+}
+
+.asked-chips button::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 12px;
+  line-height: 17px;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.asked-chips button:hover::after,
+.asked-chips button:focus-visible::after {
+  visibility: visible;
+}
+
 .asked-note {
   margin-top: 3px;
   color: var(--muted);
@@ -1167,6 +1196,11 @@ main.faceted #back {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
+}
+
+.details-actions button.load:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 #details .blocked {

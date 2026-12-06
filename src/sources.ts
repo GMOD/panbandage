@@ -55,7 +55,13 @@ import {
   updateSpec,
 } from './state'
 import { ui } from './ui'
-import { rebuild, showCaption } from './view'
+import {
+  holdPicture,
+  rebuild,
+  releasePicture,
+  scheduleDraw,
+  showCaption,
+} from './view'
 import {
   askWalks,
   askedWalks,
@@ -84,9 +90,20 @@ let liveOpen = 0
 let openAbort: AbortController | undefined
 let openWork: Work | undefined
 
+// the haplotype a Load is reading in full, until its drawing lands
+let loadingNow: string | undefined
+
+export const loadingHaplotype = () => loadingNow
+
+function loaded() {
+  loadingNow = undefined
+  scheduleDraw()
+}
+
 function beginOpen(text: string) {
   openAbort?.abort()
   stopGenes()
+  loadingNow = undefined
   openAbort = new AbortController()
   done(openWork)
   openWork = progress(text)
@@ -190,8 +207,10 @@ type Parsed = ReturnType<typeof loadGraph>
 
 // `declare` is the assembly a link or example says the graph's reference is on,
 // and `along` the path to draw x along, by default the link's `along` parameter;
-// `parsed` is the graph where it was already read from `gfa`, and `drawPast`
-// what Draw anyway does with the graph read, in place of drawing it
+// `parsed` is the graph where it was already read from `gfa`, `drawPast`
+// what Draw anyway does with the graph read, in place of drawing it, and
+// `holds` keeps the picture on screen, with its selected node where the graph
+// still has it, until this graph is laid out
 function openGFA(
   gfa: Source['gfa'],
   {
@@ -210,7 +229,12 @@ function openGFA(
   {
     parsed,
     drawPast,
-  }: { parsed?: Parsed; drawPast?: (graph: Parsed) => void } = {},
+    holds = false,
+  }: {
+    parsed?: Parsed
+    drawPast?: (graph: Parsed) => void
+    holds?: boolean
+  } = {},
 ) {
   askedAlong = ''
   const work = progress('Parsing GFA')
@@ -260,6 +284,12 @@ function openGFA(
       source.region && (!regionPath || graph.referencePath === regionPath)
         ? source.region
         : undefined
+    const selected = state.selectedNode
+    if (holds) {
+      holdPicture()
+    } else {
+      releasePicture()
+    }
     state.read = graph
     state.layout = undefined
     state.stack = []
@@ -267,13 +297,21 @@ function openGFA(
     showTransformed()
     state.walkLayers = takeAskedWalks(graph, walks)
     clearInteraction()
+    state.selectedNode =
+      holds && state.graph?.nodes.some(node => node.id === selected)
+        ? selected
+        : null
     document.title = `${source.name} · panbandage`
     ui.empty.hidden = true
     showCaption()
     loadGenes()
     void relayout(drawing?.said).then(() => {
-      if (state.read === graph && state.layout) {
-        drawing?.drawn()
+      if (state.read === graph) {
+        if (state.layout) {
+          drawing?.drawn()
+        } else {
+          loaded()
+        }
       }
     })
     onOpen?.()
@@ -369,7 +407,15 @@ export async function openGbz(
   )
   const wholeWalks = cutsWholeWalks()
   const lifted = kept.walks?.map(l => l.walk) ?? askedWalks()
+  loadingNow = loading
+  scheduleDraw()
   const previous = abridged()
+  const drawnNow = state.source?.gbz
+  const holds =
+    !!state.layout &&
+    state.stack.length === 0 &&
+    drawnNow?.db === src.db &&
+    drawnNow.region === src.region
   const onScreen = asked ? state.read?.nodes : undefined
   const drawnPast = past !== undefined || (onScreen?.length ?? 0) > nodeLimit
   try {
@@ -400,6 +446,7 @@ export async function openGbz(
       }
     }
     const drawn = () => {
+      loaded()
       const said = asked && next ? landedText(asked, previous, next) : undefined
       if (said) {
         notify(said, false)
@@ -447,6 +494,7 @@ export async function openGbz(
           drawn,
         },
         {
+          holds,
           parsed: reread?.parsed,
           drawPast:
             next && anyHollow(next)
@@ -461,6 +509,9 @@ export async function openGbz(
       )
     }
   } catch (e) {
+    if (live()) {
+      loaded()
+    }
     if (live() && !signal.aborted) {
       fail(readError(e, src.db))
     }
@@ -626,6 +677,7 @@ function cancel() {
   const drawing = !!state.layout
   openAbort?.abort()
   liveOpen++
+  loaded()
   stopLayout()
   idle()
   if (state.graph && !drawing) {

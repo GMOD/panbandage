@@ -243,6 +243,14 @@ test('the details of a stretch the cut chose not to read say only its length was
       '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
   })
   expect(hollowLead(HOLLOW_NODE, hollowCut(true), false)?.action).toBe('')
+  expect(
+    hollowLead(HOLLOW_NODE, hollowCut(true), true, 'IAI39#1')?.action,
+  ).toBe(
+    '<button type="button" class="load" disabled>Loading IAI39#1…</button>',
+  )
+  expect(
+    hollowLead(HOLLOW_NODE, hollowCut(true), true, 'Sakai#1')?.action,
+  ).toContain('Load IAI39#1 in full')
 })
 
 test('the details of a stretch too large to read here say so with its own advice, and not that it was left out to open quickly', () => {

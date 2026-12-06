@@ -9,7 +9,7 @@ import { nodeLink } from './jbrowse'
 import { nodeLinks, ownStrand, placedWalks } from './nodeDetails'
 import { esc } from './overlays'
 import { referenceWindow, targetOf } from './reference'
-import { cutsAgain, loadInFull } from './sources'
+import { cutsAgain, loadInFull, loadingHaplotype } from './sources'
 import {
   abridged,
   current,
@@ -198,7 +198,7 @@ function placeHtml(node: GraphNode) {
 
 function detailsHtml(node: GraphNode) {
   const links = linksOf(state.graph!, node.id)
-  const hollow = hollowLead(node, abridged(), cutsAgain())
+  const hollow = hollowLead(node, abridged(), cutsAgain(), loadingHaplotype())
   const ref = referenceWindow()
   const jbrowse = ref && nodeLink(node, targetOf(ref), ref.contigs)
   return `<header><h2 tabindex="-1">${esc(hollow?.title ?? node.name)}</h2><button type="button" data-close aria-label="Close the node's details">✕</button></header>

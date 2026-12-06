@@ -14,7 +14,7 @@ import {
   spec,
   state,
 } from './state'
-import { fitBesideKey, rebuild } from './view'
+import { fitBesideKey, rebuild, releasePicture } from './view'
 
 import type { Work } from './feedback'
 import type { Graph } from '@jbrowse/bandage-core'
@@ -37,6 +37,7 @@ export async function relayout(said = 'Computing force-directed layout') {
   showTransformed()
   const graph = state.graph
   if (!graph) {
+    releasePicture()
     return
   }
   const request = ++liveLayout
@@ -60,6 +61,7 @@ export async function relayout(said = 'Computing force-directed layout') {
       state.layoutMs = duration
       state.owner = 'fit'
       state.positionsVersion++
+      releasePicture()
       fitBesideKey()
       rebuild()
       if (takeAskedView()) {
@@ -68,6 +70,7 @@ export async function relayout(said = 'Computing force-directed layout') {
     }
   } catch (e) {
     if (!isSuperseded(e) && request === liveLayout) {
+      releasePicture()
       rebuild()
       fail(
         new Error(
@@ -91,4 +94,5 @@ export function rerunLayout() {
 export function stopLayout() {
   liveLayout++
   cancelLayout()
+  releasePicture()
 }

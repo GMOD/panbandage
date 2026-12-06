@@ -501,7 +501,26 @@ function buildOptions(
   }
 }
 
+// While a graph that takes the place of the one drawn waits for its own
+// layout, the picture of the old one stays whole: its drawing, key, labels,
+// gene outlines, details and stats
+let held = false
+
+export function holdPicture() {
+  held = true
+}
+
+export function releasePicture() {
+  held = false
+}
+
 export function rebuild() {
+  if (!held) {
+    buildPicture()
+  }
+}
+
+function buildPicture() {
   const { graph, layout } = state
   renderer.resize(state.width, state.height)
   const change = syncFacets()
@@ -743,16 +762,18 @@ function drawPassBars() {
 }
 
 function draw() {
-  drawBase()
-  drawHover()
-  drawOverlays()
-  drawPassBars()
-  drawFacetTitles()
-  drawInfo()
-  drawStats()
-  afterDraw.forEach(fn => {
-    fn()
-  })
+  if (!held) {
+    drawBase()
+    drawHover()
+    drawOverlays()
+    drawPassBars()
+    drawFacetTitles()
+    drawInfo()
+    drawStats()
+    afterDraw.forEach(fn => {
+      fn()
+    })
+  }
 }
 
 // The selected node, and a node its details name under the pointer, which the

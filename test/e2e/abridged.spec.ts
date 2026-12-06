@@ -106,9 +106,19 @@ test('a load where the link reads none adds its haplotype to a list the link kee
   await page.keyboard.press('Escape')
   const chip = key.getByRole('button', { name: 'Sakai#1 ×' })
   await expect(chip).toHaveAttribute(
-    'title',
+    'data-tip',
     'Show Sakai#1 as length only again',
   )
+  const tipShown = () =>
+    chip.evaluate(el => getComputedStyle(el, '::after').visibility)
+  expect(await tipShown()).toBe('hidden')
+  await chip.hover()
+  expect(await tipShown()).toBe('visible')
+  await page.mouse.move(0, 0)
+  await chip.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  expect(await tipShown()).toBe('visible')
   await chip.click()
   await expect.poll(() => unabridged(page)).toBe('none')
   await expect(key).not.toContainText(ALWAYS)
@@ -349,4 +359,90 @@ test('a selected walk row offers to load its haplotype in full', async ({
   await expect(info).toContainText('6 bp not read yet across the region')
   await info.getByRole('button', { name: LOAD_SAKAI }).click()
   await expect.poll(() => unabridged(page)).toEqual({ only: ['Sakai#1'] })
+})
+
+interface Picture {
+  loading: boolean
+  stats: string
+  key: string
+  details: string
+  disabled: boolean
+}
+
+declare global {
+  interface Window {
+    pictures?: Picture[]
+  }
+}
+
+// Every state of the stats bar, the key and the details from now on, each
+// with whether the page said it was loading
+async function pictureStates(page: Page) {
+  await page.evaluate(() => {
+    const pictures: Picture[] = []
+    window.pictures = pictures
+    const note = () => {
+      const details = document.getElementById('details')!
+      const load = details.querySelector<HTMLButtonElement>('.load')
+      pictures.push({
+        loading: !document.getElementById('loading')!.hidden,
+        stats: document.getElementById('stats')!.textContent,
+        key: document.getElementById('legends')!.textContent,
+        details: details.hidden ? '' : (load?.textContent ?? 'open'),
+        disabled: load?.disabled ?? false,
+      })
+    }
+    for (const id of ['stats', 'legends', 'details', 'loading']) {
+      new MutationObserver(note).observe(document.getElementById(id)!, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+        attributes: true,
+      })
+    }
+  })
+  return () => page.evaluate(() => window.pictures ?? [])
+}
+
+test('through a load the old picture stays whole until the new drawing lands: stats, key and details change together, and the Load says Loading and cannot be clicked', async ({
+  page,
+}) => {
+  await openPage(page, cutOf())
+  await waitForDrawing(page, /55 nodes/)
+  const details = await selectHollow(page, 'Sakai#1#chr')
+  const states = await pictureStates(page)
+  await details.getByRole('button', { name: LOAD_SAKAI }).click()
+  await expect(page.locator('#toast-text')).toHaveText('Loaded Sakai#1 in full')
+  const seen = await states()
+  const during = seen.filter(state => state.loading)
+  // the frame after the click draws the button as loading
+  const said = during.findIndex(state => state.details === 'Loading Sakai#1…')
+  expect(said).toBeGreaterThanOrEqual(0)
+  for (const state of during) {
+    expect(state.stats).toContain('55 nodes')
+    expect(state.key).toContain('2 of 4 haplotypes')
+  }
+  for (const state of during.slice(said)) {
+    expect(state.details).toBe('Loading Sakai#1…')
+    expect(state.disabled).toBe(true)
+  }
+  expect(seen.some(state => state.details === 'Loaded Sakai#1 in full')).toBe(
+    false,
+  )
+  await expect(details).toBeHidden()
+  await expect(page.locator('#legends')).toContainText('1 of 4 haplotypes')
+})
+
+test('a node selected through a load of another haplotype stays selected, its details as the new drawing has it', async ({
+  page,
+}) => {
+  await openPage(page, cutOf())
+  await waitForDrawing(page, /55 nodes/)
+  const details = await selectHollow(page, 'IAI39#1#chr')
+  const title = await details.locator('h2').textContent()
+  await (await loads(page)).filter({ hasText: LOAD_SAKAI }).click()
+  await expect(page.locator('#toast-text')).toHaveText('Loaded Sakai#1 in full')
+  await expect(details).toBeVisible()
+  await expect(details.locator('h2')).toHaveText(title!)
+  await expect(details.getByRole('button', { name: LOAD_IAI39 })).toBeEnabled()
 })

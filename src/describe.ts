@@ -2,6 +2,7 @@ import {
   PLACEMENT_CHOICE_TEXT,
   edgeHoverText,
   formatBp,
+  loadingText,
   panSNContig,
   rowSpan,
   walkRowReadout,
@@ -176,11 +177,14 @@ export function contigSpan(contig: string, start: number, end: number) {
 // What a hollow node's details lead with: whose sequence it stands for and
 // how much, why only its length was read where the cut chose that, where it
 // lies on the haplotype's own contig, then with `loads` the Load, or why none
-// can work here. A GFA file's length-only node, which no cut made, has none.
+// can work here; while `loading` names its haplotype the Load says so and
+// cannot be clicked. A GFA file's length-only node, which no cut made, has
+// none.
 export function hollowLead(
   node: GraphNode,
   abridged: AbridgedCut | undefined,
   loads: boolean,
+  loading?: string,
 ) {
   const hollow = hollowDetails(node, abridged)
   const offer = hollow?.offer
@@ -203,7 +207,9 @@ export function hollowLead(
         }`,
         action:
           loads && !offer.blocked
-            ? `<button type="button" class="load" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
+            ? offer.haplotype === loading
+              ? `<button type="button" class="load" disabled>${esc(loadingText(loading))}</button>`
+              : `<button type="button" class="load" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
             : '',
       }
     : undefined

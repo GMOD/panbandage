@@ -601,7 +601,7 @@ export function askedHtml(asked: AskedChip[], notes: readonly string[]) {
     ? `<div>${ALWAYS_IN_FULL_TEXT}</div><div class="asked-chips">${asked
         .map(
           c =>
-            `<button type="button" ${c.name === undefined ? 'data-forget-all' : `data-forget="${esc(c.name)}"`} title="${esc(c.title)}">${esc(c.text)} ×</button>`,
+            `<button type="button" ${c.name === undefined ? 'data-forget-all' : `data-forget="${esc(c.name)}"`} data-tip="${esc(c.title)}" aria-description="${esc(c.title)}">${esc(c.text)} ×</button>`,
         )
         .join('')}</div>`
     : ''
