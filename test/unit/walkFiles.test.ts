@@ -196,13 +196,13 @@ test('a cut states each walk it left hollow, by haplotype, and every one offers 
     {
       haplotype: 'IAI39#1',
       text: 'Load IAI39#1 in full',
-      detail: '11 bp not read yet',
+      detail: '11 bp not read yet across the region',
       blocked: false,
     },
     {
       haplotype: 'Sakai#1',
       text: 'Load Sakai#1 in full',
-      detail: '6 bp not read yet',
+      detail: '6 bp not read yet across the region',
       blocked: false,
     },
   ])

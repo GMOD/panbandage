@@ -9,7 +9,7 @@ import {
 } from '@jbrowse/bandage-core'
 
 import { HPRC, HPRC_WALKS } from './gbz'
-import { hollowHover } from './hollow'
+import { hollowDetails, hollowHover } from './hollow'
 import { esc } from './overlays'
 
 import type { Recent } from './recent'
@@ -164,4 +164,47 @@ export function rowHtml(row: WalkRow, reference: WalkRow | undefined) {
       ? `<br>${esc(row.axis.contig)}:${(span.start + 1).toLocaleString()}-${span.end.toLocaleString()}`
       : ''
   }`
+}
+
+// A stretch of a contig as a reader types it, 1-based and closed
+export function contigSpan(contig: string, start: number, end: number) {
+  return end - start === 1
+    ? `${contig}:${end.toLocaleString()}`
+    : `${contig}:${(start + 1).toLocaleString()}-${end.toLocaleString()}`
+}
+
+// What a hollow node's details lead with: whose sequence it stands for and
+// how much, why only its length was read where the cut chose that, where it
+// lies on the haplotype's own contig, then with `loads` the Load, or why none
+// can work here. A GFA file's length-only node, which no cut made, has none.
+export function hollowLead(
+  node: GraphNode,
+  abridged: AbridgedCut | undefined,
+  loads: boolean,
+) {
+  const hollow = hollowDetails(node, abridged)
+  const offer = hollow?.offer
+  const s = node.stable
+  const lines = [
+    ...(hollow?.why ? [esc(hollow.why)] : []),
+    ...(s
+      ? [
+          `<small>${esc(contigSpan(panSNContig(s.refName), s.start, s.start + node.length))}</small>`,
+        ]
+      : []),
+  ]
+  return hollow && offer
+    ? {
+        title: hollow.title,
+        body: `${lines.length ? `<p>${lines.join('<br>')}</p>` : ''}${
+          offer.blocked
+            ? `<p class="blocked">${esc(offer.text)}${offer.detail ? `<br><small>${esc(offer.detail)}</small>` : ''}</p>`
+            : ''
+        }`,
+        action:
+          loads && !offer.blocked
+            ? `<button type="button" class="load" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
+            : '',
+      }
+    : undefined
 }

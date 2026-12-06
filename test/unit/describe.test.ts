@@ -12,12 +12,13 @@ import {
   edgeHtml,
   geneText,
   genesOn,
+  hollowLead,
   nodeHtml,
   recentDetail,
   rowHtml,
 } from '../../src/describe'
 
-import type { AbridgedCut, WalkRow } from '@jbrowse/bandage-core'
+import type { AbridgedCut, AbridgedWalk, WalkRow } from '@jbrowse/bandage-core'
 
 test('a recent graph says where it came from and the assembly declared for it', () => {
   const now = Date.UTC(2026, 0, 10)
@@ -172,7 +173,10 @@ test('rowHtml gives a walk row the bp it walks and its contig span, and says whe
 })
 
 // A cut that left 40 bp of IAI39#1 hollow
-const hollowCut = (loadable: boolean): AbridgedCut => ({
+const hollowCut = (
+  loadable: boolean,
+  walk: Partial<AbridgedWalk> = {},
+): AbridgedCut => ({
   walks: [
     {
       name: 'IAI39#1#chr',
@@ -180,6 +184,7 @@ const hollowCut = (loadable: boolean): AbridgedCut => ({
       bp: 40,
       fragmentBp: 40,
       status: loadable ? 'loadable' : 'tooLarge',
+      ...walk,
     },
   ],
   haplotypes: 4,
@@ -218,6 +223,54 @@ test("hovering a placeholder says bandage-core's placeholder text, as the plugin
   expect(nodeHtml(placeholder, undefined, hollowCut(false), true)).toBe(
     'IAI39#1: 11 bp here, too large to read in this region',
   )
+})
+
+const HOLLOW_NODE = {
+  id: 'p',
+  name: 'IAI39#1#chr:1004600-1004611',
+  length: 11,
+  depth: 1,
+  placeholder: true as const,
+  stable: { refName: 'IAI39#1#chr', start: 1004600, rank: 1 },
+}
+const WHERE = '<small>chr:1,004,601-1,004,611</small>'
+
+test('the details of a stretch the cut chose not to read say only its length was read, where it lies and offer its load', () => {
+  expect(hollowLead(HOLLOW_NODE, hollowCut(true), true)).toEqual({
+    title: 'IAI39#1: 11 bp not read yet',
+    body: `<p>Only the length of this stretch was read, to keep the region quick to open.<br>${WHERE}</p>`,
+    action:
+      '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
+  })
+  expect(hollowLead(HOLLOW_NODE, hollowCut(true), false)?.action).toBe('')
+})
+
+test('the details of a stretch too large to read here say so with its own advice, and not that it was left out to open quickly', () => {
+  const advice = { fitsBp: 12_000, zoomHelps: true }
+  expect(hollowLead(HOLLOW_NODE, hollowCut(false, { advice }), true)).toEqual({
+    title: 'IAI39#1: 11 bp too large to read in this region',
+    body: `<p>${WHERE}</p><p class="blocked">IAI39#1 is too large to read here<br><small>Open a region of about 12 kb or smaller to read it.</small></p>`,
+    action: '',
+  })
+  expect(
+    hollowLead(HOLLOW_NODE, hollowCut(false, { advice }), false)?.body,
+  ).toContain('Open a region of about 12 kb or smaller to read it.')
+})
+
+test('the details of a stretch whose sequence could not be read say that with the error, and no more', () => {
+  const failed = hollowCut(false, {
+    status: 'failed',
+    error: new Error('network down'),
+  })
+  expect(hollowLead(HOLLOW_NODE, failed, true)).toEqual({
+    title: 'IAI39#1: 11 bp could not be read',
+    body: `<p>${WHERE}</p><p class="blocked">IAI39#1's sequence could not be read<br><small>network down</small></p>`,
+    action: '',
+  })
+})
+
+test("a GFA file's length-only node, which no cut made, has no lead that says why", () => {
+  expect(hollowLead(HOLLOW_NODE, undefined, false)).toBeUndefined()
 })
 
 // HG002 takes the 1 to 3 link past node 2, 50 bp of GRCh38 chr1

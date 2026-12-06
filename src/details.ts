@@ -1,17 +1,10 @@
-import {
-  HOLLOW_DETAILS_BODY_TEXT,
-  bubbleLabel,
-  bubbleSegmentIds,
-  formatBp,
-  panSNContig,
-} from '@jbrowse/bandage-core'
+import { bubbleLabel, bubbleSegmentIds, formatBp } from '@jbrowse/bandage-core'
 
 import { popBubble } from './bubbles'
 import { depthVaries, memo } from './derived'
-import { genesOn } from './describe'
+import { contigSpan, genesOn, hollowLead } from './describe'
 import { notify } from './feedback'
 import { selectNode } from './find'
-import { hollowDetails } from './hollow'
 import { nodeLink } from './jbrowse'
 import { nodeLinks, ownStrand, placedWalks } from './nodeDetails'
 import { esc } from './overlays'
@@ -63,12 +56,6 @@ let refocus: string | undefined
 
 const minus = (strand: string) => (strand === '-' ? '−' : '+')
 
-function span(contig: string, start: number, end: number) {
-  return end - start === 1
-    ? `${contig}:${end.toLocaleString()}`
-    : `${contig}:${(start + 1).toLocaleString()}-${end.toLocaleString()}`
-}
-
 function nameOf(id: string) {
   return facts().nodeById.get(id)?.name ?? id
 }
@@ -117,7 +104,7 @@ function walksHtml(node: GraphNode) {
   const rows = shown.map(w => {
     const label = esc(labels.get(w.name) ?? w.name)
     const at = [
-      ...(w.at ? [span(w.at.contig, w.at.start, w.at.end)] : []),
+      ...(w.at ? [contigSpan(w.at.contig, w.at.start, w.at.end)] : []),
       ...(w.strand ? [`${minus(w.strand)} strand`] : []),
       ...(w.visits > 1 ? [`${w.visits} times`] : []),
     ].join(', ')
@@ -196,7 +183,7 @@ function placeHtml(node: GraphNode) {
   ]
   return `<p>${lines.join('<br>')}</p>${
     s
-      ? `<p>${esc(span(s.refName, s.start, s.start + node.length))}<br><small>${
+      ? `<p>${esc(contigSpan(s.refName, s.start, s.start + node.length))}<br><small>${
           s.rank === 0
             ? 'On the reference'
             : `Off the reference: rGFA rank ${s.rank}, its coordinates on the assembly above`
@@ -209,36 +196,9 @@ function placeHtml(node: GraphNode) {
   }`
 }
 
-// What a hollow node's details lead with: whose sequence it stands for and
-// how much, that only its length was read and where it lies on the
-// haplotype's own contig, then the Load, or why none can work here
-function hollowLead(node: GraphNode) {
-  const hollow = hollowDetails(node, abridged())
-  const offer = cutsAgain() ? hollow?.offer : undefined
-  const s = node.stable
-  return hollow
-    ? {
-        title: hollow.title,
-        body: `<p>${esc(HOLLOW_DETAILS_BODY_TEXT)}${
-          s
-            ? `<br><small>${esc(span(panSNContig(s.refName), s.start, s.start + node.length))}</small>`
-            : ''
-        }</p>${
-          offer?.blocked
-            ? `<p class="blocked">${esc(offer.text)}${offer.detail ? `<br><small>${esc(offer.detail)}</small>` : ''}</p>`
-            : ''
-        }`,
-        action:
-          offer && !offer.blocked
-            ? `<button type="button" class="load" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
-            : '',
-      }
-    : undefined
-}
-
 function detailsHtml(node: GraphNode) {
   const links = linksOf(state.graph!, node.id)
-  const hollow = hollowLead(node)
+  const hollow = hollowLead(node, abridged(), cutsAgain())
   const ref = referenceWindow()
   const jbrowse = ref && nodeLink(node, targetOf(ref), ref.contigs)
   return `<header><h2 tabindex="-1">${esc(hollow?.title ?? node.name)}</h2><button type="button" data-close aria-label="Close the node's details">✕</button></header>

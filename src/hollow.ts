@@ -1,5 +1,6 @@
 import {
   ALL_ASKED_TEXT,
+  HOLLOW_DETAILS_BODY_TEXT,
   REMOVE_ALL_ASKED_TEXT,
   askedForText,
   displacedSince,
@@ -134,20 +135,31 @@ export function askedChips(
       }))
 }
 
+// How much of a haplotype or walk is not read over the whole cut, which is
+// more than any one of its hollow marks says. The reader has no text for the
+// total, and one it adds takes this function's place.
+const unreadAcrossRegion = (bp: number) =>
+  `${notReadYetText(bp)} across the region`
+
 // What the list says of a name that matches no haplotype here. The reader has
 // no text for it, and one it adds takes this literal's place.
 const NO_MATCH_TEXT = 'no match here'
 
 const unmatchedChipText = (name: string) => `${name} (${NO_MATCH_TEXT})`
 
-// The sentence for the names the spec asks for that match no haplotype here
+// The sentence for the names the spec asks for that match no haplotype here.
+// Its example names come from the first walk by name, so they stay the same
+// however many of the walks a later cut of the region reads in full.
 export const unmatchedNotice = (
   unabridged: Unabridged | undefined,
   abridged: Asking | undefined,
 ) =>
   abridged &&
   unmatchedText(
-    { ...abridged, unmatched: unmatchedOf(unabridged, abridged) },
+    {
+      walks: abridged.walks.toSorted((a, b) => a.name.localeCompare(b.name)),
+      unmatched: unmatchedOf(unabridged, abridged),
+    },
     APP_MEDIUM,
   )
 
@@ -226,7 +238,7 @@ export function loadOffer(
 // One offer per hollow haplotype, each loadable one saying how much of it is
 // not read yet
 export const loadOffers = (abridged: Pick<AbridgedCut, 'walks'>) =>
-  hollowByHaplotype(abridged).map(h => loadOffer(h, notReadYetText(h.bp)))
+  hollowByHaplotype(abridged).map(h => loadOffer(h, unreadAcrossRegion(h.bp)))
 
 // The notice for the haplotypes asked for in full that the cut left hollow,
 // a lifted walk named by its haplotype as every other is
@@ -283,7 +295,7 @@ export function hollowOf(abridged: AbridgedCut | undefined, name: string) {
   return walk
     ? {
         haplotype: walk.haplotype,
-        unread: notReadYetText(walk.bp),
+        unread: unreadAcrossRegion(walk.bp),
         offer: loadOffer(alone(walk)),
       }
     : undefined
@@ -313,8 +325,9 @@ export function hollowHover(
       ]
 }
 
-// What a selected hollow node's details lead with: its title, and what
-// stands where its Load goes
+// What a selected hollow node's details lead with: its title, why only its
+// length was read where the cut chose not to read it, and what stands where
+// its Load goes
 export function hollowDetails(
   node: GraphNode,
   abridged: AbridgedCut | undefined,
@@ -323,6 +336,7 @@ export function hollowDetails(
   return walk
     ? {
         title: hollowDetailsTitleText(walk.haplotype, node.length, walk.status),
+        why: walk.status === 'loadable' ? HOLLOW_DETAILS_BODY_TEXT : undefined,
         offer: loadOffer(alone(walk)),
       }
     : undefined
