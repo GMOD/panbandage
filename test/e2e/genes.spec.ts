@@ -493,6 +493,71 @@ test('walk rows keep a genes file through a load', async ({ page }) => {
   await expect(key).toContainText('Always read in full:')
 })
 
+// what a cut's genes come to, however its region names the contig
+async function k12Genes(page: Page, contig: string) {
+  const region = `${contig}:1004500-1004961`
+  const spec = (mode: 'force' | 'walkrows') =>
+    cut(ABRIDGED_WALKS, region, {
+      layout: { mode },
+      data: { unabridged: false },
+    })
+  await openPage(page, spec('force'))
+  await waitForDrawing(page, /Force-directed/)
+  await expect(genes(page).filter({ hasText: 'ycbF' })).toHaveCount(1)
+  const drawn = await genes(page).locator('title').allTextContents()
+  await expect(await viewItem(page, /Genes/)).toBeEnabled()
+  await page.keyboard.press('Escape')
+
+  await page.evaluate(() => {
+    window.open = url => {
+      document.body.dataset.opened = String(url)
+      return null
+    }
+  })
+  await (
+    await referenceMenu(page)
+  )
+    .getByRole('menuitem', { name: /Open this region/ })
+    .click()
+  const opened = await page.locator('body').getAttribute('data-opened')
+  const session = new URLSearchParams(new URL(opened!).hash.slice(1)).get(
+    'session',
+  )
+
+  // a gene that runs past the window is cut afresh, at its own span
+  await page.locator('#locate').fill('pyrd')
+  await page.locator('#locate').press('Enter')
+  await expect(page.locator('#legends')).toContainText('1,004,768-1,005,778')
+  await expect(genes(page).filter({ hasText: 'pyrD' })).toHaveCount(1)
+
+  await openGenesFile(page, 'mine.bed', K12_BED)
+  await expect(genes(page).filter({ hasText: 'NEARGENE' })).toHaveCount(1)
+  await (
+    await referenceMenu(page)
+  )
+    .getByRole('menuitem', { name: 'Close mine.bed' })
+    .click()
+
+  await openPage(page, spec('walkrows'))
+  await waitForDrawing(page, /Walk rows/)
+  const rowGenes = page.locator('#overlay-svg .row-gene title')
+  await expect(rowGenes.first()).toHaveText('ycbF')
+  const rows = await rowGenes.allTextContents()
+  const note = await page.locator('#legends').innerText()
+  return { drawn, session, rows, note }
+}
+
+test('a cut whose region names the sample reads the gene track as one that names the contig alone', async ({
+  page,
+}) => {
+  const bare = await k12Genes(page, 'chr')
+  expect(bare.drawn).toHaveLength(2)
+  expect(bare.session).toContain('NC_000913.3:1004501-1004961')
+  await openPage(page)
+  await waitForDrawing(page, '58 nodes')
+  expect(await k12Genes(page, 'K12#1#chr')).toEqual(bare)
+})
+
 test('bare contig names get a question with the likely assemblies', async ({
   page,
   geneRequests,

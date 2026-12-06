@@ -1,6 +1,7 @@
 import {
   backboneAssembly,
   graphBackbone,
+  panSNContig,
   panSNSample,
   referenceLabel,
 } from '@jbrowse/bandage-core'
@@ -264,8 +265,8 @@ export const binding = () => referenceBinding().binding
 export interface ReferenceWindow extends Choice {
   how: How
   backbone: Backbone
-  // the cut's window where it applies, else each contig's span, named as the
-  // graph names the contig
+  // the cut's window where it applies, else each contig's span, named by the
+  // contig alone however the window was written (`K12#1#chr:…`)
   regions: Region[]
   // the assembly's name for a contig the graph names otherwise
   contigs: Record<string, string>
@@ -281,7 +282,12 @@ export function referenceWindow(): ReferenceWindow | undefined {
         how: b.how,
         backbone,
         regions: state.region
-          ? [state.region]
+          ? [
+              {
+                ...state.region,
+                refName: panSNContig(state.region.refName),
+              },
+            ]
           : backbone.contigs.map(c => ({
               refName: c.contig,
               start: c.start,
