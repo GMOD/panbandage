@@ -81,13 +81,9 @@ export async function referenceSamplesAt(db: string, index?: string) {
     : (await openDb(db, index)).referenceSamples
 }
 
-// A walk file cut that holds more nodes than the page draws by default, with
-// no haplotype read in full
-export class DrawLimitError extends Error {}
-
 // `lifted` names walks a walk file cut reads in full for this cut, and
-// `nodeLimit` is the most nodes it may hold, which bounds what it reads in
-// full too
+// `nodeLimit` is the most nodes and hollow marks it reads haplotypes in full
+// up to
 export async function cutGbz(
   src: GbzSource,
   status: (text: string) => void,
@@ -100,10 +96,10 @@ export async function cutGbz(
     const files = await openWalks(src.db)
     signal.throwIfAborted()
     status(`Cutting ${src.region}`)
-    const { cutWalksRegion, overNodeLimit } = await import('./walkFiles')
+    const { cutWalksRegion, inPageWords } = await import('./walkFiles')
     return cutWalksRegion(files, { ...cut, lifted, nodeLimit }, signal).catch(
       (e: unknown) => {
-        throw overNodeLimit(e, nodeLimit) ? new DrawLimitError() : e
+        throw inPageWords(e)
       },
     )
   }

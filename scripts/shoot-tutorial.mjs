@@ -122,7 +122,7 @@ try {
   // and one of them selected
   params.set(
     'spec',
-    JSON.stringify({ ...spec, data: { ...spec.data, unabridged: false } }),
+    JSON.stringify({ ...spec, data: { ...spec.data, unabridged: 'none' } }),
   )
   address.hash = params.toString()
   await page.goto('about:blank')

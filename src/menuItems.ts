@@ -505,7 +505,8 @@ function lengthOnlyItems(): MenuItem[] {
     ? []
     : [
         { header: LENGTH_ONLY_HEADER_TEXT },
-        ...(offers.length > 1 && !readsEvery(state.source?.gbz?.unabridged)
+        ...(offers.filter(offer => !offer.blocked).length > 1 &&
+        !readsEvery(state.source?.gbz?.unabridged)
           ? [
               {
                 label: loadAllInFullText(offers.length),

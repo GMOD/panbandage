@@ -12,7 +12,10 @@ import {
   abridgedKeyText,
   docsFirstMentionText,
   formatLocus,
+  hollowWalks,
   loadGraph,
+  missedWalks,
+  parseRegion as coreParseRegion,
   serializeEl,
   walkRowsTree,
   walkStripFrame,
@@ -24,21 +27,24 @@ import { LocalFile } from 'generic-filehandle2'
 
 import { labelledLengths, rowsOf, stripKey, stripTree } from '../../src/derived'
 import { nodeHtml, rowHtml } from '../../src/describe'
-import { DrawLimitError } from '../../src/gbz'
 import {
   askedChips,
   loadOffers,
   missedNotice,
   readInFull,
+  unmatchedNotice,
+  withAsked,
+  withoutAsked,
 } from '../../src/hollow'
 import { coreRegion, parseRegion } from '../../src/region'
 import {
   cutWalksRegion,
-  overNodeLimit,
+  inPageWords,
   walkCutOptions,
 } from '../../src/walkFiles'
 
 import type { WalkCutSource } from '../../src/walkFiles'
+import type { AbridgedCut } from '@jbrowse/bandage-core'
 
 const DATA = 'test/e2e/data'
 const walks = (file = 'hprc-chrM.GRCh38.walks.gz') =>
@@ -140,13 +146,25 @@ function wLine(text: string, sample: string) {
   return lines(text, 'W').find(w => w[1] === sample)
 }
 
-const hollowNames = (made: { abridged: { hollow: { name: string }[] } }) =>
-  made.abridged.hollow.map(walk => walk.name)
+const hollowNames = (made: { abridged: Pick<AbridgedCut, 'walks'> }) =>
+  hollowWalks(made.abridged).map(walk => walk.name)
+
+// The abridged cut under the reader's limit on nodes alone. Counted with its
+// hollow marks, as the page counts, this cut shrinks as it reads walks in
+// full: 55 with none, 56 with IAI39 alone and 54 with both, so only a list
+// that reads IAI39 and no others can miss under the page's limit
+async function cutUnderNodes(src: WalkCutSource, nodeLimit: number) {
+  const { refName, start, end } = coreParseRegion(src.region)
+  return walks(ABRIDGED).getGraphForRange(refName, start, end, {
+    ...walkCutOptions(src),
+    nodeLimit,
+  })
+}
 
 // IAI39's ten placeholders hold 11 bp and Sakai's six 6 bp; each fragment and
 // the departure off it hold the same placeholder, counted once
 test('a walk file cut gives an abridged walk a placeholder for each run off the reference, and its bp', async () => {
-  const { gfa } = await cut({ region: K12, unabridged: false }, ABRIDGED)
+  const { gfa } = await cut({ region: K12, unabridged: 'none' }, ABRIDGED)
   const placeholders = gfa.nodes.names.filter(
     (_, i) => gfa.nodes.placeholders?.[i] === 1,
   )
@@ -160,15 +178,19 @@ test('a walk file cut gives an abridged walk a placeholder for each run off the 
 })
 
 test('a cut states each walk it left hollow, by haplotype, and every one offers its load with how much is not read yet', async () => {
-  const { abridged } = await cut({ region: K12, unabridged: false }, ABRIDGED)
+  const { abridged } = await cut({ region: K12, unabridged: 'none' }, ABRIDGED)
   expect(abridged).toMatchObject({
-    hollow: [
-      { name: 'IAI39#1#chr', haplotype: 'IAI39#1', bp: 11, loadable: true },
-      { name: 'Sakai#1#chr', haplotype: 'Sakai#1', bp: 6, loadable: true },
+    walks: [
+      {
+        name: 'IAI39#1#chr',
+        haplotype: 'IAI39#1',
+        bp: 11,
+        status: 'loadable',
+      },
+      { name: 'Sakai#1#chr', haplotype: 'Sakai#1', bp: 6, status: 'loadable' },
     ],
-    hollowHaplotypes: 2,
     haplotypes: 4,
-    inFull: [],
+    replay: { read: [] },
   })
   expect(loadOffers(abridged)).toEqual([
     {
@@ -188,7 +210,7 @@ test('a cut states each walk it left hollow, by haplotype, and every one offers 
 
 test('a hovered hollow node says whose sequence it is, and where a click leads to a load that can work, that it does', async () => {
   const { gfa, abridged } = await cut(
-    { region: K12, unabridged: false },
+    { region: K12, unabridged: 'none' },
     ABRIDGED,
   )
   const node = loadGraph(gfa, 'cut').nodes.find(
@@ -199,9 +221,9 @@ test('a hovered hollow node says whose sequence it is, and where a click leads t
   expect(nodeHtml(node, undefined, abridged, true)).toBe(
     `${said}<br>Click for details and Load Sakai#1 in full`,
   )
-  const missed = await cut(
-    { region: K12, unabridged: ['Sakai#1'], nodeLimit: 40 },
-    ABRIDGED,
+  const missed = await cutUnderNodes(
+    { region: K12, unabridged: ['Sakai#1'] },
+    40,
   )
   expect(nodeHtml(node, undefined, missed.abridged, true)).toBe(
     `Sakai#1: ${node.length} bp here, too large to read in this region`,
@@ -213,14 +235,17 @@ test("a walk file cut takes the browser preset, with this viewer's node limit", 
     ...CUT_PRESETS.browser,
     haplotypes: undefined,
     referenceSample: undefined,
-    nodeLimit: GBZ_CUT_DEFAULTS.limit,
+    unabridgedNodeLimit: GBZ_CUT_DEFAULTS.limit,
     unabridged: [],
   })
+  expect(
+    walkCutOptions({ region: K12, nodeLimit: 20_000 }).unabridgedNodeLimit,
+  ).toBe(20_000)
   expect(walkCutOptions({ region: K12, context: 0 }).context).toBe(0)
 })
 
 test("a placeholder's length is labelled with node lengths off, and every node's but the reference's with them on", async () => {
-  const { gfa } = await cut({ region: K12, unabridged: false }, ABRIDGED)
+  const { gfa } = await cut({ region: K12, unabridged: 'none' }, ABRIDGED)
   const graph = loadGraph(gfa, 'cut')
   const placeholders = graph.nodes.filter(n => n.placeholder)
   expect(placeholders.length).toBeGreaterThan(0)
@@ -239,7 +264,7 @@ test("a placeholder's length is labelled with node lengths off, and every node's
 
 test("the strip under a node layout draws an abridged walk's runs not loaded hollow, as the layout draws their placeholders, and keys them", async () => {
   const { gfa, region } = await cut(
-    { region: K12, unabridged: false },
+    { region: K12, unabridged: 'none' },
     ABRIDGED,
   )
   const bars = rowsOf(loadGraph(gfa, 'cut'), region)!
@@ -261,47 +286,117 @@ test('a walk file cut reads in full the walks unabridged names, by full name, ha
   for (const name of ['Sakai#1#chr', 'Sakai#1', 'Sakai']) {
     const named = await cut({ region: K12, unabridged: [name] }, ABRIDGED)
     expect(wLine(named.text, 'Sakai')).toEqual(wLine(whole.text, 'Sakai'))
-    expect(named.abridged.hollow).toEqual([])
-    expect(named.abridged.missed).toBeUndefined()
+    expect(hollowNames(named)).toEqual([])
+    expect(missedWalks(named.abridged)).toEqual([])
   }
 })
 
 test('a walk file cut reads every walk in full by default, where they fit', async () => {
   const auto = await cut({ region: K12 }, ABRIDGED)
-  expect(auto.abridged.hollow).toEqual([])
-  expect(auto.abridged.inFull).toEqual(['IAI39#1#chr', 'Sakai#1#chr'])
+  expect(hollowNames(auto)).toEqual([])
+  expect(auto.abridged.replay.read).toEqual(['IAI39#1#chr', 'Sakai#1#chr'])
   expect(
-    (await cut({ region: K12, unabridged: true }, ABRIDGED)).abridged.hollow,
+    hollowNames(await cut({ region: K12, unabridged: 'all' }, ABRIDGED)),
   ).toEqual([])
 })
 
-test('the cut is asked for the names the spec states, then the lifted walks, and for none under false whatever is lifted', () => {
+test('the cut is asked for the names the spec states, then the lifted walks, and under "none" for the lifted walks and no others', () => {
   expect(readInFull()).toEqual([])
   expect(readInFull('auto', ['Sakai#1#chr'])).toEqual(['Sakai#1#chr'])
   expect(readInFull(['IAI39#1'], ['Sakai#1#chr', 'IAI39#1'])).toEqual([
     'IAI39#1',
     'Sakai#1#chr',
   ])
-  expect(readInFull(true, ['Sakai#1#chr'])).toBe(true)
-  expect(readInFull(false, ['Sakai#1#chr'])).toBe(false)
+  expect(readInFull('all', ['Sakai#1#chr'])).toBe('all')
+  expect(readInFull('none')).toBe('none')
+  expect(readInFull('none', ['Sakai#1#chr'])).toEqual({
+    only: ['Sakai#1#chr'],
+  })
+  expect(readInFull({ only: ['IAI39#1'] }, ['Sakai#1#chr'])).toEqual({
+    only: ['IAI39#1', 'Sakai#1#chr'],
+  })
+})
+
+test('a load adds its haplotype after those the spec names, and taking one off leaves the rest as they were asked', () => {
+  expect(withAsked(undefined, 'Sakai#1')).toEqual(['Sakai#1'])
+  expect(withAsked(['IAI39#1'], 'Sakai#1')).toEqual(['IAI39#1', 'Sakai#1'])
+  expect(withAsked(['IAI39#1'], 'IAI39#1')).toEqual(['IAI39#1'])
+  expect(withAsked('all', 'Sakai#1')).toBe('all')
+  expect(withAsked({ only: ['IAI39#1'] }, 'Sakai#1')).toEqual({
+    only: ['IAI39#1', 'Sakai#1'],
+  })
+  expect(withoutAsked(['IAI39#1', 'Sakai#1'], 'IAI39#1')).toEqual(['Sakai#1'])
+  expect(withoutAsked(['Sakai#1'], 'Sakai#1')).toBeUndefined()
+  expect(withoutAsked({ only: ['Sakai#1'] }, 'Sakai#1')).toEqual({ only: [] })
+  expect(withAsked({ only: [] }, 'Sakai#1')).toEqual({ only: ['Sakai#1'] })
+  expect(withoutAsked('all')).toBeUndefined()
 })
 
 // the cut holds 39 nodes with no walk in full, and 54 with both
 test('a walk file cut under a node limit that does not fit every walk fails nothing and misses nothing by default', async () => {
-  const { abridged } = await cut({ region: K12, nodeLimit: 45 }, ABRIDGED)
-  expect(abridged.missed).toBeUndefined()
+  const { abridged } = await cutUnderNodes({ region: K12 }, 45)
+  expect(missedWalks(abridged)).toEqual([])
   expect(missedNotice(abridged)).toBeUndefined()
-  expect(abridged.hollow.every(walk => walk.reason === 'size')).toBe(true)
+  expect(hollowWalks(abridged).every(walk => walk.status !== 'failed')).toBe(
+    true,
+  )
 })
 
 test('a lifted walk is read in full for the cut where it fits, and others after it', async () => {
+  const lifted = await cutUnderNodes(
+    { region: K12, lifted: ['IAI39#1#chr'] },
+    50,
+  )
+  expect(lifted.abridged.replay.read).toEqual(['IAI39#1#chr'])
+  expect(hollowNames(lifted)).toEqual(['Sakai#1#chr'])
+  expect(missedWalks(lifted.abridged)).toEqual([])
+})
+
+test('a walk lifted over a cut that reads none in full is read in full, and no other with it', async () => {
   const lifted = await cut(
-    { region: K12, lifted: ['IAI39#1#chr'], nodeLimit: 50 },
+    { region: K12, unabridged: 'none', lifted: ['IAI39#1#chr'] },
     ABRIDGED,
   )
-  expect(lifted.abridged.inFull).toEqual(['IAI39#1#chr'])
-  expect(hollowNames(lifted)).toEqual(['Sakai#1#chr'])
-  expect(lifted.abridged.missed).toBeUndefined()
+  expect(lifted.abridged.replay.read).toEqual(['IAI39#1#chr'])
+  expect(hollowWalks(lifted.abridged)).toMatchObject([
+    { name: 'Sakai#1#chr', status: 'loadable' },
+  ])
+  expect(missedWalks(lifted.abridged)).toEqual([])
+})
+
+test('a list read with no others misses the haplotype that does not fit the nodes and hollow marks the page draws', async () => {
+  for (const asked of [
+    { unabridged: 'none' as const, lifted: ['IAI39#1#chr'] },
+    { unabridged: { only: ['IAI39#1'] } },
+  ]) {
+    const { abridged } = await cut(
+      { region: K12, nodeLimit: 55, ...asked },
+      ABRIDGED,
+    )
+    expect(abridged.replay.read).toEqual([])
+    expect(missedWalks(abridged).map(walk => walk.haplotype)).toEqual([
+      'IAI39#1',
+    ])
+    expect(missedNotice(abridged)).toBe(
+      'IAI39#1 is too large to read in full here, so it stays length only. Show fewer haplotypes to read it.',
+    )
+  }
+})
+
+test('a name asked for in full that matches no haplotype is marked in the list and named in one sentence, the others read as asked', async () => {
+  const unabridged = ['Nope', 'Sakai#1', 'Y#2']
+  const { abridged } = await cut({ region: K12, unabridged }, ABRIDGED)
+  expect(abridged.unmatched).toEqual(['Nope', 'Y#2'])
+  expect(askedChips(unabridged, abridged).map(chip => chip.text)).toEqual([
+    'Nope (no match here)',
+    'Sakai#1',
+    'Y#2 (no match here)',
+  ])
+  expect(unmatchedNotice(unabridged, abridged)).toBe(
+    'No haplotype here matches Nope or Y#2. Name a sample, such as IAI39, a haplotype, such as IAI39#1, or a sequence, such as IAI39#1#chr.',
+  )
+  expect(unmatchedNotice(['Sakai#1'], abridged)).toBeUndefined()
+  expect(unmatchedNotice(undefined, undefined)).toBeUndefined()
 })
 
 test('a haplotype asked for in full that does not fit stays hollow and is missed, every other walk left as it would be without it, with advice this page can act on', async () => {
@@ -309,18 +404,14 @@ test('a haplotype asked for in full that does not fit stays hollow and is missed
     { lifted: ['IAI39#1#chr'] },
     { unabridged: ['IAI39#1'] },
   ]) {
-    const { abridged } = await cut(
-      { region: K12, nodeLimit: 45, ...asked },
-      ABRIDGED,
-    )
-    expect(abridged.inFull).toEqual(['Sakai#1#chr'])
-    expect(abridged.hollow).toEqual([
+    const { abridged } = await cutUnderNodes({ region: K12, ...asked }, 45)
+    expect(abridged.replay.read).toEqual(['Sakai#1#chr'])
+    expect(hollowWalks(abridged)).toMatchObject([
       {
         name: 'IAI39#1#chr',
         haplotype: 'IAI39#1',
         bp: 11,
-        loadable: false,
-        reason: 'size',
+        status: 'tooLarge',
       },
     ])
     expect(missedNotice(abridged)).toBe(
@@ -339,37 +430,36 @@ test('a haplotype asked for in full that does not fit stays hollow and is missed
 
 test('the list of haplotypes asked for in full marks the one the cut missed, and every haplotype is one chip that goes back to as many as fit', async () => {
   const unabridged = ['Sakai#1', 'IAI39#1']
-  const { abridged } = await cut(
-    { region: K12, nodeLimit: 45, unabridged },
-    ABRIDGED,
-  )
+  const { abridged } = await cutUnderNodes({ region: K12, unabridged }, 45)
   expect(askedChips(unabridged, abridged)).toEqual([
     {
-      remove: 'Sakai#1',
+      name: 'Sakai#1',
       text: 'Sakai#1',
       title: 'Show Sakai#1 as length only again',
     },
     {
-      remove: 'IAI39#1',
+      name: 'IAI39#1',
       text: 'IAI39#1 (too large here)',
       title: 'Show IAI39#1 as length only again',
     },
   ])
-  expect(askedChips(true, abridged)).toEqual([
+  expect(askedChips('all', abridged)).toEqual([
     {
-      remove: true,
       text: 'every haplotype',
       title: 'Read as many haplotypes in full as fit',
     },
   ])
+  expect(
+    askedChips({ only: unabridged }, abridged).map(chip => chip.text),
+  ).toEqual(['Sakai#1', 'IAI39#1 (too large here)'])
   expect(askedChips(undefined, abridged)).toEqual([])
   expect(askedChips('auto', abridged)).toEqual([])
 })
 
 test('a walk file cut asked for every haplotype in full says how many stay length only where they do not fit', async () => {
-  const { abridged } = await cut(
-    { region: K12, unabridged: true, nodeLimit: 45 },
-    ABRIDGED,
+  const { abridged } = await cutUnderNodes(
+    { region: K12, unabridged: 'all' },
+    45,
   )
   expect(hollowNames({ abridged })).toEqual(['IAI39#1#chr'])
   expect(missedNotice(abridged)).toBe(
@@ -377,14 +467,21 @@ test('a walk file cut asked for every haplotype in full says how many stay lengt
   )
 })
 
-test('a walk file cut over the node limit with no walk read in full fails, as a cut over the limit it was given', async () => {
-  const over = await cut({ region: K12, nodeLimit: 10 }, ABRIDGED).catch(
-    (e: unknown) => e,
-  )
-  expect(over).toBeInstanceOf(RegionTooLargeError)
-  expect(overNodeLimit(over, 10)).toBe(true)
-  expect(overNodeLimit(over, 20_000)).toBe(false)
-  expect(overNodeLimit(new DrawLimitError(), 10)).toBe(false)
+test('a walk file cut over the nodes and hollow marks the page draws with no walk read in full is still cut, for the page to offer to draw', async () => {
+  const { gfa, abridged } = await cut({ region: K12, nodeLimit: 10 }, ABRIDGED)
+  expect(gfa.nodes.names).toHaveLength(55)
+  expect(abridged.replay.read).toEqual([])
+  expect(missedWalks(abridged)).toEqual([])
+})
+
+test("a cut refused for its size says to open a smaller region, in place of the reader's own words", () => {
+  const over = new RegionTooLargeError('Zoom in to about 12Kbp', 4e6, 5e4, 12e3)
+  expect(inPageWords(over)).toMatchObject({
+    message: 'Open a region of about 12 kb or smaller to see the graph.',
+    cause: over,
+  })
+  const other = new Error('network down')
+  expect(inPageWords(other)).toBe(other)
 })
 
 // test/e2e/data/stepless.REF.gfa: REF walks seven 1 kb nodes, chr1:0-7000;

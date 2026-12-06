@@ -38,10 +38,17 @@ These keys of the spec say what to open; the rest say how to draw it.
   the spec takes it: `chr6:160614797-160647758` is the region typed
   `chr6:160,614,798-160,647,758`. One that ends at or before it starts opens the
   first example and names the problem
-- `data.index`, `data.reference`, `data.haplotypes`, `data.unabridged` and
-  `data.links`: what a walk file or database cut reads, as bandage-core's
-  reference says
-- `data.limits.nodes`: the most nodes a cut reads, 20,000 unset
+- `data.index`, `data.reference`, `data.haplotypes` and `data.links`: what a
+  walk file or database cut reads, as bandage-core's reference says
+- `data.unabridged`: the haplotypes a walk file cut reads in full, where a
+  region is too large to read whole: `"auto"`, as many as fit, when unset; a
+  list of names, such as `["HG002", "HG00133#1"]`, those first and then as many
+  others as fit; `{ "only": ["HG002"] }`, those and no others; `"all"`; or
+  `"none"`. A load on the page adds its haplotype to the list, or to `only`'s
+  ([Length-only haplotypes](walk-files.md#length-only-haplotypes))
+- `data.limits.nodes`: the most nodes, hollow marks among them, the page draws
+  without asking, and the count a walk file cut reads haplotypes in full up to;
+  20,000 unset
 - `genes.data.hubs`, `genes.data.assembly` and `genes.data.contigs`: the JBrowse
   configs genes come from, the assembly picked in them and its names for the
   graph's contigs

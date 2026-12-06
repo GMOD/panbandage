@@ -1,5 +1,5 @@
 import { CUT_PRESETS, RegionTooLargeError, WalkFile } from '@gmod/gfa-tabix'
-import { parseRegion } from '@jbrowse/bandage-core'
+import { parseRegion, regionTooLargeText } from '@jbrowse/bandage-core'
 import { GBZ_CUT_DEFAULTS } from '@jbrowse/bandage-core/gbzWindow'
 
 import { readInFull } from './hollow'
@@ -30,19 +30,26 @@ export interface WalkCutSource {
   links?: WalkLinks
 }
 
+// The reader's limits for a cut drawn with at most `drawn` nodes and hollow
+// marks together: it reads fewer haplotypes in full to keep to them, and
+// still returns a cut that is over them with none read in full
+const drawLimits = (drawn: number) => ({ unabridgedNodeLimit: drawn })
+
 export const walkCutOptions = (src: WalkCutSource) => ({
   ...CUT_PRESETS.browser,
+  ...drawLimits(src.nodeLimit ?? GBZ_CUT_DEFAULTS.limit),
   haplotypes: src.haplotypes,
   referenceSample: src.referenceSample,
   context: src.context ?? CUT_PRESETS.browser.context,
-  nodeLimit: src.nodeLimit ?? GBZ_CUT_DEFAULTS.limit,
   links: src.links,
   unabridged: readInFull(src.unabridged, src.lifted),
 })
 
-// Whether `e` is a cut refused for holding more than `limit` nodes
-export const overNodeLimit = (e: unknown, limit: number | undefined) =>
-  e instanceof RegionTooLargeError && e.limit === limit
+// A cut refused for its size says what this page can do about it
+export const inPageWords = (e: unknown) =>
+  e instanceof RegionTooLargeError
+    ? new Error(regionTooLargeText(e, 'panbandage'), { cause: e })
+    : e
 
 /**
  * A window of a walk file set as graph tables, cut by the browser's rules:

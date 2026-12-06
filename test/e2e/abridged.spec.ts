@@ -12,20 +12,23 @@ import {
 import type { GraphSpec } from '@jbrowse/bandage-core'
 import type { Page } from '@playwright/test'
 
-// IAI39 and Sakai each carry a few bp the file stores apart. The cut holds 39
-// nodes with neither read in full, 45 with Sakai and 54 with both, and 55
-// drawn with both as length only
+// IAI39 and Sakai each carry a few bp the file stores apart. With its hollow
+// marks the cut draws 55 nodes with both as length only, 56 with IAI39 read
+// in full, 55 with Sakai and 54 with both, so under a limit of 55 IAI39 fits
+// only beside Sakai
 const cutOf = ({ data, ...spec }: GraphSpec = {}) =>
   cut(ABRIDGED_WALKS, 'K12#1#chr:1004500-1004961', {
     layout: { mode: 'force' },
     ...spec,
-    data: { unabridged: false, ...data },
+    data: { unabridged: 'none', ...data },
   })
 const LENGTH_ONLY = 'length only: sequence not read yet'
 const TOO_LARGE = 'length only: too large to read here'
 const LOAD_IAI39 = 'Load IAI39#1 in full'
 const LOAD_SAKAI = 'Load Sakai#1 in full'
 const ALWAYS = 'Always read in full:'
+const IAI39_TOO_LARGE =
+  'IAI39#1 is too large to read hereShow fewer haplotypes to read it.'
 const IAI39_MISSED =
   'IAI39#1 is too large to read in full here, so it stays length only. Show fewer haplotypes to read it.'
 
@@ -37,14 +40,8 @@ async function loads(page: Page) {
   })
 }
 
-// A cut over the nodes the link lets the page draw, drawn anyway
-async function drawAnyway(page: Page) {
-  await page
-    .locator('#toast-actions')
-    .getByRole('button', { name: 'Draw anyway' })
-    .click()
-  await waitForDrawing(page, /5 paths/)
-}
+const chips = (page: Page) =>
+  page.locator('#legends .asked-chips').getByRole('button')
 
 async function selectHollow(page: Page, walk: string) {
   await page.locator('#find').fill(`${walk}:`)
@@ -77,7 +74,7 @@ test('the key counts the haplotypes drawn as length only, while nodes draw them'
   await expect(key).toContainText(LENGTH_ONLY)
   await expect(key).toContainText('2 of 4 haplotypes')
   await expect(page.locator('#toast')).toBeHidden()
-  await openPage(page, cutOf({ data: { unabridged: true } }))
+  await openPage(page, cutOf({ data: { unabridged: 'all' } }))
   await waitForDrawing(page, /5 paths/)
   await expect(key).not.toContainText('length only')
   await openPage(page, cutOf({ layout: { mode: 'walkrows' } }))
@@ -115,21 +112,45 @@ test('a load adds its haplotype to the list the link keeps, which reads the othe
   expect(consoleErrors).toEqual([])
 })
 
-test('a second load keeps the first read in full, in the order asked', async ({
+test('a second load keeps the first read in full, in the order asked, and a list read with no others stays one in the link', async ({
   page,
 }) => {
-  await openPage(page, cutOf({ data: { limits: { nodes: 50 } } }))
-  await drawAnyway(page)
+  await openPage(page, cutOf({ data: { unabridged: { only: [] } } }))
+  await waitForDrawing(page, /55 nodes/)
   await (await loads(page)).filter({ hasText: LOAD_IAI39 }).click()
-  await expect.poll(() => unabridged(page)).toEqual(['IAI39#1'])
+  await expect.poll(() => unabridged(page)).toEqual({ only: ['IAI39#1'] })
   await waitForDrawing(page, /56 nodes/)
+  await expect(await loads(page)).toHaveText([`${LOAD_SAKAI}6 bp not read yet`])
   await (await loads(page)).filter({ hasText: LOAD_SAKAI }).click()
-  await expect.poll(() => unabridged(page)).toEqual(['IAI39#1', 'Sakai#1'])
-  await expect(page.locator('#loading')).toBeHidden()
-  await expect(
-    page.locator('#legends .asked-chips').getByRole('button'),
-  ).toHaveText([/^IAI39#1 ×$/, /^Sakai#1/])
-  await expect(await loads(page)).not.toContainText(['IAI39#1'])
+  await expect
+    .poll(() => unabridged(page))
+    .toEqual({ only: ['IAI39#1', 'Sakai#1'] })
+  await waitForDrawing(page, /54 nodes/)
+  await expect(chips(page)).toHaveText([/^IAI39#1 ×$/, /^Sakai#1 ×$/])
+  await expect(await loads(page)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await chips(page).filter({ hasText: 'IAI39#1' }).click()
+  await expect.poll(() => unabridged(page)).toEqual({ only: ['Sakai#1'] })
+  await waitForDrawing(page, /55 nodes/)
+  await expect(await loads(page)).toHaveText([
+    `${LOAD_IAI39}11 bp not read yet`,
+  ])
+})
+
+test('a cut over the nodes and hollow marks the link lets the page draw is drawn on request, and a load from it reads past them', async ({
+  page,
+}) => {
+  await openPage(page, cutOf({ data: { limits: { nodes: 54 } } }))
+  await expect(page.locator('#toast-text')).toHaveText(
+    /has 55 nodes, over the 54 this page draws by default/,
+  )
+  await page
+    .locator('#toast-actions')
+    .getByRole('button', { name: 'Draw anyway' })
+    .click()
+  await waitForDrawing(page, /55 nodes/)
+  await (await loads(page)).filter({ hasText: LOAD_SAKAI }).click()
+  await waitForDrawing(page, /54 nodes/)
 })
 
 test('Load all asks for every haplotype, and its chip goes back to as many as fit', async ({
@@ -138,7 +159,7 @@ test('Load all asks for every haplotype, and its chip goes back to as many as fi
   await openPage(page, cutOf())
   await waitForDrawing(page, /5 paths/)
   await (await loads(page)).filter({ hasText: 'Load all 2 in full' }).click()
-  await expect.poll(() => unabridged(page)).toBe(true)
+  await expect.poll(() => unabridged(page)).toBe('all')
   await waitForDrawing(page, /54 nodes/)
   const chip = page
     .locator('#legends')
@@ -148,24 +169,26 @@ test('Load all asks for every haplotype, and its chip goes back to as many as fi
   await expect(chip).toHaveCount(0)
 })
 
-test('a haplotype asked for that does not fit stays length only under a notice in the key, the others read as they would be without it', async ({
+test('a haplotype asked for that does not fit stays length only under a notice in the key, with its own advice where its load would be', async ({
   page,
 }) => {
   await openPage(
     page,
-    cutOf({ data: { unabridged: ['IAI39#1'], limits: { nodes: 45 } } }),
+    cutOf({
+      data: { unabridged: { only: ['IAI39#1'] }, limits: { nodes: 55 } },
+    }),
   )
-  await drawAnyway(page)
+  await waitForDrawing(page, /55 nodes/)
   const key = page.locator('#legends')
   await expect(key).toContainText(TOO_LARGE)
-  await expect(key).toContainText('1 of 4 haplotypes')
+  await expect(key).toContainText('2 of 4 haplotypes')
   await expect(key.getByRole('button')).toHaveText([
     'IAI39#1 (too large here) ×',
   ])
   await expect(key).toContainText(IAI39_MISSED)
   await expect(key).not.toContainText('Zoom in')
-  await expect(await loads(page)).toHaveText([
-    'IAI39#1 is too large to read hereShow fewer haplotypes to read it.',
+  await expect((await loads(page)).filter({ hasText: 'IAI39#1' })).toHaveText([
+    IAI39_TOO_LARGE,
   ])
   await page.keyboard.press('Escape')
   const details = await selectHollow(page, 'IAI39#1#chr')
@@ -179,11 +202,14 @@ test('a haplotype asked for that does not fit stays length only under a notice i
 test('a load that does not fit leaves the drawing and its selection as they were, and says why', async ({
   page,
 }) => {
-  await openPage(page, cutOf({ data: { limits: { nodes: 40 } } }))
-  await drawAnyway(page)
+  await openPage(
+    page,
+    cutOf({ data: { unabridged: { only: [] }, limits: { nodes: 55 } } }),
+  )
+  await waitForDrawing(page, /55 nodes/)
   const details = await selectHollow(page, 'IAI39#1#chr')
   await details.getByRole('button', { name: LOAD_IAI39 }).click()
-  await expect.poll(() => unabridged(page)).toEqual(['IAI39#1'])
+  await expect.poll(() => unabridged(page)).toEqual({ only: ['IAI39#1'] })
   await expect(page.locator('#toast-text')).toHaveText(
     /^IAI39#1 is too large to read in full here, so it stays length only\. /,
   )
@@ -196,14 +222,11 @@ test('a load that does not fit leaves the drawing and its selection as they were
   )
 })
 
-test('lifting a length-only haplotype reads it in full for the cut, and the link does not come to name it', async ({
+test('lifting a length-only haplotype reads it in full for the cut and no other with it where the link reads none, and the link does not come to name it', async ({
   page,
 }) => {
-  await openPage(
-    page,
-    cutOf({ data: { unabridged: 'auto', limits: { nodes: 50 } } }),
-  )
-  await drawAnyway(page)
+  await openPage(page, cutOf())
+  await waitForDrawing(page, /55 nodes/)
   await expect(await loads(page)).toHaveCount(3)
   const popup = await haplotypesMenu(page)
   await popup.getByRole('menuitemcheckbox', { name: 'IAI39' }).click()
@@ -212,8 +235,33 @@ test('lifting a length-only haplotype reads it in full for the cut, and the link
     .toEqual(['IAI39#1#chr'])
   await waitForDrawing(page, /56 nodes/)
   await expect(await loads(page)).toHaveText([`${LOAD_SAKAI}6 bp not read yet`])
-  expect(unabridged(page)).toBe('auto')
+  expect(unabridged(page)).toBe('none')
   await expect(page.locator('#legends')).not.toContainText(ALWAYS)
+})
+
+test('a name in the list that matches no haplotype is marked in it, under one sentence, and comes off like any other', async ({
+  page,
+}) => {
+  await openPage(
+    page,
+    cutOf({ data: { unabridged: ['Nope', 'Sakai#1', 'Y#2'] } }),
+  )
+  await waitForDrawing(page, /54 nodes/)
+  const key = page.locator('#legends')
+  await expect(chips(page)).toHaveText([
+    'Nope (no match here) ×',
+    'Sakai#1 ×',
+    'Y#2 (no match here) ×',
+  ])
+  await expect(key).toContainText(
+    'No haplotype here matches Nope or Y#2. Name a sample, such as IAI39, a haplotype, such as IAI39#1, or a sequence, such as IAI39#1#chr.',
+  )
+  await chips(page).filter({ hasText: 'Nope' }).click()
+  await expect.poll(() => unabridged(page)).toEqual(['Sakai#1', 'Y#2'])
+  await expect(key).toContainText('No haplotype here matches Y#2.')
+  await chips(page).filter({ hasText: 'Y#2' }).click()
+  await expect.poll(() => unabridged(page)).toEqual(['Sakai#1'])
+  await expect(key).not.toContainText('No haplotype here matches')
 })
 
 test("a link's lifted walk is read in full beside the haplotypes it names", async ({

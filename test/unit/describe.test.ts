@@ -17,7 +17,7 @@ import {
   rowHtml,
 } from '../../src/describe'
 
-import type { WalkRow } from '@jbrowse/bandage-core'
+import type { AbridgedCut, WalkRow } from '@jbrowse/bandage-core'
 
 test('a recent graph says where it came from and the assembly declared for it', () => {
   const now = Date.UTC(2026, 0, 10)
@@ -172,20 +172,27 @@ test('rowHtml gives a walk row the bp it walks and its contig span, and says whe
 })
 
 // A cut that left 40 bp of IAI39#1 hollow
-const hollowCut = (loadable: boolean) => ({
-  hollow: [
+const hollowCut = (loadable: boolean): AbridgedCut => ({
+  walks: [
     {
       name: 'IAI39#1#chr',
       haplotype: 'IAI39#1',
       bp: 40,
-      loadable,
-      reason: 'size' as const,
+      status: loadable ? 'loadable' : 'tooLarge',
     },
   ],
-  hollowHaplotypes: 1,
   haplotypes: 4,
-  inFull: [],
-  unread: [],
+  requested: [],
+  unmatched: [],
+  region: {
+    refName: 'K12#1#chr',
+    start: 1004500,
+    end: 1004961,
+    context: 1000,
+    contained: false,
+    attachBp: 65536,
+  },
+  replay: { read: [], windowOnly: [] },
 })
 
 test("hovering a placeholder says bandage-core's placeholder text, as the plugin does", () => {
@@ -197,8 +204,10 @@ test("hovering a placeholder says bandage-core's placeholder text, as the plugin
     placeholder: true as const,
     stable: { refName: 'IAI39#1#chr', start: 1004600, rank: 1 },
   }
-  expect(nodeHtml(placeholder)).toBe(placeholderHoverText(placeholder))
-  expect(nodeHtml(placeholder)).toBe('IAI39#1: 11 bp here, not read yet')
+  expect(nodeHtml(placeholder)).toBe(
+    placeholderHoverText(placeholder, undefined, 'print'),
+  )
+  expect(nodeHtml(placeholder)).toBe('IAI39#1: 11 bp here, not read')
   expect(nodeHtml(placeholder, undefined, hollowCut(true), true)).toBe(
     'IAI39#1: 11 bp here, not read yet<br>Click for details and Load IAI39#1 in full',
   )

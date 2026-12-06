@@ -46,7 +46,7 @@ import {
 } from './derived'
 import { edgeHtml, layoutName, nodeHtml, nodeText, rowHtml } from './describe'
 import { svgDom } from './elDom'
-import { askedChips, hollowOf, missedNotice } from './hollow'
+import { askedChips, hollowOf, missedNotice, unmatchedNotice } from './hollow'
 import { rowLink } from './jbrowse'
 import {
   esc,
@@ -901,7 +901,10 @@ function legendsOf(
           chips: cutsAgain()
             ? askedChips(state.source.gbz.unabridged, abridged())
             : [],
-          missed: missedNotice(abridged()),
+          notes: [
+            missedNotice(abridged()),
+            unmatchedNotice(state.source.gbz.unabridged, abridged()),
+          ].flatMap(note => note ?? []),
         },
         unlabelled: labelsNodeSizes
           ? unlabelledCount(unlabelled, f.placeholders)
@@ -1217,7 +1220,7 @@ ui.legends.addEventListener('click', e => {
     '[data-forget], [data-forget-all]',
   )
   if (chip) {
-    forgetInFull(chip.dataset.forget ?? true)
+    forgetInFull(chip.dataset.forget)
   }
 })
 

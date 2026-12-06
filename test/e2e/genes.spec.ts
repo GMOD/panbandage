@@ -412,7 +412,7 @@ const k12Cut = (region: string, spec: GraphSpec = {}) =>
   cut(ABRIDGED_WALKS, `chr:${region}`, {
     layout: { mode: 'force' },
     ...spec,
-    data: { unabridged: false },
+    data: { unabridged: 'none' },
   })
 
 async function loadInFull(page: Page, walk: string) {
@@ -499,7 +499,7 @@ async function k12Genes(page: Page, contig: string) {
   const spec = (mode: 'force' | 'walkrows') =>
     cut(ABRIDGED_WALKS, region, {
       layout: { mode },
-      data: { unabridged: false },
+      data: { unabridged: 'none' },
     })
   await openPage(page, spec('force'))
   await waitForDrawing(page, /Force-directed/)

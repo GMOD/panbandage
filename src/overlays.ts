@@ -594,18 +594,21 @@ export function walkRowsKeyHtml(entries: KeyEntry[]) {
 }
 
 // The haplotypes the spec asks for in full, each a button that takes it off
-// the list, and under them the notice for those the cut left length only
-export function askedHtml(asked: AskedChip[], missed: string | undefined) {
+// the list, and under them the notices for those the cut left length only
+// and the names it matched to no haplotype
+export function askedHtml(asked: AskedChip[], notes: readonly string[]) {
   const list = asked.length
     ? `<div>${ALWAYS_IN_FULL_TEXT}</div><div class="asked-chips">${asked
         .map(
           c =>
-            `<button type="button" ${c.remove === true ? 'data-forget-all' : `data-forget="${esc(c.remove)}"`} title="${esc(c.title)}">${esc(c.text)} ×</button>`,
+            `<button type="button" ${c.name === undefined ? 'data-forget-all' : `data-forget="${esc(c.name)}"`} title="${esc(c.title)}">${esc(c.text)} ×</button>`,
         )
         .join('')}</div>`
     : ''
-  const note = missed ? `<div class="asked-note">${esc(missed)}</div>` : ''
-  return list || note ? `<div class="legend asked">${list}${note}</div>` : ''
+  const said = notes
+    .map(note => `<div class="asked-note">${esc(note)}</div>`)
+    .join('')
+  return list || said ? `<div class="legend asked">${list}${said}</div>` : ''
 }
 
 export function legendsHtml(o: {
@@ -624,12 +627,13 @@ export function legendsHtml(o: {
   // what a walk file cut left hollow, and whether a load can read it
   abridged?: AbridgedCut
   medium?: KeyMedium
-  // the haplotypes asked for in full, and the notice for those missed
-  asked?: { chips: AskedChip[]; missed: string | undefined }
+  // the haplotypes asked for in full, and the notices for those missed and
+  // the names that match none
+  asked?: { chips: AskedChip[]; notes: readonly string[] }
 }) {
   return [
     graphKeyHtml(o.key, o.at, o.unlabelled),
-    o.asked ? askedHtml(o.asked.chips, o.asked.missed) : '',
+    o.asked ? askedHtml(o.asked.chips, o.asked.notes) : '',
     o.paths.length > 0
       ? `<div class="legend">${o.paths
           .map(

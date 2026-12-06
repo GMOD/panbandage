@@ -16,9 +16,10 @@ import {
   progress,
   report,
 } from './feedback'
-import { DrawLimitError, HPRC_WALKS, cutGbz, walkLinksOf } from './gbz'
+import { HPRC_WALKS, cutGbz, walkLinksOf } from './gbz'
 import { loadGenes, stopGenes } from './genes'
 import {
+  EVERY_HAPLOTYPE,
   landedText,
   liftLoad,
   sameInFull,
@@ -184,7 +185,8 @@ interface Drawing {
 }
 
 // `declare` is the assembly a link or example says the graph's reference is on,
-// and `along` the path to draw x along, by default the link's `along` parameter
+// and `along` the path to draw x along, by default the link's `along` parameter;
+// `parsed` is the graph where it was already read from `gfa`
 function openGFA(
   gfa: Source['gfa'],
   {
@@ -200,13 +202,14 @@ function openGFA(
   onOpen?: () => void,
   maxNodes = nodeLimit,
   drawing?: Drawing,
+  parsed?: ReturnType<typeof loadGraph>,
 ) {
   askedAlong = ''
   const work = progress('Parsing GFA')
   try {
-    const graph = loadGraph(gfa, source.name, {
-      referencePath: along || undefined,
-    })
+    const graph =
+      parsed ??
+      loadGraph(gfa, source.name, { referencePath: along || undefined })
     if (graph.nodes.length > maxNodes) {
       notify(
         `${source.name} has ${graph.nodes.length.toLocaleString()} nodes, over the ${maxNodes.toLocaleString()} this page draws by default. A layout that size can take minutes.`,
@@ -220,6 +223,7 @@ function openGFA(
               onOpen,
               Infinity,
               drawing,
+              graph,
             )
           },
         },
@@ -327,15 +331,14 @@ interface Kept {
 
 // `asked` is the click the cut answers, which keeps the drawing where the
 // cut reads the same haplotypes in full as the one on screen, and draws past
-// the nodes this page draws by default where the drawing it answers was;
-// `anyway` cuts and draws past them
+// the nodes this page draws by default where the drawing it answers was
 export async function openGbz(
   src: GbzSource,
   description?: string,
   rememberIt = false,
   declare?: Declaration,
   kept: Partial<Kept> = {},
-  { asked, anyway = false }: { asked?: Asked; anyway?: boolean } = {},
+  { asked }: { asked?: Asked } = {},
 ) {
   const loading = asked && 'load' in asked ? asked.load : undefined
   const { live, signal, work } = beginOpen(
@@ -345,9 +348,7 @@ export async function openGbz(
   const lifted = kept.walks?.map(l => l.walk) ?? askedWalks()
   const previous = abridged()
   const onScreen = asked ? state.read?.nodes : undefined
-  const drawnPast = anyway || (onScreen?.length ?? 0) > nodeLimit
-  const cutPast =
-    anyway || (onScreen?.filter(n => !n.placeholder).length ?? 0) > nodeLimit
+  const drawnPast = (onScreen?.length ?? 0) > nodeLimit
   try {
     parseRegion(src.region)
     const {
@@ -363,7 +364,7 @@ export async function openGbz(
         }
       },
       signal,
-      { lifted, nodeLimit: cutPast ? undefined : nodeLimit },
+      { lifted, nodeLimit: drawnPast ? undefined : nodeLimit },
     )
     if (!live()) {
       return
@@ -424,23 +425,7 @@ export async function openGbz(
     }
   } catch (e) {
     if (live() && !signal.aborted) {
-      if (e instanceof DrawLimitError) {
-        notify(
-          `${src.region} has more than the ${nodeLimit.toLocaleString()} nodes this page draws by default. A layout that size can take minutes.`,
-          false,
-          {
-            label: 'Draw anyway',
-            run: () => {
-              void openGbz(src, description, rememberIt, declare, kept, {
-                asked,
-                anyway: true,
-              })
-            },
-          },
-        )
-      } else {
-        fail(readError(e, src.db))
-      }
+      fail(readError(e, src.db))
     }
   } finally {
     done(work)
@@ -550,23 +535,20 @@ export function loadInFull(haplotype: string) {
 }
 
 export function loadAllInFull() {
-  reask(() => true, { loadAll: true })
+  reask(() => EVERY_HAPLOTYPE, { loadAll: true })
 }
 
-// Takes `name` off the haplotypes the spec asks for in full, or with `true`
+// Takes `name` off the haplotypes the spec asks for in full, or with none
 // goes back from every haplotype to as many as fit
-export function forgetInFull(name: string | true) {
-  reask(
-    unabridged => (name === true ? undefined : withoutAsked(unabridged, name)),
-    { relist: true },
-  )
+export function forgetInFull(name?: string) {
+  reask(unabridged => withoutAsked(unabridged, name), { relist: true })
 }
 
 // Reads walks just lifted in full for the cut on screen, which the spec does
 // not come to name, where a load of them can work
 export function readLiftedWalks(names: string[]) {
   const source = state.source
-  const load = liftLoad(abridged(), source?.gbz?.unabridged, names)
+  const load = liftLoad(abridged(), names)
   if (source?.gbz && load && cutsAgain()) {
     void openGbz(
       source.gbz,

@@ -117,8 +117,8 @@ length. Load HG00133#1 in full reads one.
 
 ![A hollow mark selected in the KIV-2 cut, with its details and the key's count](../img/tutorial/length_only.png)
 
-The figure opens the same four samples with `"unabridged": false`, so each extra
-KIV-2 copy is a hollow mark. By default all four are read in full.
+The figure opens the same four samples with `"unabridged": "none"`, so each
+extra KIV-2 copy is a hollow mark. By default all four are read in full.
 
 - **The key** has a row for the mark, `length only: sequence not read yet`, and
   under it how many haplotypes have one, such as `4 of 8 haplotypes`. A region
@@ -136,18 +136,33 @@ KIV-2 copy is a hollow mark. By default all four are read in full.
   other haplotypes are length only now
 - **A haplotype too large to read in the region** stays hollow, and everything
   else stays as it was. Its Load is replaced by
-  `HG00133#1 is too large to read here`, the list shows
-  `HG00133#1 (too large here)`, and the key gives the size of region that would
-  read it
+  `HG00133#1 is too large to read here`, with what would read it on the line
+  under: a region of a stated size, or fewer haplotypes. The list shows
+  `HG00133#1 (too large here)`, and the key says the same for every haplotype
+  asked for that stayed hollow
+- **A name in the list that matches no haplotype,** such as a misspelt sample in
+  a link, shows as `HG0013 (no match here)`, and the key says how to name one.
+  The × takes it off like any other
 - **A highlighted haplotype** is read in full while it is highlighted, where it
-  fits, and does not join the list
+  fits, and does not join the list. Where the link reads none in full, it is the
+  only one read
 - **Reading in full stops at the draw limit:** panbandage reads no more
-  haplotypes in full once the region holds the 20,000 nodes it draws without
-  asking, or the count a link's `data.limits.nodes` states
-- `data.unabridged` in a link states the choice: `"auto"`, the default, as many
-  haplotypes as fit; a list by sample (`HG002`), haplotype (`HG002#1`) or full
-  name, those first and then as many others as fit; `true`, every haplotype;
-  `false`, none
+  haplotypes in full once the region holds the 20,000 nodes and hollow marks it
+  draws without asking, or the count a link's `data.limits.nodes` states. A
+  region over that count with no haplotype read in full is cut all the same, and
+  the page asks before it draws it
+- `data.unabridged` in a link states the choice:
+
+| Value                    | Reads in full                                     |
+| ------------------------ | ------------------------------------------------- |
+| `"auto"`, the default    | As many haplotypes as fit                         |
+| `["HG002", "HG00133#1"]` | Those first, then as many others as fit           |
+| `{ "only": ["HG002"] }`  | Those and no others; a load adds to the list      |
+| `"all"`                  | Every haplotype                                   |
+| `"none"`                 | None, but for a haplotype while it is highlighted |
+
+A name is a sample (`HG002`), a haplotype (`HG002#1`) or a full name
+(`HG002#1#chr6`).
 
 gfa-to-tabix's
 [walks-format.md](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/walks-format.md)
