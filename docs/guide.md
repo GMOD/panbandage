@@ -242,12 +242,15 @@ on the graph that is open.
 ### Limitations
 
 - View → **Colour** has no scheme that colours nodes by gene
-- The reference's genes are not placed on other haplotypes. A walk row shows the
-  genes annotated on that haplotype's own assembly, or none. JBrowse's
+- The reference's genes are not placed on other haplotypes. A haplotype's walk
+  row draws the gene track of that haplotype's own assembly, or no genes where
+  it has none. Such a track can be made by lifting the reference's genes onto
+  the assembly with [Liftoff](https://github.com/agshumate/Liftoff), as
+  JBrowse's
   [C. elegans pangenome tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/#lane-genes)
-  lifts the reference's genes onto each of 39 strains with
-  [Liftoff](https://github.com/agshumate/Liftoff) and draws them in the strains'
-  synteny lanes
+  does for 39 strains, colouring each lifted gene by its identity to the
+  reference gene, with those under 95% in red. A lifted gene is the reference's
+  model placed on the strain, not an annotation of the strain
 - The tube maps draw no genes
 - A gene file is opened from your computer, not from a url, and a shared link
   does not hold it
