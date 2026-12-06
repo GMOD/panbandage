@@ -238,7 +238,7 @@ const WHERE = '<small>chr:1,004,601-1,004,611</small>'
 test('the details of a stretch the cut chose not to read say only its length was read, where it lies and offer its load', () => {
   expect(hollowLead(HOLLOW_NODE, hollowCut(true), true)).toEqual({
     title: 'IAI39#1: 11 bp not read yet',
-    body: `<p>Only the length of this stretch was read, to keep the region quick to open.<br>${WHERE}</p>`,
+    body: `<p>Only the length of this stretch has been read so far.<br>${WHERE}</p>`,
     action:
       '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
   })
@@ -281,7 +281,7 @@ test('the details of a stretch left out to make room for the others say so, and 
   const crowded = hollowCut(false, { status: 'crowded' })
   expect(hollowLead(HOLLOW_NODE, crowded, true)).toEqual({
     title: 'IAI39#1: 11 bp not read, to make room for the others',
-    body: `<p>Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype would likely fit here.<br>${WHERE}</p>`,
+    body: `<p>Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype may fit here.<br>${WHERE}</p>`,
     action:
       '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
   })

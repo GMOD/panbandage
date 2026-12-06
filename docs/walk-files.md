@@ -136,7 +136,7 @@ extra KIV-2 copy is a hollow mark. By default all four are read in full.
   other haplotypes are length only now
 - **A haplotype left out to make room for the others** keys as
   `length only: not read, to make room for the others`, and offers its Load like
-  one not read yet: read alone it would likely fit. Its Load names it before the
+  one not read yet: read alone it may fit. Its Load names it before the
   haplotypes already in the list, so it is the one read and another gives way.
   Once the list names it and it still has no room, its Load is replaced by
   `HG00133#1 was not read here, to make room for the others`, over

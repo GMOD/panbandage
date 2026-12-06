@@ -25,6 +25,8 @@ const cutOf = ({ data, ...spec }: GraphSpec = {}) =>
   })
 const LENGTH_ONLY = 'length only: sequence not read yet'
 const TOO_LARGE = 'length only: too large to read here'
+// a cut whose length-only haplotypes do not share one reason
+const MIXED = /length only: sequence not read(?! yet)/
 const LOAD_IAI39 = 'Load IAI39#1 in full'
 const LOAD_SAKAI = 'Load Sakai#1 in full'
 const ALWAYS = 'Always read in full:'
@@ -226,15 +228,17 @@ test('a haplotype asked for that does not fit stays length only under a notice i
   )
   await waitForDrawing(page, /55 nodes/)
   const key = page.locator('#legends')
-  await expect(key).toContainText(TOO_LARGE)
+  await expect(key).toContainText(MIXED)
+  await expect(key).not.toContainText(TOO_LARGE)
   await expect(key).toContainText('2 of 4 haplotypes')
   await expect(key.getByRole('button')).toHaveText([
     'IAI39#1 (too large here) ×',
   ])
   await expect(key).toContainText(IAI39_MISSED)
   await expect(key).not.toContainText('Zoom in')
-  await expect((await loads(page)).filter({ hasText: 'IAI39#1' })).toHaveText([
+  await expect(await loads(page)).toHaveText([
     IAI39_TOO_LARGE,
+    `${LOAD_SAKAI}6 bp not read yet across the region`,
   ])
   await page.keyboard.press('Escape')
   const details = await selectHollow(page, 'IAI39#1#chr')
@@ -245,23 +249,31 @@ test('a haplotype asked for that does not fit stays length only under a notice i
   await expect(details.getByRole('button', { name: /^Load / })).toHaveCount(0)
 })
 
-test('a haplotype a load would not fit under the limit says too large before any click, with no load to try', async ({
+test('a load that does not fit leaves the drawing and its selection as they were, and says why with what would read it', async ({
   page,
 }) => {
   await openPage(page, cutOf({ data: { limits: { nodes: 55 } } }))
   await waitForDrawing(page, /55 nodes/)
-  await expect(await loads(page)).toHaveText([
-    'IAI39#1 is too large to read hereShow fewer haplotypes to read it.',
-    'Sakai#1 is too large to read hereShow fewer haplotypes to read it.',
-  ])
-  await expect(page.locator('#legends')).toContainText(TOO_LARGE)
-  await page.keyboard.press('Escape')
+  await expect(page.locator('#legends')).toContainText(LENGTH_ONLY)
   const details = await selectHollow(page, 'IAI39#1#chr')
+  await details.getByRole('button', { name: LOAD_IAI39 }).click()
+  await expect.poll(() => unabridged(page)).toEqual({ only: ['IAI39#1'] })
+  await expect(page.locator('#toast-text')).toHaveText(IAI39_MISSED)
+  await expect(page.locator('#stats')).toContainText('55 nodes')
   await expect(details.locator('h2')).toHaveText(
     /^IAI39#1: \d+ bp too large to read in this region$/,
   )
+  await expect(details).toContainText(
+    'IAI39#1 is too large to read hereShow fewer haplotypes to read it.',
+  )
   await expect(details.getByRole('button', { name: /^Load / })).toHaveCount(0)
-  expect(unabridged(page)).toBe('none')
+  const key = page.locator('#legends')
+  await expect(key).toContainText('IAI39#1 (too large here) ×')
+  await expect(key).toContainText(IAI39_MISSED)
+  await expect(await loads(page)).toHaveText([
+    IAI39_TOO_LARGE,
+    `${LOAD_SAKAI}6 bp not read yet across the region`,
+  ])
 })
 
 test('lifting a length-only haplotype reads it in full for the cut and no other with it where the link reads none, and the link does not come to name it', async ({
@@ -336,7 +348,7 @@ test('a hollow node hovers as whose sequence it is, and its details lead with th
     /^Sakai#1: \d+ bp not read yet$/,
   )
   await expect(details).toContainText(
-    'Only the length of this stretch was read, to keep the region quick to open.',
+    'Only the length of this stretch has been read so far.',
   )
   await expect(details).toContainText(/chr:[\d,]+/)
   await expect(page.locator('#stats')).toContainText('55 nodes')
@@ -474,7 +486,7 @@ test('a haplotype left length only to make room for the others offers its load, 
     'B#1: 400 bp not read, to make room for the others',
   )
   await expect(details).toContainText(
-    'Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype would likely fit here.',
+    'Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype may fit here.',
   )
   await details.getByRole('button', { name: 'Load B#1 in full' }).click()
   await expect.poll(() => unabridged(page)).toEqual(['B#1'])

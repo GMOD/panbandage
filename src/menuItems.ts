@@ -501,15 +501,15 @@ export function haplotypeItems(): MenuItem[] {
 function lengthOnlyItems(): MenuItem[] {
   const cut = abridged()
   const offers = cut && cutsAgain() ? loadOffers(cut) : []
+  const loadable = offers.filter(offer => !offer.blocked).length
   return offers.length === 0
     ? []
     : [
         { header: LENGTH_ONLY_HEADER_TEXT },
-        ...(offers.filter(offer => !offer.blocked).length > 1 &&
-        !readsEvery(state.source?.gbz?.unabridged)
+        ...(loadable > 1 && !readsEvery(state.source?.gbz?.unabridged)
           ? [
               {
-                label: loadAllInFullText(offers.length),
+                label: loadAllInFullText(loadable),
                 onClick: loadAllInFull,
               },
             ]
