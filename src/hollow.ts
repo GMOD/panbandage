@@ -1,4 +1,3 @@
-import { unmatchedText } from '@gmod/gfa-tabix/text'
 import {
   ALL_ASKED_TEXT,
   REMOVE_ALL_ASKED_TEXT,
@@ -20,6 +19,7 @@ import {
   sequenceUnreadText,
   tooLargeAdviceText,
   tooLargeHereText,
+  unmatchedText,
   unreadErrorText,
 } from '@jbrowse/bandage-core'
 
