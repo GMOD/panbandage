@@ -52,6 +52,14 @@ const HUB_FILES: Record<string, string> = {
       `hprc-chrM.GRCh38.${kind}`,
     ]),
   ),
+  // gfa-to-tabix --walks --refs REF --abridge-steps 10 of crowded.REF.gfa,
+  // which abridges A's 30 nodes of its own and B's 40
+  ...Object.fromEntries(
+    ['walks.gz', 'walks.gz.idx'].map(kind => [
+      `https://gbz.test/crowded.REF.${kind}`,
+      `crowded.REF.${kind}`,
+    ]),
+  ),
   // gfa-to-tabix --walks --refs K12 --abridge-steps 20 of the E. coli pggb
   // graph, which abridges IAI39 and Sakai at K12#1#chr:1004500-1004961
   ...Object.fromEntries(
@@ -62,6 +70,7 @@ const HUB_FILES: Record<string, string> = {
   ),
 }
 
+export const CROWDED_WALKS = 'https://gbz.test/crowded.REF.walks.gz'
 export const K12_HUB = `${K12}config.json`
 export const MICB_DB = 'https://gbz.test/micb-kir3dl1.gbz.db'
 export const CHRM_WALKS = 'https://gbz.test/hprc-chrM.GRCh38.walks.gz'

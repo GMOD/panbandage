@@ -253,11 +253,11 @@ test('the details of a stretch the cut chose not to read say only its length was
   ).toContain('Load IAI39#1 in full')
 })
 
-test('the details of a stretch too large to read here say so with its own advice, and not that it was left out to open quickly', () => {
+test('the details of a stretch too large to read here say so with its own advice, and that this is why only its length was read', () => {
   const advice = { fitsBp: 12_000, zoomHelps: true }
   expect(hollowLead(HOLLOW_NODE, hollowCut(false, { advice }), true)).toEqual({
     title: 'IAI39#1: 11 bp too large to read in this region',
-    body: `<p>${WHERE}</p><p class="blocked">IAI39#1 is too large to read here<br><small>Open a region of about 12 kb or smaller to read it.</small></p>`,
+    body: `<p>Only the length of this stretch was read: it is too large to read in this region.<br>${WHERE}</p><p class="blocked">IAI39#1 is too large to read here<br><small>Open a region of about 12 kb or smaller to read it.</small></p>`,
     action: '',
   })
   expect(
@@ -272,9 +272,22 @@ test('the details of a stretch whose sequence could not be read say that with th
   })
   expect(hollowLead(HOLLOW_NODE, failed, true)).toEqual({
     title: 'IAI39#1: 11 bp could not be read',
-    body: `<p>${WHERE}</p><p class="blocked">IAI39#1's sequence could not be read<br><small>network down</small></p>`,
+    body: `<p>Only the length of this stretch is drawn: its sequence could not be read.<br>${WHERE}</p><p class="blocked">IAI39#1's sequence could not be read<br><small>network down</small></p>`,
     action: '',
   })
+})
+
+test('the details of a stretch left out to make room for the others say so, and offer its load as one not read yet does', () => {
+  const crowded = hollowCut(false, { status: 'crowded' })
+  expect(hollowLead(HOLLOW_NODE, crowded, true)).toEqual({
+    title: 'IAI39#1: 11 bp not read, to make room for the others',
+    body: `<p>Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype would likely fit here.<br>${WHERE}</p>`,
+    action:
+      '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
+  })
+  expect(nodeHtml(HOLLOW_NODE, undefined, crowded, true)).toBe(
+    'IAI39#1: 11 bp here, not read, to make room for the others<br>Click for details and Load IAI39#1 in full',
+  )
 })
 
 test("a GFA file's length-only node, which no cut made, has no lead that says why", () => {

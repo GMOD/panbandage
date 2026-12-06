@@ -1,5 +1,6 @@
 import {
   ABRIDGED_WALKS,
+  CROWDED_WALKS,
   cut,
   expect,
   haplotypesMenu,
@@ -244,24 +245,23 @@ test('a haplotype asked for that does not fit stays length only under a notice i
   await expect(details.getByRole('button', { name: /^Load / })).toHaveCount(0)
 })
 
-test('a load that does not fit leaves the drawing and its selection as they were, and says why', async ({
+test('a haplotype a load would not fit under the limit says too large before any click, with no load to try', async ({
   page,
 }) => {
   await openPage(page, cutOf({ data: { limits: { nodes: 55 } } }))
   await waitForDrawing(page, /55 nodes/)
+  await expect(await loads(page)).toHaveText([
+    'IAI39#1 is too large to read hereShow fewer haplotypes to read it.',
+    'Sakai#1 is too large to read hereShow fewer haplotypes to read it.',
+  ])
+  await expect(page.locator('#legends')).toContainText(TOO_LARGE)
+  await page.keyboard.press('Escape')
   const details = await selectHollow(page, 'IAI39#1#chr')
-  await details.getByRole('button', { name: LOAD_IAI39 }).click()
-  await expect.poll(() => unabridged(page)).toEqual({ only: ['IAI39#1'] })
-  await expect(page.locator('#toast-text')).toHaveText(
-    /^IAI39#1 is too large to read in full here, so it stays length only\. /,
-  )
-  await expect(page.locator('#stats')).toContainText('55 nodes')
   await expect(details.locator('h2')).toHaveText(
     /^IAI39#1: \d+ bp too large to read in this region$/,
   )
-  await expect(page.locator('#legends')).toContainText(
-    'IAI39#1 (too large here) ×',
-  )
+  await expect(details.getByRole('button', { name: /^Load / })).toHaveCount(0)
+  expect(unabridged(page)).toBe('none')
 })
 
 test('lifting a length-only haplotype reads it in full for the cut and no other with it where the link reads none, and the link does not come to name it', async ({
@@ -445,4 +445,70 @@ test('a node selected through a load of another haplotype stays selected, its de
   await expect(details).toBeVisible()
   await expect(details.locator('h2')).toHaveText(title!)
   await expect(details.getByRole('button', { name: LOAD_IAI39 })).toBeEnabled()
+})
+
+// A#1 has 30 nodes of its own and B#1 has 40: under a limit of 50 either fits
+// and both do not
+const crowdedCut = (asked: NonNullable<GraphSpec['data']>['unabridged']) =>
+  cut(CROWDED_WALKS, 'chr1:0-6000', {
+    layout: { mode: 'force' },
+    data: { unabridged: asked, limits: { nodes: 50 } },
+  })
+const CROWDED_KEY = 'length only: not read, to make room for the others'
+
+test('a haplotype left length only to make room for the others offers its load, which takes the place of every haplotype and reads it; one left out for a haplotype the list names loads before it, and then that one says it has no room', async ({
+  page,
+}) => {
+  await openPage(page, crowdedCut('all'))
+  await waitForDrawing(page, /37 nodes/)
+  const key = page.locator('#legends')
+  await expect(key).toContainText(CROWDED_KEY)
+  await expect(key).toContainText('1 of 3 haplotypes')
+  await expect(key).not.toContainText('too large')
+  await expect(await loads(page)).toHaveText([
+    'Load B#1 in full400 bp not read across the region, to make room for the others',
+  ])
+  await page.keyboard.press('Escape')
+  const details = await selectHollow(page, 'B#1#chr1')
+  await expect(details.locator('h2')).toHaveText(
+    'B#1: 400 bp not read, to make room for the others',
+  )
+  await expect(details).toContainText(
+    'Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype would likely fit here.',
+  )
+  await details.getByRole('button', { name: 'Load B#1 in full' }).click()
+  await expect.poll(() => unabridged(page)).toEqual(['B#1'])
+  await waitForDrawing(page, /47 nodes/)
+  await expect(page.locator('#toast-text')).toHaveText(/^Loaded B#1 in full/)
+  await expect(chips(page)).toHaveText(['B#1 ×'])
+  await (await loads(page)).filter({ hasText: 'Load A#1 in full' }).click()
+  await expect.poll(() => unabridged(page)).toEqual(['A#1', 'B#1'])
+  await waitForDrawing(page, /37 nodes/)
+  await expect(chips(page)).toHaveText([
+    'A#1 ×',
+    'B#1 (no room beside the others) ×',
+  ])
+  await expect(await loads(page)).toHaveText([
+    'B#1 was not read here, to make room for the othersRead fewer haplotypes in full to read it.',
+  ])
+  await page.keyboard.press('Escape')
+  const blocked = await selectHollow(page, 'B#1#chr1')
+  await expect(blocked).toContainText(
+    'B#1 was not read here, to make room for the others',
+  )
+  await expect(blocked.getByRole('button', { name: /^Load / })).toHaveCount(0)
+})
+
+test('a haplotype left out for room under a list read with no others loads before the names that fill the room', async ({
+  page,
+}) => {
+  await openPage(page, crowdedCut({ only: ['A#1'] }))
+  await waitForDrawing(page, /37 nodes/)
+  await (await loads(page)).filter({ hasText: 'Load B#1 in full' }).click()
+  await expect.poll(() => unabridged(page)).toEqual({ only: ['B#1', 'A#1'] })
+  await waitForDrawing(page, /47 nodes/)
+  await expect(chips(page)).toHaveText([
+    'B#1 ×',
+    'A#1 (no room beside the others) ×',
+  ])
 })

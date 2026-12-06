@@ -30,6 +30,7 @@ import { nodeHtml, rowHtml } from '../../src/describe'
 import {
   askedChips,
   loadOffers,
+  loadsFirst,
   missedNotice,
   readInFull,
   unmatchedNotice,
@@ -317,11 +318,18 @@ test('the cut is asked for the names the spec states, then the lifted walks, and
   })
 })
 
-test('a load adds its haplotype after those the spec names, with no others where the spec read none or a list alone, and taking one off leaves the rest as they were asked', () => {
+test('a load adds its haplotype after those the spec names, or before them where it was left out for room, with no others where the spec read none or a list alone and in place of every haplotype, and taking one off leaves the rest as they were asked', () => {
   expect(withAsked(undefined, 'Sakai#1')).toEqual(['Sakai#1'])
   expect(withAsked(['IAI39#1'], 'Sakai#1')).toEqual(['IAI39#1', 'Sakai#1'])
   expect(withAsked(['IAI39#1'], 'IAI39#1')).toEqual(['IAI39#1'])
-  expect(withAsked('all', 'Sakai#1')).toBe('all')
+  expect(withAsked('all', 'Sakai#1')).toEqual(['Sakai#1'])
+  expect(withAsked(['IAI39#1'], 'Sakai#1', true)).toEqual([
+    'Sakai#1',
+    'IAI39#1',
+  ])
+  expect(withAsked({ only: ['IAI39#1'] }, 'Sakai#1', true)).toEqual({
+    only: ['Sakai#1', 'IAI39#1'],
+  })
   expect(withAsked({ only: ['IAI39#1'] }, 'Sakai#1')).toEqual({
     only: ['IAI39#1', 'Sakai#1'],
   })
@@ -444,7 +452,7 @@ test('the list of haplotypes asked for in full marks the one the cut missed, and
     },
     {
       name: 'IAI39#1',
-      text: 'IAI39#1 (too large here)',
+      text: 'IAI39#1 (no room beside the others)',
       title: 'Show IAI39#1 as length only again',
     },
   ])
@@ -456,7 +464,7 @@ test('the list of haplotypes asked for in full marks the one the cut missed, and
   ])
   expect(
     askedChips({ only: unabridged }, abridged).map(chip => chip.text),
-  ).toEqual(['Sakai#1', 'IAI39#1 (too large here)'])
+  ).toEqual(['Sakai#1', 'IAI39#1 (no room beside the others)'])
   expect(askedChips(undefined, abridged)).toEqual([])
   expect(askedChips('auto', abridged)).toEqual([])
 })
@@ -565,4 +573,40 @@ test('the walk file docs introduce a length-only haplotype in the shared plain w
         /abridged|expand|\bsteps?\b|not loaded|nodes not shown|skipped|\btiles?\b|budget|zoom in/gi,
       ),
   ).toBeNull()
+})
+
+// crowded.REF.gfa: A#1 has 30 nodes of its own and B#1 has 40, so with their
+// hollow marks the cut holds 8 nodes with neither read in full, 37 with A,
+// 47 with B and 76 with both
+const CROWDED = 'crowded.REF.walks.gz'
+const CROWDED_REGION = 'chr1:0-6000'
+
+test('a haplotype left length only to make room for the others is offered its load, named before them, until the list names it, when it says no room and what to do', async () => {
+  const room = { region: CROWDED_REGION, nodeLimit: 50 }
+  const all = await cut({ ...room, unabridged: 'all' }, CROWDED)
+  expect(all.abridged.replay.read).toEqual(['A#1#chr1'])
+  expect(loadOffers(all.abridged)).toEqual([
+    {
+      haplotype: 'B#1',
+      text: 'Load B#1 in full',
+      detail: '400 bp not read across the region, to make room for the others',
+      blocked: false,
+    },
+  ])
+  expect(loadsFirst(all.abridged, 'B#1')).toBe(true)
+  expect(loadsFirst(all.abridged, 'A#1')).toBe(false)
+  const unabridged = withAsked(['A#1'], 'B#1', true)
+  const first = await cut({ ...room, unabridged }, CROWDED)
+  expect(first.abridged.replay.read).toEqual(['B#1#chr1'])
+  expect(loadOffers(first.abridged)).toEqual([
+    {
+      haplotype: 'A#1',
+      text: 'A#1 was not read here, to make room for the others',
+      detail: 'Read fewer haplotypes in full to read it.',
+      blocked: true,
+    },
+  ])
+  expect(askedChips(unabridged, first.abridged).map(chip => chip.text)).toEqual(
+    ['B#1', 'A#1 (no room beside the others)'],
+  )
 })

@@ -134,6 +134,16 @@ extra KIV-2 copy is a hollow mark. By default all four are read in full.
   fit
 - **Loading one can leave less room for others.** The page then says how many
   other haplotypes are length only now
+- **A haplotype left out to make room for the others** keys as
+  `length only: not read, to make room for the others`, and offers its Load like
+  one not read yet: read alone it would likely fit. Its Load names it before the
+  haplotypes already in the list, so it is the one read and another gives way.
+  Once the list names it and it still has no room, its Load is replaced by
+  `HG00133#1 was not read here, to make room for the others`, over
+  `Read fewer haplotypes in full to read it.`, and the list shows
+  `HG00133#1 (no room beside the others)`
+- **A Load while every haplotype is asked for** puts that haplotype in the place
+  of `every haplotype`: it is read for certain, then as many others as fit
 - **A haplotype too large to read in the region** stays hollow, and everything
   else stays as it was. Its Load is replaced by
   `HG00133#1 is too large to read here`, with what would read it on the line
@@ -163,9 +173,11 @@ extra KIV-2 copy is a hollow mark. By default all four are read in full.
 
 A load where the link reads none, or a list and no others, reads that haplotype
 and still no others: the link then states `{ "only": [...] }`, and goes back to
-`"none"` when the last name comes off. After **Draw anyway** on a region over
-the draw limit, the page reads the region as a load from that drawing would, so
-a haplotype the limit alone kept length only is read.
+`"none"` when the last name comes off. A load adds its haplotype after the names
+a list holds, or before them where it was left out to make room for them, and
+under `"all"` it becomes the list. After **Draw anyway** on a region over the
+draw limit, the page reads the region as a load from that drawing would, so a
+haplotype the limit alone kept length only is read.
 
 A name is a sample (`HG002`), a haplotype (`HG002#1`) or a full name
 (`HG002#1#chr6`).

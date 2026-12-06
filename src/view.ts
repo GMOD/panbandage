@@ -761,7 +761,7 @@ function drawPassBars() {
   )
 }
 
-function draw() {
+export function draw() {
   if (!held) {
     drawBase()
     drawHover()

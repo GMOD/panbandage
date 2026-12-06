@@ -23,6 +23,7 @@ import {
   anyHollow,
   landedText,
   liftLoad,
+  loadsFirst,
   sameInFull,
   withAsked,
   withoutAsked,
@@ -56,6 +57,7 @@ import {
 } from './state'
 import { ui } from './ui'
 import {
+  draw,
   holdPicture,
   rebuild,
   releasePicture,
@@ -408,7 +410,7 @@ export async function openGbz(
   const wholeWalks = cutsWholeWalks()
   const lifted = kept.walks?.map(l => l.walk) ?? askedWalks()
   loadingNow = loading
-  scheduleDraw()
+  draw()
   const previous = abridged()
   const drawnNow = state.source?.gbz
   const holds =
@@ -619,7 +621,10 @@ function reask(
 
 // Asks for `haplotype` in full after those the spec already names
 export function loadInFull(haplotype: string) {
-  reask(unabridged => withAsked(unabridged, haplotype), { load: haplotype })
+  const first = loadsFirst(abridged(), haplotype)
+  reask(unabridged => withAsked(unabridged, haplotype, first), {
+    load: haplotype,
+  })
 }
 
 export function loadAllInFull() {
