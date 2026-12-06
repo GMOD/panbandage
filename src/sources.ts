@@ -20,6 +20,7 @@ import { HPRC_WALKS, cutGbz, walkLinksOf } from './gbz'
 import { loadGenes, stopGenes } from './genes'
 import {
   EVERY_HAPLOTYPE,
+  anyHollow,
   landedText,
   liftLoad,
   sameInFull,
@@ -70,6 +71,7 @@ import type { Region } from './jbrowse'
 import type { Declaration } from './reference'
 import type { Source } from './state'
 import type {
+  AbridgedCut,
   GeneData,
   GraphData,
   GraphSpec,
@@ -184,9 +186,12 @@ interface Drawing {
   drawn: () => void
 }
 
+type Parsed = ReturnType<typeof loadGraph>
+
 // `declare` is the assembly a link or example says the graph's reference is on,
 // and `along` the path to draw x along, by default the link's `along` parameter;
-// `parsed` is the graph where it was already read from `gfa`
+// `parsed` is the graph where it was already read from `gfa`, and `drawPast`
+// what Draw anyway does with the graph read, in place of drawing it
 function openGFA(
   gfa: Source['gfa'],
   {
@@ -202,7 +207,10 @@ function openGFA(
   onOpen?: () => void,
   maxNodes = nodeLimit,
   drawing?: Drawing,
-  parsed?: ReturnType<typeof loadGraph>,
+  {
+    parsed,
+    drawPast,
+  }: { parsed?: Parsed; drawPast?: (graph: Parsed) => void } = {},
 ) {
   askedAlong = ''
   const work = progress('Parsing GFA')
@@ -217,14 +225,18 @@ function openGFA(
         {
           label: 'Draw anyway',
           run: () => {
-            openGFA(
-              gfa,
-              { ...source, declare, walks, along },
-              onOpen,
-              Infinity,
-              drawing,
-              graph,
-            )
+            if (drawPast) {
+              drawPast(graph)
+            } else {
+              openGFA(
+                gfa,
+                { ...source, declare, walks, along },
+                onOpen,
+                Infinity,
+                drawing,
+                { parsed: graph },
+              )
+            }
           },
         },
       )
@@ -329,16 +341,27 @@ interface Kept {
   recent: Source['recent']
 }
 
+// The cut the page asked before it drew, with the graph read from it
+interface Refused {
+  gfa: Source['gfa']
+  abridged: AbridgedCut
+  parsed: Parsed
+}
+
 // `asked` is the click the cut answers, which keeps the drawing where the
 // cut reads the same haplotypes in full as the one on screen, and draws past
-// the nodes this page draws by default where the drawing it answers was
+// the nodes this page draws by default where the drawing it answers was.
+// `past` is the cut Draw anyway was clicked on: the region is cut again as a
+// load from the drawing would cut it, so what each length-only haplotype
+// offers is what that load would do, and drawn from `past` where both read
+// the same haplotypes in full
 export async function openGbz(
   src: GbzSource,
   description?: string,
   rememberIt = false,
   declare?: Declaration,
   kept: Partial<Kept> = {},
-  { asked }: { asked?: Asked } = {},
+  { asked, past }: { asked?: Asked; past?: Refused } = {},
 ) {
   const loading = asked && 'load' in asked ? asked.load : undefined
   const { live, signal, work } = beginOpen(
@@ -348,7 +371,7 @@ export async function openGbz(
   const lifted = kept.walks?.map(l => l.walk) ?? askedWalks()
   const previous = abridged()
   const onScreen = asked ? state.read?.nodes : undefined
-  const drawnPast = (onScreen?.length ?? 0) > nodeLimit
+  const drawnPast = past !== undefined || (onScreen?.length ?? 0) > nodeLimit
   try {
     parseRegion(src.region)
     const {
@@ -394,8 +417,10 @@ export async function openGbz(
       drawn()
       rebuild()
     } else {
+      const reread =
+        past && next && sameInFull(past.abridged, next) ? past : undefined
       openGFA(
-        gfa,
+        reread?.gfa ?? gfa,
         {
           name: `${sample} ${src.region}`,
           description,
@@ -420,6 +445,18 @@ export async function openGbz(
         {
           said: loading === undefined ? undefined : loadingText(loading),
           drawn,
+        },
+        {
+          parsed: reread?.parsed,
+          drawPast:
+            next && anyHollow(next)
+              ? parsed => {
+                  void openGbz(src, description, rememberIt, declare, kept, {
+                    asked,
+                    past: { gfa, abridged: next, parsed },
+                  })
+                }
+              : undefined,
         },
       )
     }

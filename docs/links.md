@@ -44,7 +44,9 @@ These keys of the spec say what to open; the rest say how to draw it.
   region is too large to read whole: `"auto"`, as many as fit, when unset; a
   list of names, such as `["HG002", "HG00133#1"]`, those first and then as many
   others as fit; `{ "only": ["HG002"] }`, those and no others; `"all"`; or
-  `"none"`. A load on the page adds its haplotype to the list, or to `only`'s
+  `"none"`. A load on the page adds its haplotype to the list, or to `only`'s;
+  under `"none"` it writes `{ "only": [...] }`, and taking the last name off
+  `only` writes `"none"` again
   ([Length-only haplotypes](walk-files.md#length-only-haplotypes))
 - `data.limits.nodes`: the most nodes, hollow marks among them, the page draws
   without asking, and the count a walk file cut reads haplotypes in full up to;

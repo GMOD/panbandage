@@ -317,7 +317,7 @@ test('the cut is asked for the names the spec states, then the lifted walks, and
   })
 })
 
-test('a load adds its haplotype after those the spec names, and taking one off leaves the rest as they were asked', () => {
+test('a load adds its haplotype after those the spec names, with no others where the spec read none or a list alone, and taking one off leaves the rest as they were asked', () => {
   expect(withAsked(undefined, 'Sakai#1')).toEqual(['Sakai#1'])
   expect(withAsked(['IAI39#1'], 'Sakai#1')).toEqual(['IAI39#1', 'Sakai#1'])
   expect(withAsked(['IAI39#1'], 'IAI39#1')).toEqual(['IAI39#1'])
@@ -327,7 +327,12 @@ test('a load adds its haplotype after those the spec names, and taking one off l
   })
   expect(withoutAsked(['IAI39#1', 'Sakai#1'], 'IAI39#1')).toEqual(['Sakai#1'])
   expect(withoutAsked(['Sakai#1'], 'Sakai#1')).toBeUndefined()
-  expect(withoutAsked({ only: ['Sakai#1'] }, 'Sakai#1')).toEqual({ only: [] })
+  expect(withAsked('none', 'Sakai#1')).toEqual({ only: ['Sakai#1'] })
+  expect(withAsked('auto', 'Sakai#1')).toEqual(['Sakai#1'])
+  expect(withoutAsked({ only: ['IAI39#1', 'Sakai#1'] }, 'IAI39#1')).toEqual({
+    only: ['Sakai#1'],
+  })
+  expect(withoutAsked({ only: ['Sakai#1'] }, 'Sakai#1')).toBe('none')
   expect(withAsked({ only: [] }, 'Sakai#1')).toEqual({ only: ['Sakai#1'] })
   expect(withoutAsked('all')).toBeUndefined()
 })

@@ -6,6 +6,7 @@ import {
   hollowByHaplotype,
   hollowDetailsTitleText,
   hollowHoverActionText,
+  hollowWalks,
   hollowWalkOf,
   loadInFullText,
   loadedInFullText,
@@ -53,7 +54,8 @@ export const askedNames = (unabridged: Unabridged | undefined) =>
       : [...unabridged]
     : []
 
-// The spec's value with `haplotype` asked for in full after those it names
+// The spec's value with `haplotype` asked for in full after those it names:
+// one that reads none, or a list and no others, still reads no others
 export function withAsked(
   unabridged: Unabridged | undefined,
   haplotype: string,
@@ -61,13 +63,14 @@ export function withAsked(
   const names = [...new Set([...askedNames(unabridged), haplotype])]
   return unabridged === 'all'
     ? 'all'
-    : onlyOf(unabridged)
+    : unabridged === 'none' || onlyOf(unabridged)
       ? { only: names }
       : names
 }
 
 // The spec's value without `name`, or without every haplotype where none is
-// given: unset once a list names none, and a list read with no others stays one
+// given: unset once a list names none, and "none" once a list read with no
+// others does
 export function withoutAsked(
   unabridged: Unabridged | undefined,
   name?: string,
@@ -76,11 +79,24 @@ export function withoutAsked(
   return name === undefined
     ? undefined
     : onlyOf(unabridged)
-      ? { only: rest }
+      ? rest.length
+        ? { only: rest }
+        : 'none'
       : rest.length
         ? rest
         : undefined
 }
+
+// Whether the cut left any haplotype length only
+export const anyHollow = (abridged: Pick<AbridgedCut, 'walks'> | undefined) =>
+  abridged !== undefined && hollowWalks(abridged).length > 0
+
+// The marks a key is drawn for, the hollow one among them wherever the cut
+// left a haplotype length only, whatever is in view or highlighted
+export const withHollowMark = <Marks extends { placeholder: boolean }>(
+  marks: Marks,
+  abridged: Pick<AbridgedCut, 'walks'> | undefined,
+) => ({ ...marks, placeholder: marks.placeholder || anyHollow(abridged) })
 
 export interface AskedChip {
   // the name to take off the list; the chip for every haplotype has none
@@ -100,8 +116,6 @@ const unmatchedOf = (
   return abridged?.unmatched.filter(name => asked.has(name)) ?? []
 }
 
-const NO_MATCH_TEXT = 'no match here'
-
 // The removable list under "Always read in full:", a name the cut missed or
 // matched to no haplotype saying so
 export function askedChips(
@@ -114,11 +128,17 @@ export function askedChips(
     : askedNames(unabridged).map(name => ({
         name,
         text: unmatched.has(name)
-          ? `${name} (${NO_MATCH_TEXT})`
+          ? unmatchedChipText(name)
           : askedForText(name, missedAs(abridged, name)),
         title: removeAskedText(name),
       }))
 }
+
+// What the list says of a name that matches no haplotype here. The reader has
+// no text for it, and one it adds takes this literal's place.
+const NO_MATCH_TEXT = 'no match here'
+
+const unmatchedChipText = (name: string) => `${name} (${NO_MATCH_TEXT})`
 
 // The sentence for the names the spec asks for that match no haplotype here
 export const unmatchedNotice = (

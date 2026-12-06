@@ -46,7 +46,13 @@ import {
 } from './derived'
 import { edgeHtml, layoutName, nodeHtml, nodeText, rowHtml } from './describe'
 import { svgDom } from './elDom'
-import { askedChips, hollowOf, missedNotice, unmatchedNotice } from './hollow'
+import {
+  askedChips,
+  hollowOf,
+  missedNotice,
+  unmatchedNotice,
+  withHollowMark,
+} from './hollow'
 import { rowLink } from './jbrowse'
 import {
   esc,
@@ -887,7 +893,7 @@ function legendsOf(
           lift,
           walkLabel: name => f.walkLabels.get(name) ?? name,
           drawsNodes: !d.bars && !layout.tubeMap,
-          marks: drawnMarks([batch], keyView()),
+          marks: withHollowMark(drawnMarks([batch], keyView()), abridged()),
           genePins: d.genePins,
           genesFrom: state.genesFrom,
           halos,

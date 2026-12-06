@@ -161,6 +161,12 @@ extra KIV-2 copy is a hollow mark. By default all four are read in full.
 | `"all"`                  | Every haplotype                                   |
 | `"none"`                 | None, but for a haplotype while it is highlighted |
 
+A load where the link reads none, or a list and no others, reads that haplotype
+and still no others: the link then states `{ "only": [...] }`, and goes back to
+`"none"` when the last name comes off. After **Draw anyway** on a region over
+the draw limit, the page reads the region as a load from that drawing would, so
+a haplotype the limit alone kept length only is read.
+
 A name is a sample (`HG002`), a haplotype (`HG002#1`) or a full name
 (`HG002#1#chr6`).
 
