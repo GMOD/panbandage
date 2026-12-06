@@ -1,5 +1,6 @@
 import {
   PLACEMENT_CHOICE_TEXT,
+  deletionHoverText,
   edgeHoverText,
   formatBp,
   loadingText,
@@ -126,8 +127,8 @@ export function nodeText(node: GraphNode) {
   return `${node.name}, ${node.length.toLocaleString()} bp, depth ${node.depth.toFixed(1)}${at}`
 }
 
-// A link that skips reference sequence says how much, naming the reference as
-// the key does, and no event
+// A link that skips reference sequence says how much in the key's words, and
+// no event
 export function edgeHtml(
   edge: GraphEdge,
   skip: DeletionEdge | PaddedFoot | undefined,
@@ -136,7 +137,7 @@ export function edgeHtml(
 ) {
   const text = edgeHoverText(edge, skip, nameOf)
   return text.deletion
-    ? `${esc(`skips ${text.deletion.bp ? `${text.deletion.bp} of ` : ''}${reference ?? 'the reference'} sequence`)}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
+    ? `${esc(deletionHoverText(text.deletion.bp, reference))}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
     : `Edge: ${esc(text.ends)}`
 }
 

@@ -294,15 +294,14 @@ const SKIP_GFA = [
   'W\tHG002\t1\tchr1\t0\t200\t>1>3',
 ].join('\n')
 
-test('a link skipping reference sequence says the bp it skips of the named reference, as the plugin does, and names no event', () => {
+test("a link skipping reference sequence is a deletion of its bp from the named reference, in the key's words", () => {
   const graph = loadGraph(SKIP_GFA, 'skip', { referencePath: 'GRCh38#0#chr1' })
   const [skip] = deletionEdges(graph)
   const edge = graph.edges[skip!.edgeIndex]!
   const html = edgeHtml(edge, skip, id => id, referenceLabel(graph))
   expect(html).toBe(
-    'skips 50 bp of GRCh38 chr1 sequence<br>GRCh38#0#chr1:101-150',
+    'deletion of 50 bp from GRCh38 chr1<br>GRCh38#0#chr1:101-150',
   )
-  expect(html).not.toMatch(/deletion/i)
 })
 
 // SV-rep-1k-10k: HG01109's 2 bp in place of 1,839 bp of GRCh38, whose routed
@@ -336,13 +335,13 @@ test("a padded foot a force layout routed says what its walk's run skips, as the
       referenceLabel(graph),
     )
   expect(html({ [foot]: [{ x: 0, y: 0 }] })).toBe(
-    'skips 1,839 bp of GRCh38 chr5 sequence<br>GRCh38#0#chr5:2,001-3,839',
+    'deletion of 1,839 bp from GRCh38 chr5<br>GRCh38#0#chr5:2,001-3,839',
   )
   expect(html({})).toMatch(/^Edge: /)
 })
 
 // walks >r1>x>r3 and >r1>x>y>r4 share r1→x but skip different stretches
-test('a padded foot whose walks skip different stretches says only that it skips reference sequence, as the plugin does', () => {
+test('a padded foot whose walks skip different stretches says only that it is a deletion from the reference, as the key does', () => {
   const graph = loadGraph(
     [
       `S\tr1\t${'A'.repeat(2000)}`,
@@ -376,5 +375,5 @@ test('a padded foot whose walks skip different stretches says only that it skips
       name => name,
       referenceLabel(graph),
     ),
-  ).toBe('skips GRCh38 chr5 sequence')
+  ).toBe('deletion from GRCh38 chr5')
 })

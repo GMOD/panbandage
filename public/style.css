@@ -765,14 +765,13 @@ main.faceted #back {
 }
 
 #legends .legend-row {
-  --swatch-column: 24px;
   display: grid;
-  grid-template-columns: var(--swatch-column) auto;
+  grid-template-columns: var(--swatch-column, 24px) auto;
   gap: 5px;
 }
 
 #legends .legend-row.unlabelled {
-  grid-template-columns: var(--swatch-column) auto auto;
+  grid-template-columns: var(--swatch-column, 24px) auto auto;
 }
 
 #legends .legend-row > :first-child {
@@ -786,7 +785,7 @@ main.faceted #back {
 
 #legends .walk-at,
 #legends .legend-note {
-  padding-left: 29px;
+  padding-left: calc(var(--swatch-column, 24px) + 5px);
 }
 
 .walk-at {
@@ -853,13 +852,6 @@ main.faceted #back {
   flex: none;
   width: 32px;
   border-radius: 0;
-}
-
-.swatch.dashes {
-  flex: none;
-  height: 0;
-  border-radius: 0;
-  border-top: 2px dashed currentColor;
 }
 
 .walk-key {

@@ -65,7 +65,11 @@ finding a node there, or a link naming it, zooms in until it is drawn.
 
 The key lists what the pane shows, the drawing under the key included, and
 nothing else: a mark, an exon or a node thickness off the pane is not keyed. It
-is read again once a pan or zoom comes to rest.
+is read again once a pan or zoom comes to rest. A deletion's row draws its arch,
+solid or dashed as the drawing paints it, from one reference node over a second
+to a third, `deletion from GRCh38 chr6`, the nodes in the position colours where
+the key has them; a line end's row draws its tip leaving a node,
+`continues outside the region`. A plain link has no row of its own.
 
 ### Layout settings
 

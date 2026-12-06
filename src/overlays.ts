@@ -4,14 +4,15 @@ import {
   HALO_FACTOR,
   LABEL_PAD,
   LABEL_PX,
-  LINE_END_SWATCH_HALF_WIDTH,
   ALWAYS_IN_FULL_TEXT,
   RAMP_GRADIENT_CSS,
   abgrToCssRgba,
   exonOutlineTree,
   exonStretches,
   geneLeader,
-  lineEndSwatch,
+  isMotifSwatch,
+  keyMotif,
+  motifSvg,
   passLeader,
   sizeLeader,
   walkKeyEntry,
@@ -49,6 +50,7 @@ import type {
   GraphKeySection,
   GraphKeySwatch,
   KeyEntry,
+  KeyMotifSwatch,
   KeyMedium,
   KeyStop,
   LabelLayout,
@@ -387,6 +389,13 @@ function headsSwatch(ink: number, haloed: boolean) {
   )
 }
 
+const MOTIF_HEIGHT_PX = 16
+
+function motifSwatch(swatch: KeyMotifSwatch) {
+  const motif = keyMotif(swatch)
+  return `<svg class="swatch-outline" width="${motif.width}" height="${MOTIF_HEIGHT_PX}" viewBox="0 ${-MOTIF_HEIGHT_PX / 2} ${motif.width} ${MOTIF_HEIGHT_PX}" aria-hidden="true">${motifSvg(motif)}</svg>`
+}
+
 // bandage-core's swatch as markup, beside its words in a legend row
 function swatchHtml(swatch: GraphKeySwatch) {
   switch (swatch.kind) {
@@ -403,15 +412,12 @@ function swatchHtml(swatch: GraphKeySwatch) {
         `<rect x="1" y="2" width="16" height="8" rx="4" fill="${css(swatch.ink)}" stroke="${css(swatch.rim)}" stroke-width="${swatch.rimPx}"/>`,
       )
     case 'line':
-      return swatch.arch
-        ? svgSwatch(
-            `<path d="M2,10 Q9,-2 16,10" fill="none" stroke="${css(swatch.ink)}" stroke-width="1.5"/>`,
-          )
-        : swatch.dashed
-          ? `<div class="swatch dashes" style="color:${css(swatch.ink)}"></div>`
-          : svgSwatch(
-              `<line x1="5" x2="13" y1="6" y2="6" stroke="${css(swatch.ink)}" stroke-width="1.5"/>`,
-            )
+      return svgSwatch(
+        `<line x1="5" x2="13" y1="6" y2="6" stroke="${css(swatch.ink)}" stroke-width="1.5"/>`,
+      )
+    case 'skip':
+    case 'lineEnd':
+      return motifSwatch(swatch)
     case 'outline':
       return svgSwatch(
         `<rect x="1" y="1" width="16" height="10" rx="4" fill="none" stroke="${css(swatch.ink)}" stroke-width="2"/>`,
@@ -429,12 +435,6 @@ function swatchHtml(swatch: GraphKeySwatch) {
           )
           .join(''),
       )
-    case 'lineEnd': {
-      const mark = lineEndSwatch(LINE_END_SWATCH_HALF_WIDTH)
-      return svgSwatch(
-        `<g transform="translate(0 6)" fill="none" stroke="${css(swatch.ink)}" stroke-linecap="round"><path d="${mark.line}" stroke-width="${mark.lineWidth}"/><path d="${mark.tip}" stroke-width="${mark.tipWidth}" stroke-linejoin="round"/></g>`,
-      )
-    }
     default:
       return headsSwatch(swatch.ink, swatch.haloed)
   }
@@ -509,16 +509,33 @@ export function walkKeyHtml(
 
 const HEADED = new Set(['Thickness', 'Node thickness', 'Link thickness'])
 
+const SWATCH_COLUMN_PX = 24
+
+// the swatch column every box of the key shares, wide enough for its widest
+// motif, so the words of every row line up
+function swatchColumn(key: readonly GraphKeySection[]) {
+  const px = Math.max(
+    SWATCH_COLUMN_PX,
+    ...key.flatMap(({ entries }) =>
+      entries.flatMap(({ swatch }) =>
+        isMotifSwatch(swatch) ? [keyMotif(swatch).width] : [],
+      ),
+    ),
+  )
+  return px > SWATCH_COLUMN_PX ? ` style="--swatch-column:${px}px"` : ''
+}
+
 // bandage-core's graph key, a box per section
 export function graphKeyHtml(
   key: readonly GraphKeySection[],
   at: (walk: LiftedWalk) => string | undefined,
   unlabelled?: UnlabelledCount,
 ) {
+  const column = swatchColumn(key)
   return key
     .map(
       ({ id, group, entries }) =>
-        `<div class="legend key-${id}">${group && HEADED.has(group) ? `<div class="legend-title">${group}</div>` : ''}${entries
+        `<div class="legend key-${id}"${column}>${group && HEADED.has(group) ? `<div class="legend-title">${group}</div>` : ''}${entries
           .map(entry =>
             entryHtml(
               entry,

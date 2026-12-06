@@ -143,19 +143,22 @@ function legendAt(
 
 // At the 150 px fit the skip's 10 bp come to 2.9 px at the reference's px a
 // bp, so it folds however long the ordered layout draws its link, which no
-// key line counts; drawn as nodes it is one solid arch, which a short span
-// once keyed apart as "short skip"
-test("the legend is bandage-core's graph key: each skip row only where its mark is drawn, an arch with walks", () => {
+// key line counts; drawn as nodes it is one solid arch
+test("the legend is bandage-core's graph key: each skip row only where its mark is drawn, an arch over three reference nodes with walks", () => {
   const wide = legendAt(1200)
-  expect(wide).toContain('<path d="M2,10 Q9,-2 16,10" fill="none"')
-  expect(wide).not.toContain('class="swatch dashes"')
-  expect(wide).toMatch(/skips .+? sequence/)
+  expect(wide).toContain('<path d="M7,3C11,-6 20,-6 24,3" fill="none"')
+  expect(wide.match(/<rect x="\d+" y="0" width="7" height="6"/g)).toHaveLength(
+    3,
+  )
+  expect(wide).not.toContain('stroke-dasharray')
+  expect(wide).toContain('--swatch-column:31px')
+  expect(wide).toMatch(/deletion from [^<]+/)
   const narrow = legendAt(150)
-  expect(narrow).not.toMatch(/skips .+? sequence/)
+  expect(narrow).not.toMatch(/deletion from [^<]+/)
   expect(narrow).not.toMatch(/not drawn/)
   const asNodes = legendAt(150, [], SKIP, 'ref#0#chr', true)
-  expect(asNodes).toMatch(/skips .+? sequence/)
-  expect(asNodes).not.toContain('short skip')
+  expect(asNodes).toMatch(/deletion from [^<]+/)
+  expect(asNodes).not.toContain('solid where too short')
 })
 
 test('the legend keys the node thickness ends and a lifted walk with what it fades', () => {
@@ -163,7 +166,7 @@ test('the legend keys the node thickness ends and a lifted walk with what it fad
   expect(lifted).toContain('<div class="legend-title">Node thickness</div>')
   expect(lifted).toContain('<strong>a#1#c</strong>')
   expect(lifted).toContain('<span>other haplotypes</span>')
-  expect(lifted).not.toMatch(/skips .+? sequence/)
+  expect(lifted).not.toMatch(/deletion from [^<]+/)
 })
 
 test('the legend keys skipped sequence only where a hollow node is drawn', () => {
@@ -175,7 +178,7 @@ test('the legend keys skipped sequence only where a hollow node is drawn', () =>
 })
 
 test('a lifted walk beside a skip it does not take keys the faded arch', () => {
-  expect(legendAt(1200, ['ref#0#chr'])).toMatch(/skips .+? sequence/)
+  expect(legendAt(1200, ['ref#0#chr'])).toMatch(/deletion from [^<]+/)
 })
 
 // The 1 bp allele y for the reference's 1 bp x is 2 bp, 1.2 px at the
@@ -234,7 +237,7 @@ test('the legend keys nodes coloured by depth as a bar of their colours, named b
     field: 'depth',
   })
   expect(legend).toMatch(
-    /<div class="legend key-node-color">.*?<div class="swatch walk scale" style="background:linear-gradient.*?<span>nodes by depth<\/span><\/div><div class="walk-at">1 to 2<\/div>/,
+    /<div class="legend key-node-color"[^>]*>.*?<div class="swatch walk scale" style="background:linear-gradient.*?<span>nodes by depth<\/span><\/div><div class="walk-at">1 to 2<\/div>/,
   )
   expect(legendAt(1200)).not.toContain('key-node-color')
 })
