@@ -178,6 +178,7 @@ const hollowCut = (loadable: boolean): AbridgedCut => ({
       name: 'IAI39#1#chr',
       haplotype: 'IAI39#1',
       bp: 40,
+      fragmentBp: 40,
       status: loadable ? 'loadable' : 'tooLarge',
     },
   ],

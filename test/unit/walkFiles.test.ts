@@ -172,8 +172,8 @@ test('a walk file cut gives an abridged walk a placeholder for each run off the 
     new Set(['IAI39#1#chr', 'Sakai#1#chr']),
   )
   expect(abridgedWalks(gfa)).toStrictEqual([
-    { name: 'IAI39#1#chr', bp: 11 },
-    { name: 'Sakai#1#chr', bp: 6 },
+    { name: 'IAI39#1#chr', bp: 11, fragmentBp: 11 },
+    { name: 'Sakai#1#chr', bp: 6, fragmentBp: 6 },
   ])
 })
 
