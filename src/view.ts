@@ -1,4 +1,3 @@
-import { abridgedText, loadInFullText } from '@gmod/gfa-tabix'
 import {
   Canvas2DRenderer,
   FACET_GAP_PX,
@@ -36,7 +35,6 @@ import {
   viewportOf,
   walkKey,
   walkRowsExtent,
-  placeholderWalk,
 } from '@jbrowse/bandage-core'
 
 import {
@@ -48,6 +46,7 @@ import {
 } from './derived'
 import { edgeHtml, layoutName, nodeHtml, nodeText, rowHtml } from './describe'
 import { svgDom } from './elDom'
+import { askedChips, hollowOf, missedNotice } from './hollow'
 import { rowLink } from './jbrowse'
 import {
   esc,
@@ -66,14 +65,15 @@ import {
   referenceWindow,
   targetOf,
 } from './reference'
-import { loadInFull } from './sources'
+import { cutsAgain, forgetInFull, loadInFull } from './sources'
 import {
-  abridged as abridgedWalks,
+  abridged,
   axis,
   current,
   drawnMode,
   facetOf,
   facts,
+  keyMedium,
   keyMovesFit,
   layoutFit,
   pathsDrawn,
@@ -892,7 +892,17 @@ function legendsOf(
           genesFrom: state.genesFrom,
           halos,
           unlabelled: labelsNodeSizes ? 'reserved' : undefined,
+          abridged: abridged(),
+          medium: keyMedium(),
         }),
+        abridged: abridged(),
+        medium: keyMedium(),
+        asked: state.source?.gbz && {
+          chips: cutsAgain()
+            ? askedChips(state.source.gbz.unabridged, abridged())
+            : [],
+          missed: missedNotice(abridged()),
+        },
         unlabelled: labelsNodeSizes
           ? unlabelledCount(unlabelled, f.placeholders)
           : undefined,
@@ -1137,14 +1147,7 @@ function drawInfo() {
   let html = ''
   let interactive = false
   if (hovered && (state.pointer || state.stripHover)) {
-    const walk = state.stack.length === 0 ? placeholderWalk(hovered) : undefined
-    html = nodeHtml(
-      hovered,
-      shownGenes(),
-      walk !== undefined && abridgedWalks().has(walk)
-        ? loadInFullText(f.walkLabels.get(walk) ?? walk)
-        : undefined,
-    )
+    html = nodeHtml(hovered, shownGenes(), abridged(), cutsAgain())
   } else if (edge && state.graph && state.hoveredEdge !== null) {
     html = edgeHtml(
       edge,
@@ -1162,18 +1165,23 @@ function drawInfo() {
     const isReference = selectedRow === bars?.reference
     const link =
       ref && rowLink(selectedRow, isReference, targetOf(ref), ref.contigs)
-    const abridged = abridgedWalks().get(selectedRow.name)
+    const hollow = hollowOf(abridged(), selectedRow.name)
+    const offer = cutsAgain() ? hollow?.offer : undefined
     html = `${rowHtml(selectedRow, bars?.reference)}${
-      abridged
-        ? `<br>${esc(abridgedText(abridged, f.walkLabels.get(abridged.name)))}`
+      hollow
+        ? `<br>${esc(offer?.blocked ? offer.text : hollow.unread)}${
+            offer?.blocked && offer.detail
+              ? `<br><small>${esc(offer.detail)}</small>`
+              : ''
+          }`
         : ''
     }<div class="info-actions">${
       link
         ? `<a href="${esc(link)}" target="_blank" rel="noopener">Show in JBrowse ↗</a>`
         : ''
     }${
-      abridged
-        ? `<button type="button" data-full>${esc(loadInFullText(f.walkLabels.get(abridged.name) ?? abridged.name))}</button>`
+      offer && !offer.blocked
+        ? `<button type="button" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
         : ''
     }<button type="button" data-close aria-label="Deselect">✕</button></div>`
     interactive = true
@@ -1194,12 +1202,22 @@ function drawInfo() {
 
 ui.info.addEventListener('click', e => {
   const target = eventElement(e)
-  if (target?.closest('[data-full]') && state.selectedRow) {
-    loadInFull([state.selectedRow])
+  const inFull = target?.closest<HTMLElement>('[data-full]')?.dataset.full
+  if (inFull) {
+    loadInFull(inFull)
   } else if (target?.closest('[data-close]')) {
     state.selectedNode = null
     state.selectedRow = null
     scheduleDraw()
+  }
+})
+
+ui.legends.addEventListener('click', e => {
+  const chip = eventElement(e)?.closest<HTMLElement>(
+    '[data-forget], [data-forget-all]',
+  )
+  if (chip) {
+    forgetInFull(chip.dataset.forget ?? true)
   }
 })
 

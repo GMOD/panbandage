@@ -32,7 +32,8 @@ function forceOf(graph: Graph) {
   )
 }
 
-export async function relayout() {
+// `said` is what the page says it is doing while a force layout runs
+export async function relayout(said = 'Computing force-directed layout') {
   showTransformed()
   const graph = state.graph
   if (!graph) {
@@ -50,7 +51,7 @@ export async function relayout() {
     let duration = performance.now() - start
     const layoutMode = result ? m.value : 'force'
     if (!result) {
-      layoutWork = progress('Computing force-directed layout')
+      layoutWork = progress(said)
       ;({ result, duration } = await forceOf(graph))
     }
     if (request === liveLayout && state.graph === graph) {

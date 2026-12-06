@@ -3,17 +3,18 @@ import {
   edgeHoverText,
   formatBp,
   panSNContig,
-  placeholderHoverText,
   rowSpan,
   walkRowReadout,
   walkedBp,
 } from '@jbrowse/bandage-core'
 
 import { HPRC, HPRC_WALKS } from './gbz'
+import { hollowHover } from './hollow'
 import { esc } from './overlays'
 
 import type { Recent } from './recent'
 import type {
+  AbridgedCut,
   DeletionEdge,
   GeneModel,
   GraphEdge,
@@ -88,17 +89,18 @@ export function genesOn(node: GraphNode, genes: GeneModel[] = []) {
 
 const MAX_HOVER_GENES = 3
 
-// `load` words the action that reads a placeholder's walk in full, where a
-// click on it leads there
-export function nodeHtml(node: GraphNode, genes?: GeneModel[], load?: string) {
-  const placeholder = placeholderHoverText(node)
-  return placeholder === undefined
-    ? graphNodeHtml(node, genes)
-    : esc(
-        load
-          ? `${placeholder}. Click to ${load.charAt(0).toLowerCase()}${load.slice(1)}.`
-          : placeholder,
-      )
+// A hollow node says whose sequence it stands for in the cut's `abridged`,
+// and with `loads` that a click leads to its load, where one can work
+export function nodeHtml(
+  node: GraphNode,
+  genes?: GeneModel[],
+  abridged?: AbridgedCut,
+  loads = false,
+) {
+  const hollow = hollowHover(node, abridged, loads)
+  return hollow
+    ? hollow.map(line => esc(line)).join('<br>')
+    : graphNodeHtml(node, genes)
 }
 
 function graphNodeHtml(node: GraphNode, genes?: GeneModel[]) {

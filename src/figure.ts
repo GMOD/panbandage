@@ -1,7 +1,15 @@
 import { figureSvg } from '@jbrowse/bandage-core'
 
 import { referenceName } from './reference'
-import { current, drawSpec, shown, state, stripGenes, stripRows } from './state'
+import {
+  abridged,
+  current,
+  drawSpec,
+  shown,
+  state,
+  stripGenes,
+  stripRows,
+} from './state'
 
 import type { GraphSpec } from '@jbrowse/bandage-core'
 
@@ -38,6 +46,7 @@ export function exportSvg() {
   const strip = stripRows()
   const svg = figureSvg(graph, layout, {
     spec: figureSpec(),
+    abridged: abridged(),
     genes: shown('genes') ? state.genes : undefined,
     walkRows: d.bars,
     rowGenes: d.rowGenes,

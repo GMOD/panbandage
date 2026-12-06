@@ -5,8 +5,10 @@ import { readOnce } from './read'
 import { coreRegion, parseRegion } from './region'
 
 import type { WalkFiles } from './walkFiles'
-import type { Unabridged } from '@gmod/gfa-tabix'
-import type { GbzSource as CoreGbzSource } from '@jbrowse/bandage-core'
+import type {
+  GbzSource as CoreGbzSource,
+  Unabridged,
+} from '@jbrowse/bandage-core'
 
 // A window of a gbz-base database read by range requests, the way the plugin's
 // GbzBaseSyntenyAdapter reads one, so a 10 GB graph costs a few MB per cut.
@@ -23,8 +25,8 @@ export const WALK_LINKS: { value: WalkLinks; label: string }[] = [
 ]
 
 export interface GbzSource extends CoreGbzSource {
-  // the abridged walks a walk file cut reads in full, every one that fits
-  // where unset (walkFiles.ts)
+  // the haplotypes a walk file cut reads in full, as many as fit where unset
+  // (walkFiles.ts)
   unabridged?: Unabridged
   // the links a walk file cut lists, gfa-tabix's default when unset
   links?: WalkLinks
@@ -79,12 +81,18 @@ export async function referenceSamplesAt(db: string, index?: string) {
     : (await openDb(db, index)).referenceSamples
 }
 
-// `lifted` names walks a walk file cut reads in full where they fit
+// A walk file cut that holds more nodes than the page draws by default, with
+// no haplotype read in full
+export class DrawLimitError extends Error {}
+
+// `lifted` names walks a walk file cut reads in full for this cut, and
+// `nodeLimit` is the most nodes it may hold, which bounds what it reads in
+// full too
 export async function cutGbz(
   src: GbzSource,
   status: (text: string) => void,
   signal: AbortSignal,
-  lifted: string[] = [],
+  { lifted = [], nodeLimit }: { lifted?: string[]; nodeLimit?: number } = {},
 ) {
   const cut = { ...src, region: coreRegion(parseRegion(src.region)) }
   if (isWalksUrl(src.db)) {
@@ -92,13 +100,17 @@ export async function cutGbz(
     const files = await openWalks(src.db)
     signal.throwIfAborted()
     status(`Cutting ${src.region}`)
-    const { cutWalksRegion } = await import('./walkFiles')
-    return cutWalksRegion(files, { ...cut, lifted }, signal)
+    const { cutWalksRegion, overNodeLimit } = await import('./walkFiles')
+    return cutWalksRegion(files, { ...cut, lifted, nodeLimit }, signal).catch(
+      (e: unknown) => {
+        throw overNodeLimit(e, nodeLimit) ? new DrawLimitError() : e
+      },
+    )
   }
   status('Opening pangenome database')
   const gbz = await openDb(src.db, src.index)
   signal.throwIfAborted()
   status(`Cutting ${src.region}`)
   const { text, ...rest } = await cutGbzRegion(gbz, cut, signal)
-  return { gfa: text, ...rest, tooLarge: [] }
+  return { gfa: text, ...rest, abridged: undefined }
 }

@@ -5,6 +5,7 @@ import {
   LABEL_PAD,
   LABEL_PX,
   LINE_END_SWATCH_HALF_WIDTH,
+  ALWAYS_IN_FULL_TEXT,
   RAMP_GRADIENT_CSS,
   abgrToCssRgba,
   exonOutlineTree,
@@ -38,7 +39,9 @@ import { THREAD_PX } from '@jbrowse/bandage-core/renderer/walkLanes'
 
 import { geneText } from './describe'
 
+import type { AskedChip } from './hollow'
 import type {
+  AbridgedCut,
   BubbleHalo,
   GeneGaps,
   GenePin,
@@ -46,6 +49,7 @@ import type {
   GraphKeySection,
   GraphKeySwatch,
   KeyEntry,
+  KeyMedium,
   KeyStop,
   LabelLayout,
   LiftedWalk,
@@ -467,8 +471,8 @@ function countHtml(c: UnlabelledCount) {
 
 // One entry of the key: its swatch, its bold name and words, and under them
 // the stretch its scale runs over, or `at` while it stands in. The row core
-// keeps a line under for the unlabelled placeholders (under '') carries
-// their count after its words instead.
+// reserves for the unlabelled placeholders carries their count after its
+// words, over the line that counts the haplotypes drawn as length only.
 function entryHtml(
   entry: GraphKeyEntry,
   hint?: string,
@@ -477,7 +481,7 @@ function entryHtml(
 ) {
   const title = [entry.hover, hint].filter(Boolean).join(' · ')
   const words = `${entry.strong ? `<strong>${esc(entry.strong)}</strong>` : ''}${esc(entry.text)}`
-  const counted = entry.under === '' ? unlabelled : undefined
+  const counted = entry.reserved ? unlabelled : undefined
   const row = entry.swatch
     ? counted
       ? `<div class="legend-row unlabelled"${counted.title ? ` title="${esc(counted.title)}"` : ''}>${swatchHtml(entry.swatch)}<span>${words}</span>${countHtml(counted)}</div>`
@@ -589,6 +593,21 @@ export function walkRowsKeyHtml(entries: KeyEntry[]) {
   )
 }
 
+// The haplotypes the spec asks for in full, each a button that takes it off
+// the list, and under them the notice for those the cut left length only
+export function askedHtml(asked: AskedChip[], missed: string | undefined) {
+  const list = asked.length
+    ? `<div>${ALWAYS_IN_FULL_TEXT}</div><div class="asked-chips">${asked
+        .map(
+          c =>
+            `<button type="button" ${c.remove === true ? 'data-forget-all' : `data-forget="${esc(c.remove)}"`} title="${esc(c.title)}">${esc(c.text)} ×</button>`,
+        )
+        .join('')}</div>`
+    : ''
+  const note = missed ? `<div class="asked-note">${esc(missed)}</div>` : ''
+  return list || note ? `<div class="legend asked">${list}${note}</div>` : ''
+}
+
 export function legendsHtml(o: {
   // bandage-core's graph key (graphKey)
   key: readonly GraphKeySection[]
@@ -602,9 +621,15 @@ export function legendsHtml(o: {
   // the walk rows' gene key, with the rows it couldn't read genes for
   rowGenes: GeneGaps | undefined
   walkRamp: { start: number; end: number } | undefined
+  // what a walk file cut left hollow, and whether a load can read it
+  abridged?: AbridgedCut
+  medium?: KeyMedium
+  // the haplotypes asked for in full, and the notice for those missed
+  asked?: { chips: AskedChip[]; missed: string | undefined }
 }) {
   return [
     graphKeyHtml(o.key, o.at, o.unlabelled),
+    o.asked ? askedHtml(o.asked.chips, o.asked.missed) : '',
     o.paths.length > 0
       ? `<div class="legend">${o.paths
           .map(
@@ -619,6 +644,8 @@ export function legendsHtml(o: {
             ramp: o.walkRamp,
             rampCss: RAMP_GRADIENT_CSS,
             genes: o.rowGenes,
+            abridged: o.abridged,
+            medium: o.medium,
           }),
         )
       : '',

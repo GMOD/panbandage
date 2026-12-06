@@ -1,4 +1,3 @@
-import { abridgedWalks } from '@gmod/gfa-tabix'
 import {
   LAYOUT_MODES,
   RAMP_GRADIENT_CSS,
@@ -25,8 +24,8 @@ import {
 } from '@jbrowse/bandage-core'
 
 import type { Region } from './jbrowse'
-import type { AbridgedWalk } from '@gmod/gfa-tabix'
 import type {
+  AbridgedCut,
   BubbleHalo,
   DeletionDrawing,
   FacetSetting,
@@ -36,8 +35,8 @@ import type {
   Graph,
   GraphNode,
   GraphSpec,
-  GraphTables,
   KeyEntry,
+  KeyMedium,
   LayoutResult,
   MinigraphBubble,
   NodeInk,
@@ -64,22 +63,6 @@ export function memo<K extends unknown[], T>(fn: (...keys: K) => T) {
 export const depthVaries = memo(
   (graph: Graph) => new Set(graph.nodes.map(n => n.depth)).size > 1,
 )
-
-export const abridgedOf = memo((gfa: string | GraphTables | undefined) =>
-  typeof gfa === 'object'
-    ? new Map(abridgedWalks(gfa).map(walk => [walk.name, walk]))
-    : new Map<string, AbridgedWalk>(),
-)
-
-// The notice for walks asked for in full that a cut left abridged, by their
-// labels
-export function tooLargeText(labels: string[]) {
-  const several = labels.length > 1
-  const names = several
-    ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)} are`
-    : `${labels[0]} is`
-  return `${names} too large to read in full here${several ? ' together' : ''}, so ${several ? 'they are' : 'it is'} drawn as lengths only. Zoom in to read ${several ? 'them' : 'it'}`
-}
 
 // The walks the pickers list, of the graph read where a fold made threads of
 // them
@@ -163,8 +146,8 @@ export const rampInterval = (
   ramp: { start: number; span: number } | undefined,
 ) => ramp && { start: ramp.start, end: ramp.start + ramp.span }
 
-// The strip under a node layout draws runs not loaded hollow and keys them,
-// as the layout above draws their placeholders
+// The strip under a node layout draws runs not read hollow and keys them, as
+// the layout above draws their placeholders
 export const stripTree = (
   bars: WalkRows,
   frame: StripFrame,
@@ -186,12 +169,16 @@ export const stripKey = (
   ramp: { start: number; end: number } | undefined,
   genes: GeneGaps | undefined,
   inks: readonly RowInk[],
+  abridged?: AbridgedCut,
+  medium?: KeyMedium,
 ) =>
   walkRowsKey(bars, {
     ramp,
     rampCss: RAMP_GRADIENT_CSS,
     genes,
     markUnloaded: true,
+    abridged,
+    medium,
     inks,
     pitch: frame,
   })
@@ -219,15 +206,19 @@ export const stripKeyReserve = (
   frame: StripFrame,
   ramp: { start: number; end: number } | undefined,
   genes: GeneGaps | undefined,
+  abridged?: AbridgedCut,
+  medium?: KeyMedium,
 ) =>
   keyUnion(
-    stripKey(bars, frame, ramp, genes, []),
+    stripKey(bars, frame, ramp, genes, [], abridged, medium),
     stripKey(
       bars,
       frame,
       ramp,
       genes,
       bars.rows.map(row => ({ walk: row.name, stops: [] })),
+      abridged,
+      medium,
     ),
   )
 

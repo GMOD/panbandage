@@ -14,7 +14,6 @@ import {
 } from '@jbrowse/bandage-core'
 
 import {
-  abridgedOf,
   bubblesOf,
   drawnExtras,
   graphFacts,
@@ -34,12 +33,14 @@ import type { Entry } from './recent'
 import type { Declaration } from './reference'
 import type { ShownPart } from './settings'
 import type {
+  AbridgedCut,
   Bounds,
   GeneGaps,
   GeneModel,
   Graph,
   GraphSpec,
   GraphTables,
+  KeyMedium,
   LayoutModeValue,
   LayoutResult,
   MinigraphBubble,
@@ -105,6 +106,9 @@ export interface Source {
   // an http(s) url JBrowse can fetch the same GFA from
   url?: string
   gbz?: GbzSource
+  // what a walk file cut left hollow, and what it missed of the haplotypes
+  // asked for in full
+  abridged?: AbridgedCut
   // whether the gbz cut followed every snarl a walk leaves the window by, so
   // each haplotype came back as one walk
   wholeWalks?: boolean
@@ -252,7 +256,11 @@ const factsOf = memo((graph: Graph | undefined, walked: Graph | undefined) => ({
 
 export const facts = () => factsOf(state.graph, walkedGraph())
 
-export const abridged = () => abridgedOf(state.source?.gfa)
+export const abridged = () => state.source?.abridged
+
+// How the key words a hollow mark: as a promise of a load where the graph is
+// a cut that can be made again, and as a plain fact for a file
+export const keyMedium = (): KeyMedium => (state.source?.gbz ? 'app' : 'print')
 
 export const derivedBubbles = () =>
   bubblesOf(state.graph, state.stack.at(-1)?.bubble)

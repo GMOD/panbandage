@@ -171,6 +171,23 @@ test('rowHtml gives a walk row the bp it walks and its contig span, and says whe
   )
 })
 
+// A cut that left 40 bp of IAI39#1 hollow
+const hollowCut = (loadable: boolean) => ({
+  hollow: [
+    {
+      name: 'IAI39#1#chr',
+      haplotype: 'IAI39#1',
+      bp: 40,
+      loadable,
+      reason: 'size' as const,
+    },
+  ],
+  hollowHaplotypes: 1,
+  haplotypes: 4,
+  inFull: [],
+  unread: [],
+})
+
 test("hovering a placeholder says bandage-core's placeholder text, as the plugin does", () => {
   const placeholder = {
     id: 'p',
@@ -182,8 +199,14 @@ test("hovering a placeholder says bandage-core's placeholder text, as the plugin
   }
   expect(nodeHtml(placeholder)).toBe(placeholderHoverText(placeholder))
   expect(nodeHtml(placeholder)).toBe('IAI39#1: 11 bp here, not read yet')
-  expect(nodeHtml(placeholder, undefined, 'Load IAI39 in full')).toBe(
-    'IAI39#1: 11 bp here, not read yet. Click to load IAI39 in full.',
+  expect(nodeHtml(placeholder, undefined, hollowCut(true), true)).toBe(
+    'IAI39#1: 11 bp here, not read yet<br>Click for details and Load IAI39#1 in full',
+  )
+  expect(nodeHtml(placeholder, undefined, hollowCut(true))).toBe(
+    'IAI39#1: 11 bp here, not read yet',
+  )
+  expect(nodeHtml(placeholder, undefined, hollowCut(false), true)).toBe(
+    'IAI39#1: 11 bp here, too large to read in this region',
   )
 })
 

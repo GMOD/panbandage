@@ -1,9 +1,10 @@
-import { abridgedText } from '@gmod/gfa-tabix'
 import {
   BOX_MODES,
   FACET_FIELDS,
   LAYOUT_MODES,
+  LENGTH_ONLY_HEADER_TEXT,
   NODE_COLOR_PRESETS,
+  loadAllInFullText,
   pathColorsLegible,
   presetOf,
 } from '@jbrowse/bandage-core'
@@ -15,6 +16,7 @@ import { exportBlocked, exportSvg } from './figure'
 import { WALK_LINKS, isWalksUrl, walkLinksOf } from './gbz'
 import { loadGenes, noGenesReason, openGenes } from './genes'
 import { showHighlightDialog } from './highlightDialog'
+import { loadOffers, readsEvery } from './hollow'
 import { jbrowseItems } from './jbrowseItems'
 import { rerunLayout } from './layout'
 import { applySettings, showLayoutDialog } from './layoutDialog'
@@ -28,7 +30,9 @@ import {
   withShown,
 } from './settings'
 import {
+  cutsAgain,
   examples,
+  loadAllInFull,
   loadInFull,
   openExample,
   recut,
@@ -36,7 +40,7 @@ import {
   setWalkLinks,
 } from './sources'
 import {
-  abridged as abridgedWalks,
+  abridged,
   drawnMode,
   facetOf,
   facts,
@@ -479,27 +483,37 @@ export function haplotypeItems(): MenuItem[] {
           },
         ]
       : []
-  return [tube() ? [] : highlightItems(), abridgedItems(), others, links]
+  return [tube() ? [] : highlightItems(), lengthOnlyItems(), others, links]
     .filter(group => group.length > 0)
     .flatMap((group, i) => (i ? [{ divider: true } as const, ...group] : group))
 }
 
-// A block per walk the cut left abridged, which reads that walk in full
-function abridgedItems(): MenuItem[] {
-  const abridged = abridgedWalks()
-  const { walkLabels } = facts()
-  if (abridged.size === 0 || state.stack.length > 0) {
-    return []
-  }
-  return [
-    { header: 'Length only: click one to load it in full' },
-    ...[...abridged].map(([name, a]): MenuItem => ({
-      label: abridgedText(a, walkLabels.get(name)),
-      onClick: () => {
-        loadInFull([name])
-      },
-    })),
-  ]
+// A row per haplotype the cut drew as length only, which loads it in full
+// or says why that cannot work here, under one that loads them all
+function lengthOnlyItems(): MenuItem[] {
+  const cut = abridged()
+  const offers = cut && cutsAgain() ? loadOffers(cut) : []
+  return offers.length === 0
+    ? []
+    : [
+        { header: LENGTH_ONLY_HEADER_TEXT },
+        ...(offers.length > 1 && !readsEvery(state.source?.gbz?.unabridged)
+          ? [
+              {
+                label: loadAllInFullText(offers.length),
+                onClick: loadAllInFull,
+              },
+            ]
+          : []),
+        ...offers.map((offer): MenuItem => ({
+          label: offer.text,
+          detail: offer.detail,
+          disabled: offer.blocked,
+          onClick: () => {
+            loadInFull(offer.haplotype)
+          },
+        })),
+      ]
 }
 
 export function helpItems(): MenuItem[] {

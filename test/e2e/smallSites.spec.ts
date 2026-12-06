@@ -361,7 +361,7 @@ test('the key lists the marks the pane shows, read once a zoom has settled', asy
 }) => {
   await openAnchored(page, LEFT_PLACEHOLDER, '3 nodes')
   const key = page.locator('#legends')
-  await expect(key).toContainText('not read yet')
+  await expect(key).toContainText('sequence not read')
   // the view settles at the fit
   await page.waitForTimeout(500)
   const during = await page.evaluate(async () => {
@@ -374,10 +374,10 @@ test('the key lists the marks the pane shows, read once a zoom has settled', asy
     await new Promise(r => requestAnimationFrame(r))
     return document.getElementById('legends')!.textContent
   })
-  expect(during).toContain('not read yet')
-  await expect(key).not.toContainText('not read yet')
+  expect(during).toContain('sequence not read')
+  await expect(key).not.toContainText('sequence not read')
   await page.keyboard.press('0')
-  await expect(key).toContainText('not read yet')
+  await expect(key).toContainText('sequence not read')
 })
 
 // Three haplotypes leave the reference at one point for 300, 500 and 700 bp
@@ -396,7 +396,7 @@ const ONE_SPOT = [
   ]),
 ].join('\n')
 
-test('the row for skipped sequence counts the placeholders the labels leave without a length, in room for all of them, their lengths its title', async ({
+test('the row for sequence not read counts the placeholders the labels leave without a length, in room for all of them, their lengths its title', async ({
   page,
 }) => {
   await openAnchored(page, ONE_SPOT, '5 nodes', {
@@ -404,7 +404,7 @@ test('the row for skipped sequence counts the placeholders the labels leave with
   })
   await expect(page.locator('#overlay-html .size-label')).toHaveText(['700 bp'])
   const row = page.locator('#legends .legend-row', {
-    hasText: 'not read yet',
+    hasText: 'sequence not read',
   })
   await expect(row.locator('.count')).toHaveText('· 2 unlabelled')
   await expect(row).toHaveAttribute(

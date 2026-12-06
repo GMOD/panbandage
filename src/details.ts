@@ -1,10 +1,9 @@
-import { loadInFullText } from '@gmod/gfa-tabix'
 import {
+  HOLLOW_DETAILS_BODY_TEXT,
   bubbleLabel,
   bubbleSegmentIds,
   formatBp,
-  placeholderHoverText,
-  placeholderWalk,
+  panSNContig,
 } from '@jbrowse/bandage-core'
 
 import { popBubble } from './bubbles'
@@ -12,11 +11,12 @@ import { depthVaries, memo } from './derived'
 import { genesOn } from './describe'
 import { notify } from './feedback'
 import { selectNode } from './find'
+import { hollowDetails } from './hollow'
 import { nodeLink } from './jbrowse'
 import { nodeLinks, ownStrand, placedWalks } from './nodeDetails'
 import { esc } from './overlays'
 import { referenceWindow, targetOf } from './reference'
-import { loadInFull } from './sources'
+import { cutsAgain, loadInFull } from './sources'
 import {
   abridged,
   current,
@@ -209,29 +209,42 @@ function placeHtml(node: GraphNode) {
   }`
 }
 
-function loadableWalk(node: GraphNode) {
-  const walk = placeholderWalk(node)
-  return walk !== undefined && state.stack.length === 0 && abridged().has(walk)
-    ? walk
+// What a hollow node's details lead with: whose sequence it stands for and
+// how much, that only its length was read and where it lies on the
+// haplotype's own contig, then the Load, or why none can work here
+function hollowLead(node: GraphNode) {
+  const hollow = hollowDetails(node, abridged())
+  const offer = cutsAgain() ? hollow?.offer : undefined
+  const s = node.stable
+  return hollow
+    ? {
+        title: hollow.title,
+        body: `<p>${esc(HOLLOW_DETAILS_BODY_TEXT)}${
+          s
+            ? `<br><small>${esc(span(panSNContig(s.refName), s.start, s.start + node.length))}</small>`
+            : ''
+        }</p>${
+          offer?.blocked
+            ? `<p class="blocked">${esc(offer.text)}${offer.detail ? `<br><small>${esc(offer.detail)}</small>` : ''}</p>`
+            : ''
+        }`,
+        action:
+          offer && !offer.blocked
+            ? `<button type="button" class="load" data-full="${esc(offer.haplotype)}">${esc(offer.text)}</button>`
+            : '',
+      }
     : undefined
-}
-
-function skippedHtml(node: GraphNode) {
-  const text = placeholderHoverText(node)
-  return text === undefined ? '' : `<p class="hint">${esc(text)}</p>`
 }
 
 function detailsHtml(node: GraphNode) {
   const links = linksOf(state.graph!, node.id)
-  const walk = loadableWalk(node)
+  const hollow = hollowLead(node)
   const ref = referenceWindow()
   const jbrowse = ref && nodeLink(node, targetOf(ref), ref.contigs)
-  return `<header><h2 tabindex="-1">${esc(node.name)}</h2><button type="button" data-close aria-label="Close the node's details">✕</button></header>
-${placeHtml(node)}${skippedHtml(node)}
+  return `<header><h2 tabindex="-1">${esc(hollow?.title ?? node.name)}</h2><button type="button" data-close aria-label="Close the node's details">✕</button></header>
+${hollow?.body ?? placeHtml(node)}
 <div class="details-actions">${
-    walk === undefined
-      ? ''
-      : `<button type="button" data-full="${esc(walk)}">${esc(loadInFullText(facts().walkLabels.get(walk) ?? walk))}</button>`
+    hollow?.action ?? ''
   }<button type="button" data-zoom>Zoom to it</button><button type="button" data-copy>Copy name</button>${
     jbrowse
       ? `<a href="${esc(jbrowse)}" target="_blank" rel="noopener">JBrowse ↗</a>`
@@ -289,7 +302,7 @@ ui.details.addEventListener('click', e => {
     state.selectedNode = null
     scheduleDraw()
   } else if (inFull) {
-    loadInFull([inFull])
+    loadInFull(inFull)
   } else if (node) {
     refocus = 'h2'
     selectNode(node)

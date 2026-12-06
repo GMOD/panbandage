@@ -23,15 +23,9 @@ const example = (file, spec = {}) => ({
   data: { url: `examples/${file}`, format: { type: 'gfa' } },
 })
 
-const hprc = (region, haplotypes, spec = {}, expand) => ({
+const hprc = (region, haplotypes, spec = {}) => ({
   ...spec,
-  data: {
-    url: HPRC_WALKS,
-    format: { type: 'walks' },
-    region,
-    haplotypes,
-    ...(expand ? { expand } : {}),
-  },
+  data: { url: HPRC_WALKS, format: { type: 'walks' }, region, haplotypes },
 })
 
 const lifted = (...names) => names.map(name => ({ name }))
@@ -70,7 +64,6 @@ const FIGURES = {
       'chr1:103539999-103780000',
       ['HG00097', 'HG00133', 'HG01123', 'HG02055'],
       { layout: { mode: 'walkrows' } },
-      ['HG00133#1#CM090045.1', 'HG01123#1#CM089081.1', 'HG02055#1#CM092205.1'],
     ),
     size: [1400, 460],
   },
@@ -88,17 +81,6 @@ const FIGURES = {
         'HG01109',
       ],
       { rows: { show: true } },
-      // the walks the f5 file abridges here
-      [
-        'HG00128#1#CM090080.1',
-        'HG00128#2#CM090096.1',
-        'HG00133#1#CM090050.1',
-        'HG00133#2#CM090065.1',
-        'HG01109#1#CM092087.1',
-        'HG01123#2#CM089098.1',
-        'HG01960#1#JBHIHM010000036.1',
-        'HG02055#2#JAHEPJ020000020.1',
-      ],
     ),
     size: [1400, 900],
     strip: { row: 1, along: 0.3 },

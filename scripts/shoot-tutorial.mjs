@@ -76,7 +76,9 @@ try {
   page.setDefaultTimeout(TIMEOUT)
   await page.setViewport({ ...SIZE, deviceScaleFactor: 1 })
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('panbandage-hint-dismissed', 'true')
+    if (location.protocol !== 'about:') {
+      localStorage.setItem('panbandage-hint-dismissed', 'true')
+    }
   })
   await page.goto(`http://localhost:${port}/`)
   await drawn(page)
@@ -115,6 +117,24 @@ try {
   await page.goto(address.href)
   await drawn(page)
   await shoot(page, 'cut_rows')
+
+  // the same cut with no haplotype read in full, so its hollow marks show,
+  // and one of them selected
+  params.set(
+    'spec',
+    JSON.stringify({ ...spec, data: { ...spec.data, unabridged: false } }),
+  )
+  address.hash = params.toString()
+  await page.goto('about:blank')
+  await page.goto(address.href)
+  await drawn(page)
+  await page.type('#find', 'HG00133#1#')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#details:not([hidden])')
+  await page.click('#zoom-fit')
+  await sleep(1500)
+  await page.mouse.move(0, SIZE.height - 1)
+  await shoot(page, 'length_only')
 } finally {
   await browser.close()
   await ctx.dispose()

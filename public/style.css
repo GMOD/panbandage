@@ -879,6 +879,38 @@ main.faceted #back {
   pointer-events: auto;
 }
 
+.legend.asked {
+  max-width: 240px;
+  pointer-events: auto;
+}
+
+.asked-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.asked-chips button {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.asked-chips button:hover {
+  border-color: var(--muted);
+}
+
+.asked-note {
+  margin-top: 3px;
+  color: var(--muted);
+  white-space: normal;
+}
+
 .count-cell {
   display: grid;
 }
@@ -1129,6 +1161,20 @@ main.faceted #back {
   border-radius: 4px;
   background: var(--panel);
   color: var(--ink);
+}
+
+.details-actions button.load {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+#details .blocked {
+  font-weight: 600;
+}
+
+#details .blocked small {
+  font-weight: 400;
 }
 
 .details-actions a,

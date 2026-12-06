@@ -1,7 +1,11 @@
-import { formatLocus, loadGraph, statedSpec } from '@jbrowse/bandage-core'
+import {
+  formatLocus,
+  loadGraph,
+  loadingText,
+  statedSpec,
+} from '@jbrowse/bandage-core'
 
 import { readAddress, writeSpec } from './address'
-import { tooLargeText } from './derived'
 import {
   dismiss,
   done,
@@ -12,8 +16,15 @@ import {
   progress,
   report,
 } from './feedback'
-import { HPRC_WALKS, cutGbz, walkLinksOf } from './gbz'
+import { DrawLimitError, HPRC_WALKS, cutGbz, walkLinksOf } from './gbz'
 import { loadGenes, stopGenes } from './genes'
+import {
+  landedText,
+  liftLoad,
+  sameInFull,
+  withAsked,
+  withoutAsked,
+} from './hollow'
 import { siteConfig } from './hubs'
 import { relayout, stopLayout } from './layout'
 import { askView } from './linkView'
@@ -31,10 +42,9 @@ import {
 import { parseRegion } from './region'
 import { withLayout } from './settings'
 import {
-  abridged as abridgedWalks,
+  abridged,
   clearInteraction,
   cutsWholeWalks,
-  facts,
   followSpec,
   onSpecChange,
   showTransformed,
@@ -54,6 +64,7 @@ import {
 
 import type { Work } from './feedback'
 import type { GbzSource, WalkLinks } from './gbz'
+import type { Asked } from './hollow'
 import type { Region } from './jbrowse'
 import type { Declaration } from './reference'
 import type { Source } from './state'
@@ -62,6 +73,7 @@ import type {
   GraphData,
   GraphSpec,
   LayoutModeValue,
+  Unabridged,
   WalkLayer,
 } from '@jbrowse/bandage-core'
 
@@ -164,6 +176,13 @@ function declarationOf(genes: GeneData | undefined): Declaration | undefined {
     : undefined
 }
 
+// What a graph says while its layout runs, in place of the layout's own
+// words, and does once it is drawn
+interface Drawing {
+  said: string | undefined
+  drawn: () => void
+}
+
 // `declare` is the assembly a link or example says the graph's reference is on,
 // and `along` the path to draw x along, by default the link's `along` parameter
 function openGFA(
@@ -180,6 +199,7 @@ function openGFA(
   },
   onOpen?: () => void,
   maxNodes = nodeLimit,
+  drawing?: Drawing,
 ) {
   askedAlong = ''
   const work = progress('Parsing GFA')
@@ -194,7 +214,13 @@ function openGFA(
         {
           label: 'Draw anyway',
           run: () => {
-            openGFA(gfa, { ...source, declare, walks, along }, onOpen, Infinity)
+            openGFA(
+              gfa,
+              { ...source, declare, walks, along },
+              onOpen,
+              Infinity,
+              drawing,
+            )
           },
         },
       )
@@ -229,7 +255,11 @@ function openGFA(
     ui.empty.hidden = true
     showCaption()
     loadGenes()
-    void relayout()
+    void relayout(drawing?.said).then(() => {
+      if (state.read === graph && state.layout) {
+        drawing?.drawn()
+      }
+    })
     onOpen?.()
   } catch (e) {
     fail(e)
@@ -295,69 +325,122 @@ interface Kept {
   recent: Source['recent']
 }
 
+// `asked` is the click the cut answers, which keeps the drawing where the
+// cut reads the same haplotypes in full as the one on screen, and draws past
+// the nodes this page draws by default where the drawing it answers was;
+// `anyway` cuts and draws past them
 export async function openGbz(
   src: GbzSource,
   description?: string,
   rememberIt = false,
   declare?: Declaration,
   kept: Partial<Kept> = {},
+  { asked, anyway = false }: { asked?: Asked; anyway?: boolean } = {},
 ) {
-  const { live, signal, work } = beginOpen('Opening the cut')
+  const loading = asked && 'load' in asked ? asked.load : undefined
+  const { live, signal, work } = beginOpen(
+    loading === undefined ? 'Opening the cut' : loadingText(loading),
+  )
   const wholeWalks = cutsWholeWalks()
-  // a lifted walk draws its steps, so the cut reads it in full where it fits
   const lifted = kept.walks?.map(l => l.walk) ?? askedWalks()
+  const previous = abridged()
+  const onScreen = asked ? state.read?.nodes : undefined
+  const drawnPast = anyway || (onScreen?.length ?? 0) > nodeLimit
+  const cutPast =
+    anyway || (onScreen?.filter(n => !n.placeholder).length ?? 0) > nodeLimit
   try {
     parseRegion(src.region)
-    const { gfa, region, sample, tooLarge } = await cutGbz(
+    const {
+      gfa,
+      region,
+      sample,
+      abridged: next,
+    } = await cutGbz(
       wholeWalks ? { ...src, snarls: 'overlapping' } : src,
       text => {
-        report(work, text)
+        if (loading === undefined) {
+          report(work, text)
+        }
       },
       signal,
-      lifted,
+      { lifted, nodeLimit: cutPast ? undefined : nodeLimit },
     )
     if (!live()) {
       return
     }
     const cut = { ...src, region: formatLocus(parseRegion(src.region)) }
-    openGFA(
-      gfa,
-      {
-        name: `${sample} ${src.region}`,
-        description,
-        region,
-        gbz: cut,
-        wholeWalks,
-        sample,
-        declare,
-        declared: kept.declared,
-        regionPath: kept.regionPath,
-        walks: kept.walks,
-        along: kept.referencePath,
-        recent:
-          kept.recent ??
-          (rememberIt
-            ? { kind: 'gbz', gbz: cut, name: src.region }
-            : undefined),
-      },
-      () => {
-        setLinkData(gbzData(cut))
-        if (rememberIt) {
-          rememberSource()
-        }
-        if (tooLarge.length) {
-          notify(
-            tooLargeText(
-              tooLarge.map(name => facts().walkLabels.get(name) ?? name),
-            ),
-            false,
-          )
-        }
-      },
-    )
+    const opened = () => {
+      setLinkData(gbzData(cut))
+      if (rememberIt) {
+        rememberSource()
+      }
+    }
+    const drawn = () => {
+      const said = asked && next ? landedText(asked, previous, next) : undefined
+      if (said) {
+        notify(said, false)
+      }
+    }
+    if (
+      asked &&
+      previous &&
+      next &&
+      state.source &&
+      sameInFull(previous, next)
+    ) {
+      state.source = { ...state.source, gbz: cut, abridged: next }
+      opened()
+      drawn()
+      rebuild()
+    } else {
+      openGFA(
+        gfa,
+        {
+          name: `${sample} ${src.region}`,
+          description,
+          region,
+          gbz: cut,
+          abridged: next,
+          wholeWalks,
+          sample,
+          declare,
+          declared: kept.declared,
+          regionPath: kept.regionPath,
+          walks: kept.walks,
+          along: kept.referencePath,
+          recent:
+            kept.recent ??
+            (rememberIt
+              ? { kind: 'gbz', gbz: cut, name: src.region }
+              : undefined),
+        },
+        opened,
+        drawnPast ? Infinity : nodeLimit,
+        {
+          said: loading === undefined ? undefined : loadingText(loading),
+          drawn,
+        },
+      )
+    }
   } catch (e) {
     if (live() && !signal.aborted) {
-      fail(readError(e, src.db))
+      if (e instanceof DrawLimitError) {
+        notify(
+          `${src.region} has more than the ${nodeLimit.toLocaleString()} nodes this page draws by default. A layout that size can take minutes.`,
+          false,
+          {
+            label: 'Draw anyway',
+            run: () => {
+              void openGbz(src, description, rememberIt, declare, kept, {
+                asked,
+                anyway: true,
+              })
+            },
+          },
+        )
+      } else {
+        fail(readError(e, src.db))
+      }
     }
   } finally {
     done(work)
@@ -419,27 +502,6 @@ function keptOf(source: Source): Partial<Kept> {
   }
 }
 
-// Cuts the region on screen again as `remake` makes its source, where the cut
-// abridged any of `names`. Not inside a popped bubble, which the cut would
-// close.
-function recutAbridged(
-  names: string[],
-  remake: (gbz: GbzSource, abridged: string[]) => GbzSource,
-) {
-  const source = state.source
-  const abridged = names.filter(name => abridgedWalks().has(name))
-  if (!source?.gbz || abridged.length === 0 || state.stack.length > 0) {
-    return
-  }
-  void openGbz(
-    remake(source.gbz, abridged),
-    source.description,
-    false,
-    undefined,
-    keptOf(source),
-  )
-}
-
 // Cuts the region on screen again with the links `links` names. Not inside a
 // popped bubble, which the cut would close.
 export function setWalkLinks(links: WalkLinks) {
@@ -459,22 +521,64 @@ export function setWalkLinks(links: WalkLinks) {
   }
 }
 
-// Reads the walks named in full where they fit, beside those the source
-// already names
-export function loadInFull(names: string[]) {
-  recutAbridged(names, (gbz, abridged) => ({
-    ...gbz,
-    unabridged: [
-      ...(typeof gbz.unabridged === 'object' ? gbz.unabridged : []),
-      ...abridged,
-    ].toSorted(),
-  }))
+// Whether the graph on screen is a cut a click can make again. Not inside a
+// popped bubble, which the cut would close.
+export const cutsAgain = () => !!state.source?.gbz && state.stack.length === 0
+
+// Cuts the region on screen again with what `change` makes of the haplotypes
+// its spec asks for in full
+function reask(
+  change: (unabridged: Unabridged | undefined) => Unabridged | undefined,
+  asked: Asked,
+) {
+  const source = state.source
+  if (source?.gbz && cutsAgain()) {
+    void openGbz(
+      { ...source.gbz, unabridged: change(source.gbz.unabridged) },
+      source.description,
+      false,
+      undefined,
+      keptOf(source),
+      { asked },
+    )
+  }
 }
 
-// Reads walks just lifted in full where they fit, as openGbz reads every
-// lifted walk
+// Asks for `haplotype` in full after those the spec already names
+export function loadInFull(haplotype: string) {
+  reask(unabridged => withAsked(unabridged, haplotype), { load: haplotype })
+}
+
+export function loadAllInFull() {
+  reask(() => true, { loadAll: true })
+}
+
+// Takes `name` off the haplotypes the spec asks for in full, or with `true`
+// goes back from every haplotype to as many as fit
+export function forgetInFull(name: string | true) {
+  reask(
+    unabridged => (name === true ? undefined : withoutAsked(unabridged, name)),
+    { relist: true },
+  )
+}
+
+// Reads walks just lifted in full for the cut on screen, which the spec does
+// not come to name, where a load of them can work
 export function readLiftedWalks(names: string[]) {
-  recutAbridged(names, gbz => gbz)
+  const source = state.source
+  const load = liftLoad(abridged(), source?.gbz?.unabridged, names)
+  if (source?.gbz && load && cutsAgain()) {
+    void openGbz(
+      source.gbz,
+      source.description,
+      false,
+      undefined,
+      keptOf(source),
+      {
+        asked: load === 'several' ? { relist: true } : { load: load.haplotype },
+      },
+    )
+  }
 }
 
 // Saves the graph on screen to the Open dialog's recent list, with the

@@ -6,9 +6,9 @@
   through it
 
 [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) `--walks` indexes every
-haplotype's path by reference tile. A cut reads the tiles under the window and
-needs no haplotype index. The screenshots cut the KIV-2 repeat in _LPA_ from the
-hosted HPRC release 2 walk file.
+haplotype's path by reference position. A cut reads the part of the file under
+the window and needs no haplotype index. The screenshots cut the KIV-2 repeat in
+_LPA_ from the hosted HPRC release 2 walk file.
 
 ## 1. Index the graph
 
@@ -28,7 +28,7 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 - Put the `.walks.gz` and its `.idx` side by side under one url
 - The server must answer range requests and send `Access-Control-Allow-Origin`,
   as S3 does
-- panbandage fetches the tiles under the region by range request, so the 1.5 GB
+- panbandage fetches the part under the region by range request, so the 1.5 GB
   HPRC file opens without a download
 
 ## 3. Paste the url into Open
@@ -64,10 +64,9 @@ message gives a window size that fits.
   not on that path
 - Gold rings mark RefSeq exons, read for the reference genome panbandage matched
 - The dark grey loops lie off the GRCh38 path: KIV-2 copies GRCh38 lacks
-- A hollow loop is sequence not read yet, drawn as its length only: panbandage
-  reads every haplotype in full where the region then fits, so hollow loops
-  appear only where it does not. Click one, then **Load HG002#1 in full**, to
-  read that haplotype
+- All four samples are read in full here.
+  [Length-only haplotypes](#length-only-haplotypes) covers a region where some
+  are not
 
 ## 6. Compare the haplotypes
 
@@ -109,25 +108,50 @@ The address holds the whole cut in its spec, so File → **Copy link** shares it
 A link to your own file holds its url. [The user guide](guide.md#links) lists
 what else a spec states.
 
-## Sequence not read yet
+## Length-only haplotypes
 
-- gfa-to-tabix stores the costliest walks of a costly tile, usually a satellite
-  array, apart from the rest: they are abridged, and a region read does not read
-  them unless asked
-- panbandage asks for every one, and where the region is then too large to read
-  it cuts again with none. Of an abridged walk it reads the steps on the
-  reference, and each run off the reference as a length, which a node layout
-  draws hollow and the key calls `length only: sequence not read yet`
-- The Haplotypes menu lists each such walk as a block, such as
-  `HG002#1: 12 kb not read yet`. Clicking the block, or **Load HG002#1 in full**
-  on a selected hollow node or walk row, cuts again with that walk read in full
-- A highlighted walk is read in full, since panbandage needs its steps to draw
-  the highlight
-- A walk asked for in full that would take the cut past its budgets stays
-  hollow, with a notice that says to zoom in
-- `data.unabridged` in a link states the choice: `"auto"`, the default, as
-  above; `true` every walk; `false` none; or a list of walks by sample
-  (`HG002`), haplotype (`HG002#1`) or full name
+Where haplotypes carry long extra sequence, such as a repeat array, a region can
+be too large to read whole. The viewer reads as many haplotypes in full as it
+can and draws the rest of that sequence as hollow marks that show only its
+length. Load HG00133#1 in full reads one.
+
+![A hollow mark selected in the KIV-2 cut, with its details and the key's count](../img/tutorial/length_only.png)
+
+The figure opens the same four samples with `"unabridged": false`, so each extra
+KIV-2 copy is a hollow mark. By default all four are read in full.
+
+- **The key** has a row for the mark, `length only: sequence not read yet`, and
+  under it how many haplotypes have one, such as `4 of 8 haplotypes`. A region
+  read whole shows neither
+- **Hovering a hollow mark** names its haplotype and the length it stands for.
+  Clicking selects it, and its details offer **Load HG00133#1 in full**, which
+  reads every walk of that haplotype in the region
+- **Haplotypes → Length only** lists every haplotype drawn that way, each with
+  its load, under **Load all 4 in full**
+- **A loaded haplotype** joins **Always read in full:** in the key. The list
+  stays as you open other regions and travels in a copied link. The × after a
+  name takes it off, and the × after `every haplotype` goes back to as many as
+  fit
+- **Loading one can leave less room for others.** The page then says how many
+  other haplotypes are length only now
+- **A haplotype too large to read in the region** stays hollow, and everything
+  else stays as it was. Its Load is replaced by
+  `HG00133#1 is too large to read here`, the list shows
+  `HG00133#1 (too large here)`, and the key gives the size of region that would
+  read it
+- **A highlighted haplotype** is read in full while it is highlighted, where it
+  fits, and does not join the list
+- **Reading in full stops at the draw limit:** panbandage reads no more
+  haplotypes in full once the region holds the 20,000 nodes it draws without
+  asking, or the count a link's `data.limits.nodes` states
+- `data.unabridged` in a link states the choice: `"auto"`, the default, as many
+  haplotypes as fit; a list by sample (`HG002`), haplotype (`HG002#1`) or full
+  name, those first and then as many others as fit; `true`, every haplotype;
+  `false`, none
+
+gfa-to-tabix's
+[walks-format.md](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/walks-format.md)
+says how the file stores this sequence.
 
 ## Links drawn
 
