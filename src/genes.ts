@@ -28,7 +28,7 @@ import type { Backbone, GeneModel } from '@jbrowse/bandage-core'
 
 // The genes the backbone shows: the bound assembly's gene track, read after
 // the graph opens without holding up its drawing, or those of a file the user
-// opened for the backbone drawn then.
+// opened, which stays through every cut of the graph it was opened on.
 
 interface Read {
   genes: GeneModel[]
@@ -42,16 +42,19 @@ const warned = new Set<string>()
 let missing: string[] = []
 let own:
   | {
-      gfa: Source['gfa']
-      backbone: string
+      graph: Source['gfa']
+      reference: string
       name: string
+      // every gene of the file, whichever cut shows them
       genes: GeneModel[]
     }
   | undefined
 
 const regionKey = (r: Region) => `${r.refName}:${r.start}-${r.end}`
-const backboneId = (b: Backbone | undefined) =>
-  b?.contigs.map(c => c.refName).join('\n')
+// what stays the same through every cut of one graph
+const graphId = (s: Source) =>
+  s.gbz ? `${s.gbz.db}|${s.gbz.index ?? ''}` : s.gfa
+const referenceId = (b: Backbone) => b.prefixes[0] ?? ''
 
 export function stopGenes() {
   abort?.abort()
@@ -59,12 +62,18 @@ export function stopGenes() {
 }
 
 function ownGenes() {
+  const source = state.source
+  const backbone = backboneOf(state.graph)
   return own &&
-    own.gfa === state.source?.gfa &&
-    own.backbone === backboneId(backboneOf(state.graph))
-    ? own
+    source &&
+    backbone &&
+    own.graph === graphId(source) &&
+    own.reference === referenceId(backbone)
+    ? { name: own.name, genes: featuresOnBackbone(own.genes, backbone) }
     : undefined
 }
+
+export const genesFile = () => ownGenes()?.name
 
 // why the Genes toggle has nothing to show, if it doesn't
 export function noGenesReason() {
@@ -221,12 +230,13 @@ export function loadGenes() {
   stopGenes()
   loadWalkGenes()
   const source = state.source
-  if (own && own.gfa !== source?.gfa) {
+  if (own && (!source || own.graph !== graphId(source))) {
     own = undefined
   }
   missing = []
-  state.genes = ownGenes()?.genes
-  state.genesFrom = ownGenes()?.name
+  const mine = ownGenes()
+  state.genes = mine?.genes
+  state.genesFrom = mine?.name
   const w = referenceWindow()
   const track = w && geneTrackOf(w)
   const src = track?.genes
@@ -307,10 +317,10 @@ async function readGenes(file: File) {
     }
     abort?.abort()
     own = {
-      gfa: source.gfa,
-      backbone: backboneId(backbone)!,
+      graph: graphId(source),
+      reference: referenceId(backbone),
       name: file.name,
-      genes,
+      genes: all,
     }
     state.genes = genes
     state.genesFrom = file.name
@@ -331,4 +341,10 @@ picker.addEventListener('change', () => {
 
 export function openGenes() {
   picker.click()
+}
+
+export function closeGenes() {
+  own = undefined
+  loadGenes()
+  scheduleDraw()
 }

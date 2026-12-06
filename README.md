@@ -106,9 +106,10 @@ the same way as a walk file: paste its url into File → Open and type a region.
 </tr>
 </table>
 
-The genes in these figures were read automatically: RefSeq's genes for GRCh38
-from the HPRC portal's hub, and RefSeq's for E. coli K-12 from its GenArk hub.
-More in [the gallery](docs/gallery.md).
+The genes in these figures were read automatically from JBrowse hubs on
+jbrowse.org: the NCBI RefSeq gene track for GRCh38 (hg38) from the hub of the
+HPRC assemblies, and the NCBI RefSeq gene track for E. coli K-12 from the GenArk
+hub of its assembly, GCF_000005845.2. More in [the gallery](docs/gallery.md).
 
 ## See also
 

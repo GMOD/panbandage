@@ -163,8 +163,8 @@ loop can be read against the genes it lies in.
   full, in any letter case: `hyab` finds `hyaB` and `hya` finds nothing
 - **On walk rows,** each haplotype's bar is boxed with genes from the annotation
   of that haplotype's own assembly (`HG00097#1`), where the hub has one. The
-  HPRC portal has one for every release 2 haplotype. Click a bar for a link to
-  that span in JBrowse
+  JBrowse hub of the HPRC assemblies has one for every release 2 haplotype.
+  Click a bar for a link to that span in JBrowse
 - **Layouts:** genes are drawn in the force-directed, anchored, ordered and
   sample-row layouts and on walk rows. The tube maps draw none
 
@@ -202,9 +202,13 @@ on the graph that is open.
 - **The file takes the place of the gene track.** While it is open the drawing,
   the hover, the details and the jump by name use the file's genes alone, and
   the key names the file
-- **The file stays until another graph or region is opened.** A reload, or a
-  link you share, goes back to the gene track, since the file is on your
-  computer and is not part of the link
+- **The file stays while its graph is open.** Another region of the same walk
+  file or database keeps it, and so does loading a haplotype in full: each new
+  drawing shows the file's genes that fall in it. It goes when another graph is
+  opened, when another gene file is opened in its place, or with File → **Close
+  mine.gff3**, named after your file, which goes back to the gene track
+- **A reload, or a link you share, goes back to the gene track,** since the file
+  is on your computer and is not part of the link
 
 ### Worked example: an operon on the E. coli graph
 

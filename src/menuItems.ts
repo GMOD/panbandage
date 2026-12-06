@@ -14,7 +14,13 @@ import { layoutName } from './describe'
 import { showAbout, showGuide, showOpenDialog } from './dialogs'
 import { exportBlocked, exportSvg } from './figure'
 import { WALK_LINKS, isWalksUrl, walkLinksOf } from './gbz'
-import { loadGenes, noGenesReason, openGenes } from './genes'
+import {
+  closeGenes,
+  genesFile,
+  loadGenes,
+  noGenesReason,
+  openGenes,
+} from './genes'
 import { showHighlightDialog } from './highlightDialog'
 import { loadOffers, readsEvery } from './hollow'
 import { jbrowseItems } from './jbrowseItems'
@@ -325,6 +331,7 @@ function referenceFileItems(): MenuItem[] {
     return []
   }
   const bound = binding()
+  const file = genesFile()
   return [
     { divider: true },
     {
@@ -338,6 +345,7 @@ function referenceFileItems(): MenuItem[] {
       onClick: showReferenceDialog,
     },
     { label: 'Open genes…', onClick: openGenes },
+    ...(file ? [{ label: `Close ${file}`, onClick: closeGenes }] : []),
     ...jbrowseItems(),
   ]
 }

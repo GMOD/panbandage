@@ -1,5 +1,7 @@
 import {
+  ABRIDGED_WALKS,
   K12_HUB,
+  cut,
   expect,
   gfa,
   haplotypesMenu,
@@ -398,6 +400,97 @@ test('a genes file stays with the reference it was opened on', async ({
 
   await drawAlong(page, 'CHM13#0#chr6')
   await expect(genes(page).filter({ hasText: 'MYGENE' })).toHaveCount(1)
+})
+
+const K12_BED = [
+  'K12#1#chr\t1004550\t1004700\tNEARGENE\t0\t+',
+  'K12#1#chr\t1004800\t1004950\tFARGENE\t0\t+',
+  '',
+].join('\n')
+
+const k12Cut = (region: string, spec: GraphSpec = {}) =>
+  cut(ABRIDGED_WALKS, `chr:${region}`, {
+    layout: { mode: 'force' },
+    ...spec,
+    data: { unabridged: false },
+  })
+
+async function loadInFull(page: Page, walk: string) {
+  await (
+    await haplotypesMenu(page)
+  )
+    .getByRole('menuitem', { name: `Load ${walk} in full` })
+    .click()
+  await expect(page.locator('#toast-text')).toHaveText(`Loaded ${walk} in full`)
+}
+
+test('a genes file stays through a load and another region of its graph, and goes with the graph', async ({
+  page,
+}) => {
+  const key = page.locator('#legends')
+  const named = (name: string) => genes(page).filter({ hasText: name })
+  await openPage(page, k12Cut('1004500-1004961'))
+  await waitForDrawing(page, /5 paths/)
+  await expect(named('ycbF')).toHaveCount(1)
+  await openGenesFile(page, 'mine.bed', K12_BED)
+  await expect(named('NEARGENE')).toHaveCount(1)
+  await expect(named('FARGENE')).toHaveCount(1)
+  await expect(named('ycbF')).toHaveCount(0)
+  await expect(key).toContainText('from mine.bed')
+
+  await loadInFull(page, 'Sakai#1')
+  await expect(named('NEARGENE')).toHaveCount(1)
+  await expect(named('FARGENE')).toHaveCount(1)
+  await expect(named('ycbF')).toHaveCount(0)
+  await expect(key).toContainText('from mine.bed')
+
+  await openPage(page, k12Cut('1004750-1004961'))
+  await expect(key).toContainText('1,004,751-1,004,961')
+  await expect(named('FARGENE')).toHaveCount(1)
+  await expect(named('ycbF')).toHaveCount(0)
+  await expect(key).toContainText('from mine.bed')
+
+  await openPage(page, gfa('ecoli_pggb_subgraph.gfa'))
+  await expect(named('ycbF')).toHaveCount(1)
+  await expect(named('FARGENE')).toHaveCount(0)
+  await expect(key).not.toContainText('mine.bed')
+  await expect(
+    (await referenceMenu(page)).getByRole('menuitem', { name: /^Close/ }),
+  ).toHaveCount(0)
+})
+
+test('closing a genes file goes back to the gene track', async ({ page }) => {
+  await openPage(page, k12Cut('1004500-1004961'))
+  await waitForDrawing(page, /5 paths/)
+  await openGenesFile(page, 'mine.bed', K12_BED)
+  await expect(genes(page).filter({ hasText: 'NEARGENE' })).toHaveCount(1)
+  await (
+    await referenceMenu(page)
+  )
+    .getByRole('menuitem', { name: 'Close mine.bed' })
+    .click()
+  await expect(genes(page).filter({ hasText: 'ycbF' })).toHaveCount(1)
+  await expect(genes(page).filter({ hasText: 'NEARGENE' })).toHaveCount(0)
+  await expect(page.locator('#legends')).not.toContainText('mine.bed')
+})
+
+test('walk rows keep a genes file through a load', async ({ page }) => {
+  const key = page.locator('#legends')
+  const rowGenes = page.locator('#overlay-svg .row-gene title')
+  await openPage(
+    page,
+    k12Cut('1004500-1004961', { layout: { mode: 'walkrows' } }),
+  )
+  await waitForDrawing(page, /5 paths/)
+  await openGenesFile(page, 'mine.bed', K12_BED)
+  await expect(rowGenes).toHaveText(['NEARGENE', 'FARGENE'])
+  const keyed = key.getByText('gene', { exact: true })
+  await expect(keyed).toBeVisible()
+
+  await loadInFull(page, 'Sakai#1')
+  await expect(rowGenes).toHaveText(['NEARGENE', 'FARGENE'])
+  await expect(keyed).toBeVisible()
+  await expect(key).toContainText('Always read in full:')
 })
 
 test('bare contig names get a question with the likely assemblies', async ({
