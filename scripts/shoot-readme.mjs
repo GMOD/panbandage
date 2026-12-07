@@ -33,7 +33,21 @@ const lifted = (...names) => names.map(name => ({ name }))
 const KIV2 = 'chr6:160614797-160647758'
 const CFH = 'chr1:196639999-196900000'
 
+const AMY1 = 'chr1:103539999-103780000'
+
 const FIGURES = {
+  amy1_threads: {
+    spec: hprc(AMY1, ['HG00099#2', 'HG002#2', 'HG02258#1'], {
+      walks: lifted(
+        'GRCh38#0#chr1',
+        'HG00099#2#JBHDWP010000057.1',
+        'HG002#2#chr1',
+        'HG02258#1#CM085822.1',
+      ),
+    }),
+    size: [1000, 760],
+    scale: 2,
+  },
   kiv2_force: {
     spec: example('hprc_kiv2.gfa'),
     size: [1400, 800],
@@ -60,11 +74,9 @@ const FIGURES = {
     size: [1400, 800],
   },
   amy1_rows: {
-    spec: hprc(
-      'chr1:103539999-103780000',
-      ['HG00097', 'HG00133', 'HG01123', 'HG02055'],
-      { layout: { mode: 'walkrows' } },
-    ),
+    spec: hprc(AMY1, ['HG00097', 'HG00133', 'HG01123', 'HG02055'], {
+      layout: { mode: 'walkrows' },
+    }),
     size: [1400, 460],
   },
   kiv2_strip: {
@@ -158,9 +170,10 @@ const browser = await launch({
   headless: true,
 })
 try {
-  for (const [name, { spec, size, strip, genes, gene }] of Object.entries(
-    FIGURES,
-  )) {
+  for (const [
+    name,
+    { spec, size, scale = 1, strip, genes, gene },
+  ] of Object.entries(FIGURES)) {
     if (names.length && !names.includes(name)) {
       continue
     }
@@ -169,7 +182,7 @@ try {
     await page.setViewport({
       width: size[0],
       height: size[1],
-      deviceScaleFactor: 1,
+      deviceScaleFactor: scale,
     })
     await page.evaluateOnNewDocument(() => {
       localStorage.setItem('panbandage-hint-dismissed', 'true')

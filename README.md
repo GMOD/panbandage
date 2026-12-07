@@ -1,15 +1,17 @@
 # panbandage
 
-panbandage draws genome graphs in a web browser.
+panbandage draws genome graphs in a web browser, and
+[ggbandage](https://github.com/GMOD/ggbandage) draws them in R as ggplot2
+figures, from the same layout engine.
 
 Try it at https://gmod.org/panbandage/
 
-![The LPA gene in the HPRC human pangenome graph, force-directed](img/kiv2_force.png)
+![Three HPRC haplotypes threaded through the graph of the amylase genes, each in its own colour](img/amy1_threads.png)
 
-The LPA gene in the HPRC human pangenome graph. Coloured nodes follow chr6 of
-GRCh38, the human reference genome, from red to purple, and gold rings mark
-LPA's exons. Dark grey nodes hold sequence that GRCh38 lacks, such as the large
-loop of extra KIV-2 repeat copies.
+Three HPRC haplotypes threaded through the graph of the amylase genes, with
+GRCh38 in dark grey. The threads run side by side where the haplotypes share
+sequence and part where they differ, and HG02258#1 passes the repeated copies
+more than once, a thread for each pass.
 
 ## Genome graphs
 
@@ -18,6 +20,13 @@ in [GFA](https://gfa-spec.github.io/GFA-spec/GFA1.html) files. A pangenome graph
 holds many genomes, each haplotype as a walk through the segments, so where
 genomes differ their walks take different branches. panbandage opens these and
 the de novo assembly graphs [Bandage](https://github.com/rrwick/Bandage) draws.
+
+![The LPA gene in the HPRC human pangenome graph, force-directed](img/kiv2_force.png)
+
+The LPA gene in the HPRC human pangenome graph. Coloured nodes follow chr6 of
+GRCh38, the human reference genome, from red to purple, and gold rings mark
+LPA's exons. Dark grey nodes hold sequence that GRCh38 lacks, such as the large
+loop of extra KIV-2 repeat copies.
 
 ## Genes
 

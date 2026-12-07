@@ -7,8 +7,8 @@ const base = import.meta.env.BASE_URL
 ---
 
 <Base
-  title="panbandage — genome graphs in the web browser"
-  description="panbandage draws genome graphs, from assembly graphs to regions of whole-genome pangenomes, in a web browser."
+  title="panbandage — Bandage-style drawings of genome graphs"
+  description="panbandage draws genome graphs, from assembly graphs to regions of whole-genome pangenomes, in a web browser, and in R with ggbandage."
 >
   <script is:inline>
     // Links to the app from before the site put it at /demo/ still carry their
@@ -20,18 +20,27 @@ const base = import.meta.env.BASE_URL
       }
     })()
   </script>
+  <div class="home-grid">
   <section class="hero">
-    <img src={`${base}/favicon.svg`} alt="" width="56" height="56" />
-    <h1>panbandage</h1>
-    <p class="tagline">Genome graphs, drawn in the web browser</p>
+    <h1>
+      <img src={`${base}/favicon.svg`} alt="" width="44" height="44" />
+      <span><span class="pan">pan</span>bandage</span>
+    </h1>
+    <p class="tagline">
+      Bandage-style drawings of genome graphs, in a web app and in R
+    </p>
     <div class="actions">
-      <a class="button large" href={demo.href}>{demo.label}</a>
-      <a class="button large secondary" href={`${base}/#loading-your-own-data`}>
+      <a class="button" href={demo.href}>{demo.label}</a>
+      <a class="button secondary" href={`${base}/#loading-your-own-data`}>
         Load your own data
+      </a>
+      <a class="button secondary" href="https://github.com/GMOD/ggbandage">
+        ggbandage for R
       </a>
     </div>
   </section>
   <article class="prose home">
     <Content />
   </article>
+  </div>
 </Base>
