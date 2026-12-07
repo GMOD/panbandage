@@ -94,8 +94,8 @@ test('a load where the link reads none adds its haplotype to a list the link kee
   const items = await loads(page)
   await expect(items).toHaveText([
     'Load all 2 in full',
-    `${LOAD_IAI39}11 bp not read yet across the region`,
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_IAI39}11 bp not read yet`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
   await items.filter({ hasText: LOAD_SAKAI }).click()
   await expect.poll(() => unabridged(page)).toEqual({ only: ['Sakai#1'] })
@@ -104,7 +104,7 @@ test('a load where the link reads none adds its haplotype to a list the link kee
   await expect(key).toContainText(ALWAYS)
   await expect(key).toContainText('1 of 4 haplotypes')
   await expect(await loads(page)).toHaveText([
-    `${LOAD_IAI39}11 bp not read yet across the region`,
+    `${LOAD_IAI39}11 bp not read yet`,
   ])
   await page.keyboard.press('Escape')
   const chip = key.getByRole('button', { name: 'Sakai#1 ×' })
@@ -138,7 +138,7 @@ test('a second load keeps the first read in full, in the order asked, a list rea
   await expect.poll(() => unabridged(page)).toEqual({ only: ['IAI39#1'] })
   await waitForDrawing(page, /56 nodes/)
   await expect(await loads(page)).toHaveText([
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
   await (await loads(page)).filter({ hasText: LOAD_SAKAI }).click()
   await expect
@@ -152,7 +152,7 @@ test('a second load keeps the first read in full, in the order asked, a list rea
   await expect.poll(() => unabridged(page)).toEqual({ only: ['Sakai#1'] })
   await waitForDrawing(page, /55 nodes/)
   await expect(await loads(page)).toHaveText([
-    `${LOAD_IAI39}11 bp not read yet across the region`,
+    `${LOAD_IAI39}11 bp not read yet`,
   ])
   await page.keyboard.press('Escape')
   await chips(page).filter({ hasText: 'Sakai#1' }).click()
@@ -211,7 +211,7 @@ test('a cut drawn past the limit reads what a load from it would, so a haplotype
   await expect(key).toContainText('1 of 4 haplotypes')
   await expect(key).not.toContainText('too large')
   await expect(await loads(page)).toHaveText([
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
 })
 
@@ -252,7 +252,7 @@ test('a haplotype asked for that does not fit stays length only under a notice i
   await expect(key).not.toContainText('Zoom in')
   await expect(await loads(page)).toHaveText([
     IAI39_TOO_LARGE,
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
   await page.keyboard.press('Escape')
   const details = await selectHollow(page, 'IAI39#1#chr')
@@ -286,7 +286,7 @@ test('a load that does not fit leaves the drawing and its selection as they were
   await expect(key).toContainText(IAI39_MISSED)
   await expect(await loads(page)).toHaveText([
     IAI39_TOO_LARGE,
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
 })
 
@@ -303,7 +303,7 @@ test('lifting a length-only haplotype reads it in full for the cut and no other 
     .toEqual(['IAI39#1#chr'])
   await waitForDrawing(page, /56 nodes/)
   await expect(await loads(page)).toHaveText([
-    `${LOAD_SAKAI}6 bp not read yet across the region`,
+    `${LOAD_SAKAI}6 bp not read yet`,
   ])
   expect(unabridged(page)).toBe('none')
   const key = page.locator('#legends')
@@ -382,7 +382,7 @@ test('a selected walk row offers to load its haplotype in full', async ({
   const label = (await sakai.boundingBox())!
   await page.mouse.click(600, label.y + label.height / 2)
   const info = page.locator('#info')
-  await expect(info).toContainText('6 bp not read yet across the region')
+  await expect(info).toContainText('6 bp not read yet')
   await info.getByRole('button', { name: LOAD_SAKAI }).click()
   await expect.poll(() => unabridged(page)).toEqual({ only: ['Sakai#1'] })
 })
@@ -492,7 +492,7 @@ test('a haplotype left length only to make room for the others offers its load, 
   await expect(key).toContainText('1 of 3 haplotypes')
   await expect(key).not.toContainText('too large')
   await expect(await loads(page)).toHaveText([
-    'Load B#1 in full400 bp not read across the region, to make room for the others',
+    'Load B#1 in full400 bp not read, to make room for the others',
   ])
   await page.keyboard.press('Escape')
   const details = await selectHollow(page, 'B#1#chr1')

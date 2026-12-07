@@ -260,7 +260,7 @@ function loadOffer(
 }
 
 // One offer per hollow haplotype, each that a Load can read saying how much
-// of it is not read across the region, and why
+// of it is not read, and why
 export const loadOffers = (abridged: Requesting) =>
   hollowByHaplotype(abridged).map(h =>
     loadOffer(h, abridged, hollowTotalText(h.bp, h.status, APP_MEDIUM)),
