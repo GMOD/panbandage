@@ -66,6 +66,11 @@ export function recentDetail(r: Recent, base: string, now = Date.now()) {
 // The genes a backbone node overlaps, with `here` set to 'intron here' where
 // the node overlaps none of a gene's exons, else to the count of exons it
 // overlaps in a gene of several
+export const lengthText = ({ length, lengthSpan }: GraphNode) =>
+  lengthSpan
+    ? `${lengthSpan.least.toLocaleString()}\u2013${lengthSpan.most.toLocaleString()} bp`
+    : `${length.toLocaleString()} bp`
+
 export function genesOn(node: GraphNode, genes: GeneModel[] = []) {
   const s = node.stable
   if (s?.rank !== 0) {
@@ -106,7 +111,7 @@ export function nodeHtml(
 }
 
 function graphNodeHtml(node: GraphNode, genes?: GeneModel[]) {
-  let html = `<strong>${esc(node.name)}</strong> — ${node.length.toLocaleString()} bp, depth ${node.depth.toFixed(1)}`
+  let html = `<strong>${esc(node.name)}</strong> — ${lengthText(node)}, depth ${node.depth.toFixed(1)}`
   if (node.stable) {
     html += `<br>${esc(node.stable.refName)}:${(node.stable.start + 1).toLocaleString()} (rank ${node.stable.rank})`
   }
@@ -124,7 +129,7 @@ export function nodeText(node: GraphNode) {
   const at = node.stable
     ? `, ${node.stable.refName}:${(node.stable.start + 1).toLocaleString()} (rank ${node.stable.rank})`
     : ''
-  return `${node.name}, ${node.length.toLocaleString()} bp, depth ${node.depth.toFixed(1)}${at}`
+  return `${node.name}, ${lengthText(node)}, depth ${node.depth.toFixed(1)}${at}`
 }
 
 // A link that skips reference sequence says how much in the key's words, and

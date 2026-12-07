@@ -14,6 +14,7 @@ import {
   genesOn,
   hollowLead,
   nodeHtml,
+  nodeText,
   recentDetail,
   rowHtml,
 } from '../../src/describe'
@@ -389,4 +390,18 @@ test('a padded foot whose walks skip different stretches says only that it is a 
       referenceLabel(graph),
     ),
   ).toBe('deletion from GRCh38 chr5')
+})
+
+test("a box whose carriers' copies differ in length gives their range in its hover", () => {
+  const node = {
+    id: 'r0+',
+    name: 'r0',
+    length: 32_739,
+    lengthSpan: { least: 32_737, most: 32_739 },
+    depth: 6,
+  }
+  expect(nodeText(node)).toBe('r0, 32,737\u201332,739 bp, depth 6.0')
+  expect(nodeText({ ...node, lengthSpan: undefined })).toBe(
+    'r0, 32,739 bp, depth 6.0',
+  )
 })

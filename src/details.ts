@@ -2,7 +2,7 @@ import { bubbleLabel, bubbleSegmentIds, formatBp } from '@jbrowse/bandage-core'
 
 import { popBubble } from './bubbles'
 import { depthVaries, memo } from './derived'
-import { contigSpan, genesOn, hollowLead } from './describe'
+import { contigSpan, genesOn, hollowLead, lengthText } from './describe'
 import { notify } from './feedback'
 import { selectNode } from './find'
 import { nodeLink } from './jbrowse'
@@ -174,7 +174,7 @@ function genesHtml(node: GraphNode) {
 function placeHtml(node: GraphNode) {
   const s = node.stable
   const lines = [
-    `${node.length.toLocaleString()} bp${
+    `${lengthText(node)}${
       depthVaries(state.graph!) ? ` · depth ${node.depth.toFixed(1)}` : ''
     }`,
     ...(ownStrand(node.id) === '-'
