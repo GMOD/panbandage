@@ -14,29 +14,29 @@ and loading an odgi layout would only help as one part of an overview mode.
 ## Why we can't today
 
 - Data: walk files and GBZ cuts read a window, and a cut stops at
-  `GBZ_CUT_DEFAULTS.limit` (100,000 nodes, core `gbzWindow.ts`). `loadGraph`
-  in core `pipeline.ts` rejects anything over `maxNodes` and says "zoom in".
+  `GBZ_CUT_DEFAULTS.limit` (100,000 nodes, core `gbzWindow.ts`). `loadGraph` in
+  core `pipeline.ts` rejects anything over `maxNodes` and says "zoom in".
   Nothing reads a whole chromosome
 - Layout: every layout runs in the browser on each load (FMMM or stress, core
   `layoutEngines.ts`). That is fine up to a few thousand nodes and slow beyond.
   A Minigraph-Cactus or pggb chromosome has millions of nodes
-- Drawing: each node is drawn as its own shape, and gene names, walk threads
-  and deletion arcs are placed around the nodes. There is no level of detail,
-  no tiling and no GPU path
+- Drawing: each node is drawn as its own shape, and gene names, walk threads and
+  deletion arcs are placed around the nodes. There is no level of detail, no
+  tiling and no GPU path
 
 ## What an overview would need
 
 - Positions computed offline, once per graph:
   - `odgi layout` (PG-SGD) written as TSV with `-T`. It has two rows per node,
-    one for each end, so each row maps onto one end of a Bandage node. Check
-    the exact columns against the odgi version in use
+    one for each end, so each row maps onto one end of a Bandage node. Check the
+    exact columns against the odgi version in use
   - or our own stress engine (`@jbrowse/graph-stress-layout`, modelled on
     PG-SGD) run from Node, which keeps a single layout codebase
 - Rows are in node rank, not keyed by segment name. They line up with segment
   ids only on a compacted graph (`odgi sort -O`, ids 1..N). Check that the ids
   are dense, or ship an id column next to the positions
-- A stored form that the browser reads in pieces: positions binned into tiles
-  by area and zoom level (bgzip plus an index, like the walk files), so it never
+- A stored form that the browser reads in pieces: positions binned into tiles by
+  area and zoom level (bgzip plus an index, like the walk files), so it never
   holds millions of nodes at once
 - A simple drawing at low zoom: nodes merged into polylines or drawn as points,
   with no labels, genes or walk threads. WebGL is the likely renderer
@@ -60,5 +60,5 @@ and loading an odgi layout would only help as one part of an overview mode.
 ## Not covered by this
 
 - Region views keep the layouts from ADR-042: a straight reference backbone,
-  bubbles and deletion arcs. An imported layout has none of these, so don't
-  use one for cuts
+  bubbles and deletion arcs. An imported layout has none of these, so don't use
+  one for cuts
