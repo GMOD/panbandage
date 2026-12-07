@@ -230,7 +230,6 @@ export interface LoadOffer {
 function loadOffer(
   { haplotype, status, walks }: Hollow,
   abridged: Requesting,
-  detail?: string,
 ): LoadOffer {
   const advice = adviceOf(walks)
   return status === 'crowded' && named(abridged, walks)
@@ -241,7 +240,7 @@ function loadOffer(
         blocked: true,
       }
     : canLoad(status)
-      ? { haplotype, text: loadInFullText(haplotype), detail, blocked: false }
+      ? { haplotype, text: loadInFullText(haplotype), blocked: false }
       : status === 'failed'
         ? {
             haplotype,
@@ -259,12 +258,10 @@ function loadOffer(
           }
 }
 
-// One offer per hollow haplotype, each that a Load can read saying how much
-// of it is not read, and why
+// One offer per hollow haplotype, a Load with no line under it, since its
+// bp would only repeat what the key and its row say
 export const loadOffers = (abridged: Requesting) =>
-  hollowByHaplotype(abridged).map(h =>
-    loadOffer(h, abridged, hollowTotalText(h.bp, h.status, APP_MEDIUM)),
-  )
+  hollowByHaplotype(abridged).map(h => loadOffer(h, abridged))
 
 // The notice for the haplotypes asked for in full that the cut left hollow,
 // a lifted walk named by its haplotype as every other is

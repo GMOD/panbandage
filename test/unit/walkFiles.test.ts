@@ -178,7 +178,7 @@ test('a walk file cut gives an abridged walk a placeholder for each run off the 
   ])
 })
 
-test('a cut states each walk it left hollow, by haplotype, and every one offers its load with how much is not read yet', async () => {
+test('a cut states each walk it left hollow, by haplotype, and every one offers its load with no line under it', async () => {
   const { abridged } = await cut({ region: K12, unabridged: 'none' }, ABRIDGED)
   expect(abridged).toMatchObject({
     walks: [
@@ -197,13 +197,11 @@ test('a cut states each walk it left hollow, by haplotype, and every one offers 
     {
       haplotype: 'IAI39#1',
       text: 'Load IAI39#1 in full',
-      detail: '11 bp not read yet',
       blocked: false,
     },
     {
       haplotype: 'Sakai#1',
       text: 'Load Sakai#1 in full',
-      detail: '6 bp not read yet',
       blocked: false,
     },
   ])
@@ -581,7 +579,7 @@ test('the walk file docs introduce a length-only haplotype in the shared plain w
 const CROWDED = 'crowded.REF.walks.gz'
 const CROWDED_REGION = 'chr1:0-6000'
 
-test('a haplotype left length only to make room for the others is offered its load, named before them, until the list names it, when it says no room and what to do', async () => {
+test('a haplotype left length only to make room for the others is offered its load with no line under it, named before them, until the list names it, when it says no room and what to do', async () => {
   const room = { region: CROWDED_REGION, nodeLimit: 50 }
   const all = await cut({ ...room, unabridged: 'all' }, CROWDED)
   expect(all.abridged.replay.read).toEqual(['A#1#chr1'])
@@ -589,7 +587,6 @@ test('a haplotype left length only to make room for the others is offered its lo
     {
       haplotype: 'B#1',
       text: 'Load B#1 in full',
-      detail: '400 bp not read, to make room for the others',
       blocked: false,
     },
   ])
