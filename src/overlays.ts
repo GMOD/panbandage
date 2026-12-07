@@ -9,6 +9,7 @@ import {
   abgrToCssRgba,
   exonOutlineTree,
   exonStretches,
+  exonOutlinePieces,
   geneLeader,
   isMotifSwatch,
   keyMotif,
@@ -243,13 +244,15 @@ function ticks(p: Pane) {
 
 function geneLabels(p: Pane) {
   return p.labels.genes.map(({ item: { pin }, x, y, w, text }) => {
+    const screen = (at: { x: number; y: number }) => ({
+      x: at.x * p.scaleX + p.translateX,
+      y: at.y * p.scaleY + p.translateY,
+    })
     const { x1, y1, x2, y2 } = geneLeader(
       { x, y },
-      {
-        x: pin.at.x * p.scaleX + p.translateX,
-        y: pin.at.y * p.scaleY + p.translateY,
-      },
+      screen(pin.at),
       p.contigThickness,
+      exonOutlinePieces(pin, screen, p.halfWidthPx, p.highlight, p.notDrawn),
     )
     const name = chip({
       x,

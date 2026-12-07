@@ -23,6 +23,7 @@ const pane = {
     ticks: [],
     genes: [],
     passes: [],
+    names: [],
     sizes: [],
   } satisfies LabelLayout,
   rowLabels: [],
