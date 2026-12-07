@@ -1,11 +1,14 @@
-// A GFA file's text, gunzipped when its first bytes say it is gzip
-export async function gfaText(blob: Blob) {
-  const magic = new Uint8Array(await blob.slice(0, 2).arrayBuffer())
-  return magic[0] === 0x1f && magic[1] === 0x8b
-    ? new Response(
-        blob.stream().pipeThrough(new DecompressionStream('gzip')),
-      ).text()
-    : blob.text()
+import { unzip } from '@gmod/bgzf-filehandle'
+
+// A file's bytes, unzipped when its first bytes say it is gzip or bgzip, every
+// member of it
+export async function fileBytes(blob: Blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  return bytes[0] === 0x1f && bytes[1] === 0x8b ? unzip(bytes) : bytes
+}
+
+export async function fileText(blob: Blob) {
+  return new TextDecoder().decode(await fileBytes(blob))
 }
 
 // fetch's bare TypeError, as the likely reasons a url couldn't be read

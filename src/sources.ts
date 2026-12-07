@@ -32,7 +32,7 @@ import { siteConfig } from './hubs'
 import { relayout, stopLayout } from './layout'
 import { askView } from './linkView'
 import { gbzData, gbzOfData } from './query'
-import { fetchOk, gfaText, readError } from './read'
+import { fetchOk, fileBytes, readError } from './read'
 import { remember } from './recent'
 import {
   backboneKey,
@@ -349,7 +349,7 @@ export async function openUrl(
     const res = await fetchOk(url, { signal }).catch((e: unknown) => {
       throw readError(e, url)
     })
-    const text = await gfaText(await res.blob())
+    const text = await fileBytes(await res.blob())
     const absolute = new URL(url, location.href)
     const recent = extra.remember
       ? ({ kind: 'url', url: absolute.href, name } as const)
@@ -555,7 +555,7 @@ export async function openFile(
 ) {
   const { live, work } = beginOpen(`Reading ${name}`)
   try {
-    const text = await gfaText(await file)
+    const text = await fileBytes(await file)
     if (live()) {
       const recent = handle
         ? ({ kind: 'file', handle, name } as const)

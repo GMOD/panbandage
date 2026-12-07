@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@gmod/bgzf-filehandle':
+        specifier: ^6.8.5
+        version: 6.8.5
     devDependencies:
       '@gmod/gfa-tabix':
         specifier: ^13.2.4
@@ -18,8 +22,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@jbrowse/bandage-core':
-        specifier: ^26.1.2
-        version: 26.1.2
+        specifier: ^27.0.0
+        version: 27.0.0
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -428,6 +432,9 @@ packages:
     resolution: {integrity: sha512-ZBTA/e5S0MaJ/mZSUBCZCn2AllJw7t2//uDHsznYQejtOxsbHcDLu8NJD/ajLkG/dyWRQohYea/AV5cSCbB6lA==}
     engines: {node: '>=20'}
 
+  '@gmod/gfa@1.1.0':
+    resolution: {integrity: sha512-Vpza0jyB/2ByWamj8w0XhMuuV6Ba9gppqzdbKCzazQZF2B6cfF9J6XQYVh+2tsVSF8FehcQei/lcs/7D0RcPgw==}
+
   '@gmod/shared-read-cache@2.1.0':
     resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
 
@@ -600,8 +607,8 @@ packages:
     resolution: {integrity: sha512-4+JEjViLpn7s5i462s9WdmLxq1qm70/7qKhipNV6138vDO3ZpbQh9vQOOth6HLUoFvTpez30Kw/QHPyXLOVKag==}
     engines: {node: '>=22.15.0'}
 
-  '@jbrowse/bandage-core@26.1.2':
-    resolution: {integrity: sha512-+3xdi7f7OrTYk7yFoR2lGOBJ7JBfAOtcw9erG+I1+DgLmbDxfPO53mFsiDtSHh4rphuWfaHhFneY/hC/IEmIyg==}
+  '@jbrowse/bandage-core@27.0.0':
+    resolution: {integrity: sha512-jNMB0qpgAHbR55VWVN1bJq46Ocj1sojVPlXzpoi+0ZDxt9oH74yvfbN5P/lbHcZF6yoqDu5Juiichtgps9QIhQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -2801,6 +2808,8 @@ snapshots:
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.1
 
+  '@gmod/gfa@1.1.0': {}
+
   '@gmod/shared-read-cache@2.1.0': {}
 
   '@gmod/tabix@3.13.1':
@@ -2919,9 +2928,10 @@ snapshots:
 
   '@jbrowse/autogen@1.0.0': {}
 
-  '@jbrowse/bandage-core@26.1.2':
+  '@jbrowse/bandage-core@27.0.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
+      '@gmod/gfa': 1.1.0
       '@gmod/gfa-tabix': 13.2.4
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.0.2

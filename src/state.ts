@@ -93,8 +93,8 @@ export function followSpec(linked: GraphSpec) {
 // Where the graph on screen came from, so a reference change can re-read it
 // and a JBrowse link can name it.
 export interface Source {
-  // the graph as GFA text, or as the tables a walk file cut makes
-  gfa: string | GraphTables
+  // the graph as GFA text or bytes, or as the tables a walk file cut makes
+  gfa: string | Uint8Array | GraphTables
   name: string
   description?: string
   // the reference window a cut was made for

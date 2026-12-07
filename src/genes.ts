@@ -8,7 +8,7 @@ import { rowsOf } from './derived'
 import { fail, notify } from './feedback'
 import { assemblyNamed, geneTrackOf, namesFor } from './hubConfig'
 import { loadAliases } from './hubs'
-import { gfaText } from './read'
+import { fileText } from './read'
 import {
   backboneOf,
   binding,
@@ -298,7 +298,7 @@ async function readGenes(file: File) {
   const source = state.source
   const backbone = backboneOf(state.graph)
   try {
-    const text = await gfaText(file)
+    const text = await fileText(file)
     const all = genesFromText(text)
     if (all.length === 0) {
       notify(`${file.name} has no genes in GFF3, GTF or BED`)
