@@ -99,6 +99,8 @@ the same way as a walk file: paste its url into File → Open and type a region.
 - [Walk files](docs/walk-files.md): opening a region, step by step
 - [How it works](docs/how-it-works.md): Bandage's layout as wasm, walk files and
   haplotype threads
+- [Differences from Bandage](docs/differences-from-bandage.md): what each is
+  for, and what one has that the other lacks
 
 ## Gallery
 

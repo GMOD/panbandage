@@ -56,6 +56,12 @@ export const docs = [
   ),
   doc(
     'Reference',
+    'differences-from-bandage',
+    'Differences from Bandage',
+    'What each is for, and what one has that the other lacks',
+  ),
+  doc(
+    'Reference',
     'developing',
     'Developing',
     'Building, testing and deploying',
