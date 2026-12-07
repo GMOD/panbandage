@@ -437,13 +437,16 @@ const LOADED_LOOP = [
   'W\talt\t1\tchr\t0\t4300\t>r1>x>r2',
 ].join('\n')
 
-test('a loop of loaded nodes writes its length along itself with node lengths off', async ({
+test('a loop of loaded nodes writes its length once, and none with lengths off', async ({
   page,
 }) => {
+  const sizes = page.locator('#overlay-html .size-label')
+  await openGfa(page, LOADED_LOOP, '3 nodes')
+  await expect(sizes.filter({ hasText: '300 bp' })).toHaveCount(1)
   await openGfa(page, LOADED_LOOP, '3 nodes', {
     labels: { lengths: { show: false } },
   })
-  await expect(page.locator('#overlay-html .size-label')).toHaveText(['300 bp'])
+  await expect(sizes).toHaveCount(0)
 })
 
 // The view at the fit, as the address states it once the view is the user's
