@@ -1,11 +1,11 @@
-import { serializeEl, sizeLeader } from '@jbrowse/bandage-core'
+import { serializeEl } from '@jbrowse/bandage-core'
 import { expect, test } from '@playwright/test'
 
-import { overlaySvg, walkRowsLayer } from '../../src/overlays'
+import { walkRowsLayer } from '../../src/overlays'
 
 import type { LabelLayout, WalkRow } from '@jbrowse/bandage-core'
 
-const pane = (sizes: LabelLayout['sizes']) => ({
+const pane = {
   width: 800,
   height: 400,
   scaleX: 1,
@@ -23,7 +23,7 @@ const pane = (sizes: LabelLayout['sizes']) => ({
     ticks: [],
     genes: [],
     passes: [],
-    sizes,
+    sizes: [],
   } satisfies LabelLayout,
   rowLabels: [],
   walkBars: undefined,
@@ -31,28 +31,7 @@ const pane = (sizes: LabelLayout['sizes']) => ({
   walkRamp: undefined,
   regionEnd: undefined,
   highlight: undefined,
-})
-
-// a length that stands off its node on a leader, as core places one where
-// the node is drawn shorter than the words or its exons fill it
-test('a length stood off its node draws its leader to the point it names, and one on its node draws none', () => {
-  const stood = {
-    key: 'node:a',
-    node: 'a',
-    text: '3.6 kb',
-    x: 610,
-    y: 216,
-    leader: { x: 610, y: 200 },
-  }
-  const along = { key: 'node:b', node: 'b', text: '30 kb', x: 250, y: 200 }
-  const leaders = [
-    ...overlaySvg(pane([stood, along])).matchAll(
-      /<line class="size-leader" x1="([\d.]+)" x2="([\d.]+)" y1="([\d.]+)" y2="([\d.]+)"/g,
-    ),
-  ].map(m => m.slice(1).map(Number))
-  const { x1, x2, y1, y2 } = sizeLeader(stood)!
-  expect(leaders).toEqual([[x1, x2, y1, y2]])
-})
+}
 
 const walkRow = (name: string, reversed: boolean): WalkRow => ({
   name: `${name}#1#c`,
@@ -79,7 +58,7 @@ test('walk rows draw chevrons over a stretch walked against the reference, after
   const drawn = (rows: WalkRow[]) =>
     serializeEl(
       walkRowsLayer({
-        ...pane([]),
+        ...pane,
         scaleX: 0.2,
         translateX: -180,
         translateY: 20,

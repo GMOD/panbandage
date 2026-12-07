@@ -14,7 +14,6 @@ import {
   facetCells,
   facetGrid,
   fitTransform,
-  genesNamedText,
   geometryFold,
   getDpr,
   graphKey,
@@ -901,7 +900,7 @@ function legendsOf(
   halos: ReturnType<typeof drawnHalos>,
   unlabelled: UnlabelledPlaceholders | undefined,
   batch: KeyedBatch,
-  genesNamed: GenesNamed | 'reserved' = 'reserved',
+  genesNamed?: GenesNamed,
 ) {
   const { graph } = state
   const f = facts()
@@ -1064,6 +1063,7 @@ function drawOverlays() {
     nodePositions: layout?.nodePositions,
     labelsNodeSizes,
     nodeLengths: labelledLengths(graph, shown('labels.lengths')),
+    labels: resolved().labels,
     nodeById: f.nodeById,
     alleleDeletions: layout?.alleleDeletions ?? [],
     positionsVersion: state.positionsVersion,
@@ -1115,13 +1115,7 @@ function drawOverlays() {
   ui.legends.dataset.notDrawn = notDrawnOf([paneBatch], keyView())
   if (
     showLegends(
-      legendsOf(
-        layout,
-        halos,
-        labels.unlabelled,
-        paneBatch,
-        genesNamedText(labels.genesNamed) ? labels.genesNamed : 'reserved',
-      ),
+      legendsOf(layout, halos, labels.unlabelled, paneBatch, labels.genesNamed),
     )
   ) {
     if (keyMovesFit(column)) {

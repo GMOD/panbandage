@@ -266,18 +266,24 @@ test('a node or link the drawing folds is neither hovered nor selected, where dr
   await expect(page.locator('#announce')).toHaveText('')
 })
 
-test('a placeholder the drawing folds carries no length label', async ({
+// the placeholder is drawn too short to hold its length, which the key counts
+test('a placeholder the drawing folds is neither written nor counted unlabelled', async ({
   page,
 }) => {
   await openGfa(page, UNLOADED, '3 nodes', SMALL_SITES)
   const labels = page.locator('#overlay-html .size-label')
-  await expect(labels.filter({ hasText: /^5 bp$/ })).toHaveCount(1)
+  const row = page.locator('#legends .legend-row', {
+    hasText: 'sequence not read',
+  })
+  await expect(row.locator('.count')).toHaveText('· 1 unlabelled')
+  await expect(labels).toHaveCount(0)
   await toggleSmallSites(page)
   await expect(page.locator('#legends')).toHaveAttribute(
     'data-not-drawn',
     /1 node under \d+ bp not drawn/,
   )
-  await expect(labels.filter({ hasText: /^5 bp$/ })).toHaveCount(0)
+  await expect(row).toHaveCount(0)
+  await expect(labels).toHaveCount(0)
 })
 
 // ref steps m between 1 kb reference nodes, and alt x and then u, 1 bp the
@@ -381,8 +387,8 @@ test('the key lists the marks the pane shows, read once a zoom has settled', asy
 })
 
 // Three haplotypes leave the reference at one point for 300, 500 and 700 bp
-// the cut did not load. The anchored layout lays the three on one spot,
-// which takes one length, the longest's, and the key counts the other two
+// the cut did not load. The anchored layout lays the three on one spot, too
+// short to hold any of their lengths, and the key counts all three
 const ONE_SPOT = [
   `S\tr1\t${'A'.repeat(2000)}`,
   `S\tr2\t${'C'.repeat(2000)}`,
@@ -402,14 +408,14 @@ test('the row for sequence not read counts the placeholders the labels leave wit
   await openAnchored(page, ONE_SPOT, '5 nodes', {
     labels: { lengths: { show: false } },
   })
-  await expect(page.locator('#overlay-html .size-label')).toHaveText(['700 bp'])
+  await expect(page.locator('#overlay-html .size-label')).toHaveCount(0)
   const row = page.locator('#legends .legend-row', {
     hasText: 'sequence not read',
   })
-  await expect(row.locator('.count')).toHaveText('· 2 unlabelled')
+  await expect(row.locator('.count')).toHaveText('· 3 unlabelled')
   await expect(row).toHaveAttribute(
     'title',
-    '2 unlabelled, 500 bp or less each',
+    '3 unlabelled, 700 bp or less each',
   )
   await expect(row.locator('.count-sizer')).toHaveText('· 3 unlabelled')
   const [cell, sizer] = await row
