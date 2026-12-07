@@ -52,7 +52,7 @@ These keys of the spec say what to open; the rest say how to draw it.
   ([Length-only haplotypes](walk-files.md#length-only-haplotypes))
 - `data.limits.nodes`: the most nodes, hollow marks among them, the page draws
   without asking, and the count a walk file cut reads haplotypes in full up to;
-  20,000 unset
+  40,000 unset
 - `genes.data.hubs`, `genes.data.assembly` and `genes.data.contigs`: the JBrowse
   configs genes come from, the assembly picked in them and its names for the
   graph's contigs

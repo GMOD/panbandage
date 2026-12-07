@@ -157,10 +157,11 @@ extra KIV-2 copy is a hollow mark. By default all four are read in full.
   fits, and does not join the list. Where the link reads none in full, it is the
   only one read
 - **Reading in full stops at the draw limit:** panbandage reads no more
-  haplotypes in full once the region holds the 20,000 nodes and hollow marks it
+  haplotypes in full once the region holds the 40,000 nodes and hollow marks it
   draws without asking, or the count a link's `data.limits.nodes` states. A
-  region over that count with no haplotype read in full is cut all the same, and
-  the page asks before it draws it
+  region whose hollow marks alone are over that count is cut again with every
+  haplotype that fits read in full, since that can take fewer nodes, and drawn
+  if it is within the count; otherwise the page asks before it draws it
 - `data.unabridged` in a link states the choice:
 
 | Value                    | Reads in full                                     |

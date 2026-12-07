@@ -152,7 +152,7 @@ function referenceData(): GeneData | undefined {
 // the path a link asks to draw x along, which the next graph to open takes
 let askedAlong = ''
 
-const NODE_LIMIT = 20_000
+const NODE_LIMIT = 40_000
 let nodeLimit = NODE_LIMIT
 
 // what the graph on screen was read from, where a link can read it again
@@ -211,9 +211,10 @@ type Parsed = ReturnType<typeof loadGraph>
 // `declare` is the assembly a link or example says the graph's reference is on,
 // and `along` the path to draw x along, by default the link's `along` parameter;
 // `parsed` is the graph where it was already read from `gfa`, `drawPast`
-// what Draw anyway does with the graph read, in place of drawing it, and
-// `holds` keeps the picture on screen, with its selected node where the graph
-// still has it, until this graph is laid out
+// what Draw anyway does with the graph read, in place of drawing it,
+// `overLimit` what the page does first with a graph over the limit, in place
+// of offering Draw anyway, and `holds` keeps the picture on screen, with its
+// selected node where the graph still has it, until this graph is laid out
 function openGFA(
   gfa: Source['gfa'],
   {
@@ -232,10 +233,12 @@ function openGFA(
   {
     parsed,
     drawPast,
+    overLimit,
     holds = false,
   }: {
     parsed?: Parsed
     drawPast?: (graph: Parsed) => void
+    overLimit?: (graph: Parsed) => void
     holds?: boolean
   } = {},
 ) {
@@ -246,27 +249,31 @@ function openGFA(
       parsed ??
       loadGraph(gfa, source.name, { referencePath: along || undefined })
     if (graph.nodes.length > maxNodes) {
-      notify(
-        `${source.name} has ${graph.nodes.length.toLocaleString()} nodes, over the ${maxNodes.toLocaleString()} this page draws by default. A layout that size can take minutes.`,
-        false,
-        {
-          label: 'Draw anyway',
-          run: () => {
-            if (drawPast) {
-              drawPast(graph)
-            } else {
-              openGFA(
-                gfa,
-                { ...source, declare, walks, along },
-                onOpen,
-                Infinity,
-                drawing,
-                { parsed: graph },
-              )
-            }
+      if (overLimit) {
+        overLimit(graph)
+      } else {
+        notify(
+          `${source.name} has ${graph.nodes.length.toLocaleString()} nodes, over the ${maxNodes.toLocaleString()} this page draws by default. On a laptop, ${NODE_LIMIT.toLocaleString()} nodes take about 20 s to lay out.`,
+          false,
+          {
+            label: 'Draw anyway',
+            run: () => {
+              if (drawPast) {
+                drawPast(graph)
+              } else {
+                openGFA(
+                  gfa,
+                  { ...source, declare, walks, along },
+                  onOpen,
+                  Infinity,
+                  drawing,
+                  { parsed: graph },
+                )
+              }
+            },
           },
-        },
-      )
+        )
+      }
       return
     }
     state.referencePath = graph.referencePath === along ? along : ''
@@ -396,14 +403,21 @@ interface Refused {
 // `past` is the cut Draw anyway was clicked on: the region is cut again as a
 // load from the drawing would cut it, so what each length-only haplotype
 // offers is what that load would do, and drawn from `past` where both read
-// the same haplotypes in full
+// the same haplotypes in full. `within` is a cut over the limit with
+// haplotypes length only, cut again as Draw anyway would before it is
+// offered, and drawn where that cut is within the limit, since reading
+// haplotypes in full can take fewer nodes than their hollow marks
 export async function openGbz(
   src: GbzSource,
   description?: string,
   rememberIt = false,
   declare?: Declaration,
   kept: Partial<Kept> = {},
-  { asked, past }: { asked?: Asked; past?: Refused } = {},
+  {
+    asked,
+    past,
+    within,
+  }: { asked?: Asked; past?: Refused; within?: Refused } = {},
 ) {
   const loading = asked && 'load' in asked ? asked.load : undefined
   const { live, signal, work } = beginOpen(
@@ -422,6 +436,7 @@ export async function openGbz(
     drawnNow.region === src.region
   const onScreen = asked ? state.read?.nodes : undefined
   const drawnPast = past !== undefined || (onScreen?.length ?? 0) > nodeLimit
+  const tried = past ?? within
   try {
     parseRegion(src.region)
     const {
@@ -437,7 +452,7 @@ export async function openGbz(
         }
       },
       signal,
-      { lifted, nodeLimit: drawnPast ? undefined : nodeLimit },
+      { lifted, nodeLimit: drawnPast || within ? undefined : nodeLimit },
     )
     if (!live()) {
       return
@@ -469,7 +484,7 @@ export async function openGbz(
       rebuild()
     } else {
       const reread =
-        past && next && sameInFull(past.abridged, next) ? past : undefined
+        tried && next && sameInFull(tried.abridged, next) ? tried : undefined
       openGFA(
         reread?.gfa ?? gfa,
         {
@@ -501,11 +516,19 @@ export async function openGbz(
           holds,
           parsed: reread?.parsed,
           drawPast:
-            next && anyHollow(next)
+            next && anyHollow(next) && !within
               ? parsed => {
                   void openGbz(src, description, rememberIt, declare, kept, {
                     asked,
                     past: { gfa, abridged: next, parsed },
+                  })
+                }
+              : undefined,
+          overLimit:
+            next && anyHollow(next) && !asked && !tried
+              ? parsed => {
+                  void openGbz(src, description, rememberIt, declare, kept, {
+                    within: { gfa, abridged: next, parsed },
                   })
                 }
               : undefined,

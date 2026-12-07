@@ -180,6 +180,20 @@ test('a cut over the nodes and hollow marks the link lets the page draw is drawn
   await expect(chips(page)).toHaveText([/^IAI39#1 ×$/])
 })
 
+test('a cut whose length-only haplotypes are over the limit is cut again in full and drawn where that fits, with no Draw anyway', async ({
+  page,
+}) => {
+  await openPage(
+    page,
+    cutOf({ data: { unabridged: 'auto', limits: { nodes: 54 } } }),
+  )
+  await waitForDrawing(page, /54 nodes/)
+  await expect(page.locator('#legends')).not.toContainText('length only')
+  await expect(
+    page.locator('#toast-actions').getByRole('button', { name: 'Draw anyway' }),
+  ).toHaveCount(0)
+})
+
 test('a cut drawn past the limit reads what a load from it would, so a haplotype the limit left length only is read and no load says too large', async ({
   page,
 }) => {
@@ -189,7 +203,7 @@ test('a cut drawn past the limit reads what a load from it would, so a haplotype
       data: { unabridged: { only: ['IAI39#1'] }, limits: { nodes: 54 } },
     }),
   )
-  await drawAnyway(page, /has 55 nodes, over the 54 this page draws by default/)
+  await drawAnyway(page, /has 56 nodes, over the 54 this page draws by default/)
   await waitForDrawing(page, /56 nodes/)
   const key = page.locator('#legends')
   await expect(chips(page)).toHaveText([/^IAI39#1 ×$/])
