@@ -19,8 +19,8 @@ importers:
         specifier: ^3.13.1
         version: 3.13.1
       '@jbrowse/autogen':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^2.0.0
+        version: 2.0.0(typescript@7.1.1-rc)
       '@jbrowse/bandage-core':
         specifier: ^27.2.1
         version: 27.2.1
@@ -603,9 +603,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@jbrowse/autogen@1.0.0':
-    resolution: {integrity: sha512-4+JEjViLpn7s5i462s9WdmLxq1qm70/7qKhipNV6138vDO3ZpbQh9vQOOth6HLUoFvTpez30Kw/QHPyXLOVKag==}
+  '@jbrowse/autogen@2.0.0':
+    resolution: {integrity: sha512-CVtmKS6rsNwjUHLzA6p9gqO43QqKIeHl0r8XAbRPo5tSGdaoZOFF9z430O26BLBBJii4HedDjNc02y0tJsrUcA==}
     engines: {node: '>=22.15.0'}
+    peerDependencies:
+      typescript: '>=7.1.1-rc'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@jbrowse/bandage-core@27.2.1':
     resolution: {integrity: sha512-/NgyyPs6zXKQSW17O0ZENBOAWo9HvMhpZ6Or9o7f9CtteAbK417Xy1tlwjTHfnuHT/wBH6Jo4WCZ33dtdVtF5A==}
@@ -2932,7 +2937,9 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@jbrowse/autogen@1.0.0': {}
+  '@jbrowse/autogen@2.0.0(typescript@7.1.1-rc)':
+    optionalDependencies:
+      typescript: 7.1.1-rc
 
   '@jbrowse/bandage-core@27.2.1':
     dependencies:
