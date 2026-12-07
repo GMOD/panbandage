@@ -5,6 +5,7 @@
   --accent: #1f3a5f;
   --accent-soft: #eaf0f8;
   --link: #2f6fd6;
+  --logo-blue: #2778c4;
   --border: #e3e6ea;
   --bg: #fff;
   --bg-soft: #f6f8fa;
@@ -48,6 +49,10 @@ body {
   font-size: 1.15rem;
   color: var(--accent);
   text-decoration: none;
+}
+
+.site-header .brand .pan {
+  color: var(--logo-blue);
 }
 
 .site-header nav {

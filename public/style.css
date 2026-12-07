@@ -38,10 +38,8 @@ body {
 }
 
 .brand {
+  display: block;
   margin-right: 12px;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
 
 #menus {

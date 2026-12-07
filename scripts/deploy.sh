@@ -8,7 +8,7 @@ DEST=s3://jbrowse.org/demos/bandagejs
 DISTRIBUTION=E13LGELJOT4GQO
 
 # the sync deletes what dist lacks, so a half-built dist takes the site down
-for f in index.html style.css config.json app.js examples/index.json; do
+for f in index.html style.css config.json logo.svg app.js examples/index.json; do
   if [ ! -s "dist/$f" ]; then
     echo "dist/$f is missing; not deploying a partial build" >&2
     exit 1
