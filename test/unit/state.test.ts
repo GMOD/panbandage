@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import {
   clearInteraction,
   cutsWholeWalks,
+  forgetSearch,
   facetOf,
   followSpec,
   keyMovesFit,
@@ -19,6 +20,14 @@ test('a graph opened or a bubble popped selects neither a node nor a row', () =>
   clearInteraction()
   expect(state.selectedNode).toBeNull()
   expect(state.selectedRow).toBeNull()
+})
+
+test('another graph opened forgets the gene the location box framed, and a cut of the same database keeps it', () => {
+  state.searchedGene = 'LPA'
+  forgetSearch(true)
+  expect(state.searchedGene).toBe('LPA')
+  forgetSearch(false)
+  expect(state.searchedGene).toBeNull()
 })
 
 test('a gbz cut follows whole walks for walk rows, as the layout or under it', () => {

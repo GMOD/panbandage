@@ -481,16 +481,19 @@ function entryHtml(
 ) {
   const title = [entry.hover, hint].filter(Boolean).join(' · ')
   const words = `${entry.strong ? `<strong>${esc(entry.strong)}</strong>` : ''}${esc(entry.text)}`
-  const counted = entry.reserved ? unlabelled : undefined
+  const counted =
+    entry.reserved && entry.key !== 'exon' ? unlabelled : undefined
   const row = entry.swatch
     ? counted
       ? `<div class="legend-row unlabelled"${counted.title ? ` title="${esc(counted.title)}"` : ''}>${swatchHtml(entry.swatch)}<span>${words}</span>${countHtml(counted)}</div>`
       : `<div class="legend-row">${swatchHtml(entry.swatch)}<span>${words}</span></div>`
     : `<div class="legend-note">${words}</div>`
   const under = at ?? entry.under
-  return entry.walk || under
-    ? `<div class="walk-key"${title ? ` title="${esc(title)}"` : ''}>${row}<div class="walk-at">${esc(under ?? '')}</div></div>`
-    : row
+  return entry.key === 'exon' && under !== undefined
+    ? `<div class="gene-key">${row}<div class="walk-at">${under ? esc(under) : '&nbsp;'}</div></div>`
+    : entry.walk || under
+      ? `<div class="walk-key"${title ? ` title="${esc(title)}"` : ''}>${row}<div class="walk-at">${esc(under ?? '')}</div></div>`
+      : row
 }
 
 // One walk's key: a swatch, or a short bar of the scale its lane shades by,

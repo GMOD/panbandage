@@ -47,6 +47,7 @@ import { withLayout } from './settings'
 import {
   abridged,
   clearInteraction,
+  forgetSearch,
   cutsWholeWalks,
   followSpec,
   onSpecChange,
@@ -281,6 +282,7 @@ function openGFA(
       declare && backbone
         ? { ...source.declared, [backboneKey(backbone)]: declare }
         : source.declared
+    forgetSearch(!!source.gbz && source.gbz.db === state.source?.gbz?.db)
     state.source = { ...source, regionPath, gfa, declared }
     state.region =
       source.region && (!regionPath || graph.referencePath === regionPath)

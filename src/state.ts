@@ -170,6 +170,7 @@ export const state = {
   stripHover: false,
   hoveredEdge: null as number | null,
   selectedNode: null as string | null,
+  searchedGene: null as string | null,
   // the walk row picked by a click on its bar, by walk name
   selectedRow: null as string | null,
   positionsVersion: 0,
@@ -384,6 +385,11 @@ export function cutsWholeWalks() {
   return wholeWalksRule(layoutModeByValue(layoutOf().mode), {
     rows: full().rows,
   })
+}
+
+// A cut of the database the search was made in keeps the gene it framed
+export function forgetSearch(sameDatabase: boolean) {
+  state.searchedGene = sameDatabase ? state.searchedGene : null
 }
 
 export function clearInteraction() {

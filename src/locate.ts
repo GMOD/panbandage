@@ -31,12 +31,9 @@ function shownRegion(): Region | undefined {
   return c ? { refName: c.refName, start: c.start, end: c.end } : undefined
 }
 
-function geneRegion(name: string): Region | undefined {
+function geneNamed(name: string) {
   const wanted = name.toLowerCase()
-  const gene = state.genes?.find(g => g.name.toLowerCase() === wanted)
-  return gene
-    ? { refName: gene.refName, start: gene.start, end: gene.end }
-    : undefined
+  return state.genes?.find(g => g.name.toLowerCase() === wanted)
 }
 
 function coverage() {
@@ -91,7 +88,12 @@ function cutAt(region: Region) {
 
 export function locate(text: string) {
   const typed = text.trim()
-  const region = parseLocus(typed) ?? geneRegion(typed)
+  const locus = parseLocus(typed)
+  const gene = locus ? undefined : geneNamed(typed)
+  const region =
+    locus ??
+    (gene && { refName: gene.refName, start: gene.start, end: gene.end })
+  state.searchedGene = gene?.name ?? null
   if (!region) {
     notify(
       `${typed} is not a region like chr6:160,614,798-160,647,758, nor a gene shown`,
