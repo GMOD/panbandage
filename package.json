@@ -24,18 +24,18 @@
     "test:e2e": "playwright test --project=e2e"
   },
   "devDependencies": {
-    "@gmod/gfa-tabix": "^13.2.4",
+    "@gmod/gfa-tabix": "^13.3.0",
     "@gmod/tabix": "^3.13.1",
-    "@jbrowse/autogen": "^2.0.0",
-    "@jbrowse/bandage-core": "^27.2.1",
-    "@playwright/test": "^1.65.1",
+    "@jbrowse/autogen": "^2.0.1",
+    "@jbrowse/bandage-core": "^27.2.2",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
-    "generic-filehandle2": "^2.5.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.95.0",
-    "puppeteer-core": "^25.19.0",
-    "tsrs": "7.1.0-beta.tsrs5",
+    "generic-filehandle2": "^2.7.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "puppeteer-core": "^26.0.0",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "7.1.1-rc"
   },
   "dependencies": {
