@@ -83,10 +83,8 @@ The HPRC release 2 human pangenome is hosted already:
 
 ### gbz-base databases
 
-A [gbz-base](https://github.com/jltsiren/gbz-base) database (`.gbz.db`) is an
-older source of these graphs, and a walk file is preferred for a new one. To
-open a database, paste its url into File → Open and type a region, as for a walk
-file.
+A [gbz-base](https://github.com/jltsiren/gbz-base) database (`.gbz.db`) opens
+the same way as a walk file: paste its url into File → Open and type a region.
 
 ## Exploring and sharing
 
@@ -136,8 +134,8 @@ hub of its assembly, GCF_000005845.2. More in [the gallery](docs/gallery.md).
 - [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures in
   ggplot2
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
-- [gbz-base](https://github.com/jltsiren/gbz-base): an older source of these
-  graphs
+- [gbz-base](https://github.com/jltsiren/gbz-base): `.gbz.db` databases, which
+  panbandage also opens
 
 ## License
 
