@@ -60,7 +60,8 @@ There are two ways to get them:
 Drag a GFA file (`.gfa` or `.gfa.gz`) onto the page, or choose it in File →
 Open. panbandage loads the whole file, so this suits an assembly graph or a
 pangenome graph of one region, like the examples. A whole-genome pangenome is
-too large to load whole; index it as below and open a region of it.
+too large to load whole; index it with gfa-to-tabix as below and open a region
+of it.
 
 ### GFA tabix walk files
 
@@ -82,8 +83,10 @@ The HPRC release 2 human pangenome is hosted already:
 
 ### gbz-base databases
 
-A [gbz-base](https://github.com/jltsiren/gbz-base) database (`.gbz.db`) opens
-the same way as a walk file: paste its url into File → Open and type a region.
+A [gbz-base](https://github.com/jltsiren/gbz-base) database (`.gbz.db`) is an
+older source of these graphs, and a walk file is preferred for a new one. To
+open a database, paste its url into File → Open and type a region, as for a walk
+file.
 
 ## Exploring and sharing
 
@@ -124,11 +127,17 @@ hub of its assembly, GCF_000005845.2. More in [the gallery](docs/gallery.md).
 
 ## See also
 
+- [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix): writes the walk files
+  panbandage reads a region from
+- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js): reads a region of a
+  walk file by url
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   these graphs in JBrowse 2
 - [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures in
   ggplot2
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
+- [gbz-base](https://github.com/jltsiren/gbz-base): an older source of these
+  graphs
 
 ## License
 
