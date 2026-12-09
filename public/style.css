@@ -786,6 +786,14 @@ main.faceted #back {
   padding-left: calc(var(--swatch-column, 24px) + 5px);
 }
 
+#legends .walk-at {
+  box-sizing: content-box;
+  max-width: 180px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 13px;
+}
+
 .walk-at {
   color: #666;
 }

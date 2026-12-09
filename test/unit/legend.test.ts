@@ -241,3 +241,8 @@ test('the legend keys nodes coloured by depth as a bar of their colours, named b
   )
   expect(legendAt(1200)).not.toContain('key-node-color')
 })
+
+test("a lifted walk's coordinates under its key row may break after the colon and the hyphen", () => {
+  const legend = legendAt(1200, ['ref#0#chr'])
+  expect(legend).toMatch(/<div class="walk-at">[^<]*:<wbr>[^<]*-<wbr>[^<]*</)
+})

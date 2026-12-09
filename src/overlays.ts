@@ -455,6 +455,11 @@ function countHtml(c: UnlabelledCount) {
   return `<span class="count-cell"><span class="count-sizer" aria-hidden="true">${esc(c.sizer)}</span><span class="count">${esc(c.count)}</span></span>`
 }
 
+// A line that may break after a colon or a hyphen, so a walk's
+// `contig:start-end` wraps between its parts and not inside a number
+const breakable = (text: string) =>
+  esc(text).replaceAll(/(?<=[:-])(?=.)/g, '<wbr>')
+
 // One entry of the key: its swatch, its bold name and words, and under them
 // the stretch its scale runs over, or `at` while it stands in. The row core
 // reserves for the unlabelled placeholders carries their count after its
@@ -476,9 +481,9 @@ function entryHtml(
     : `<div class="legend-note">${words}</div>`
   const under = at ?? entry.under
   return entry.key === 'exon' && under !== undefined
-    ? `<div class="gene-key">${row}<div class="walk-at">${under ? esc(under) : '&nbsp;'}</div></div>`
+    ? `<div class="gene-key">${row}<div class="walk-at">${under ? breakable(under) : '&nbsp;'}</div></div>`
     : entry.walk || under
-      ? `<div class="walk-key"${title ? ` title="${esc(title)}"` : ''}>${row}<div class="walk-at">${esc(under ?? '')}</div></div>`
+      ? `<div class="walk-key"${title ? ` title="${esc(title)}"` : ''}>${row}<div class="walk-at">${breakable(under ?? '')}</div></div>`
       : row
 }
 
