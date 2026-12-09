@@ -1,5 +1,4 @@
 import { transformedGraph } from '@jbrowse/bandage-core'
-import { mergeRuns } from '@jbrowse/bandage-core/layout/mergeRuns'
 
 import type { Graph, GraphSpec, TransformStep } from '@jbrowse/bandage-core'
 
@@ -11,27 +10,17 @@ const STEP_ORDER: readonly TransformStep['type'][] = [
 
 // For each node of `before`, the node of `after` that draws it: itself, the
 // chain a merge made it part of, or the fold's node that holds its name
-function holders(before: Graph, after: Graph, step: TransformStep) {
+function holders(before: Graph, after: Graph) {
   const idOfName = new Map(before.nodes.map(n => [n.name, n.id]))
   const kept = new Set(after.nodes.map(n => n.id))
-  const runs =
-    step.type === 'merge' && after !== before
-      ? mergeRuns(
-          before,
-          new Set(before.nodes.filter(n => n.placeholder).map(n => n.id)),
-        ).runs
-      : new Map<string, string[]>()
-  const held = new Map([
-    ...[...runs].flatMap(([head, members]) =>
-      members.map(id => [id, head] as const),
-    ),
-    ...after.nodes.flatMap(n =>
+  const held = new Map(
+    after.nodes.flatMap(n =>
       (n.members ?? []).flatMap(name => {
         const id = idOfName.get(name)
         return id === undefined ? [] : [[id, n.id] as const]
       }),
     ),
-  ])
+  )
   return new Map(
     before.nodes.flatMap(n => {
       const to = kept.has(n.id) ? n.id : held.get(n.id)
@@ -46,7 +35,7 @@ export function transformed(read: Graph, spec: GraphSpec) {
   return (spec.transform ?? []).reduce(
     ({ graph, holder }, step) => {
       const next = transformedGraph(graph, { ...spec, transform: [step] })
-      const held = holders(graph, next, step)
+      const held = holders(graph, next)
       return {
         graph: next,
         holder: new Map(

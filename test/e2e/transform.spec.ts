@@ -7,7 +7,6 @@ import {
   readGraphSpec,
   transformedGraph,
 } from '@jbrowse/bandage-core'
-import { mergeRuns } from '@jbrowse/bandage-core/layout/mergeRuns'
 
 import {
   CHRM_WALKS,
@@ -114,7 +113,7 @@ for (const { file, transform, why, walks } of CASES) {
     await openPage(
       page,
       gfa(file, {
-        layout: { mode: 'auto' },
+        layout: { mode: 'anchored' },
         genes: { show: false },
         transform,
         walks,
@@ -139,7 +138,7 @@ test('Layout › Merge unbranched chains and Unstrand add their steps to the spe
   page,
 }) => {
   const file = 'ecoli_pggb_subgraph.gfa'
-  await openPage(page, gfa(file, { layout: { mode: 'auto' } }))
+  await openPage(page, gfa(file, { layout: { mode: 'anchored' } }))
   await waitForDrawing(page, coreCounts(file, {}))
   const popup = await openMenu(page, 'Layout')
   const merge = popup.getByRole('menuitemcheckbox', {
@@ -170,7 +169,7 @@ test('Layout › Fold variants offers no auto threshold to a tube map, which has
   page,
 }) => {
   const file = 'ecoli_pggb_subgraph.gfa'
-  await openPage(page, gfa(file, { layout: { mode: 'auto' } }))
+  await openPage(page, gfa(file, { layout: { mode: 'anchored' } }))
   await waitForDrawing(page, coreCounts(file, {}))
   const fold = await openMenu(page, 'Layout', 'Fold variants')
   await expect(fold.getByRole('menuitemradio', { name: /^Auto/ })).toBeVisible()
@@ -192,15 +191,13 @@ test('find, and a link naming a node, select the merged chain a node read was me
 }) => {
   const file = 'hprc_mhc_class2.gfa'
   const read = loadGraph(exampleText(file), file)
-  const nameOf = new Map(read.nodes.map(n => [n.id, n.name]))
-  const [head, members] = [...mergeRuns(read).runs][0]!
   const chain = transformedGraph(read, {
     transform: [{ type: 'merge' }],
   }).nodes.find(n => (n.members?.length ?? 0) > 1)
-  const headName = chain?.name ?? nameOf.get(head)!
-  const member = chain?.members?.at(-1) ?? nameOf.get(members.at(-1)!)!
+  const headName = chain!.name
+  const member = chain!.members!.at(-1)!
   const merged = gfa(file, {
-    layout: { mode: 'auto' },
+    layout: { mode: 'anchored' },
     transform: [{ type: 'merge' }],
   })
   const selected = new RegExp(`^Selected ${headName}\\b`, 'i')
@@ -219,7 +216,7 @@ test('a fold step folds a walk-file cut into threads, and Haplotypes still lists
   consoleErrors,
 }) => {
   const region = cut(CHRM_WALKS, 'chrM:2000-6000', {
-    layout: { mode: 'auto' },
+    layout: { mode: 'anchored' },
   })
   await openPage(page, region)
   await waitForDrawing(page, '395 nodes · 532 edges · 44 paths')
