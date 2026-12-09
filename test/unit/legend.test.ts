@@ -28,7 +28,7 @@ import type {
 } from '@jbrowse/bandage-core'
 
 const resolvedOn = (spec: GraphSpec, graph: Graph) =>
-  resolveGraphSpec(spec, graph).spec ?? spec
+  resolveGraphSpec(spec, graph).spec
 
 // the walks lifted alone, each in its own lane
 const liftOf = (graph: Graph, walks: WalkSpec[]) =>

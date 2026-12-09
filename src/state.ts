@@ -312,9 +312,7 @@ export const drawSpec = () =>
   )
 
 const resolvedOf = memo((s: GraphSpec, graph: Graph | undefined) =>
-  graph
-    ? (resolveGraphSpec(s, graph).spec ?? withDefaults(s))
-    : withDefaults(s),
+  graph ? resolveGraphSpec(s, graph).spec : withDefaults(s),
 )
 
 // The drawn spec as core resolves it on the graph on screen: every default

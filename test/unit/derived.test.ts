@@ -62,7 +62,7 @@ function lifted(
   const drawn = { walks }
   return walkView(
     graph,
-    resolveGraphSpec(drawn, graph).spec ?? drawn,
+    resolveGraphSpec(drawn, graph).spec,
     drawn,
     tubeMap,
     facet,
