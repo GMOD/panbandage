@@ -43,6 +43,14 @@ test('a spec core refuses is not read, and each problem is named', () => {
   ])
 })
 
+test('a link stating the retired layout mode auto is refused, naming anchored', () => {
+  const old = readAddress(
+    hashOf({ spec: JSON.stringify({ layout: { mode: 'auto' } }) }),
+  )
+  expect(old.spec).toBeUndefined()
+  expect(old.problems.join(' ')).toContain('anchored')
+})
+
 test('a spec region that ends at or before it starts is named a problem', () => {
   const spec = { data: { url: 'a.walks.gz', region: 'chr6:200-100' } }
   expect(readAddress(hashOf({ spec: JSON.stringify(spec) })).problems).toEqual([

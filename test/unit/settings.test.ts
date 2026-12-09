@@ -124,6 +124,7 @@ test('a saved spec this build cannot read starts over from the defaults', () => 
     bubbles: { show: true },
   })
   expect(readStored({ nodeColour: 'depth', format: 2 })).toEqual({})
+  expect(readStored({ layout: { mode: 'auto' } })).toEqual({})
   expect(readStored({ bubbles: { show: 'yes' } })).toEqual({})
   for (const raw of [null, 'force', 3, []]) {
     expect(readStored(raw)).toEqual({})

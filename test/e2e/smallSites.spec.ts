@@ -356,7 +356,7 @@ async function openAnchored(
   )
   await openPage(page, {
     data: { url, format: { type: 'gfa' } },
-    layout: { mode: 'auto' },
+    layout: { mode: 'anchored' },
     ...spec,
   })
   await waitForDrawing(page, new RegExp(`${nodes}.*Anchored`))
