@@ -54,7 +54,7 @@ test('a link stating the retired layout mode auto is refused, naming anchored', 
 test('a spec region that ends at or before it starts is named a problem', () => {
   const spec = { data: { url: 'a.walks.gz', region: 'chr6:200-100' } }
   expect(readAddress(hashOf({ spec: JSON.stringify(spec) })).problems).toEqual([
-    'data.region: "chr6:200-100" ends at or before it starts',
+    'data.region: takes a region like chr6:160,614,797-160,647,758, ending past its start, not "chr6:200-100"',
   ])
 })
 
