@@ -190,16 +190,20 @@ test('Layout › Fold variants offers no auto threshold to a tube map, which has
 test('find, and a link naming a node, select the merged chain a node read was merged into', async ({
   page,
 }) => {
-  const file = 'ecoli_pggb_subgraph.gfa'
+  const file = 'hprc_mhc_class2.gfa'
   const read = loadGraph(exampleText(file), file)
   const nameOf = new Map(read.nodes.map(n => [n.id, n.name]))
   const [head, members] = [...mergeRuns(read).runs][0]!
-  const member = nameOf.get(members.at(-1)!)!
+  const chain = transformedGraph(read, {
+    transform: [{ type: 'merge' }],
+  }).nodes.find(n => (n.members?.length ?? 0) > 1)
+  const headName = chain?.name ?? nameOf.get(head)!
+  const member = chain?.members?.at(-1) ?? nameOf.get(members.at(-1)!)!
   const merged = gfa(file, {
     layout: { mode: 'auto' },
     transform: [{ type: 'merge' }],
   })
-  const selected = new RegExp(`^Selected ${nameOf.get(head)}\\b`, 'i')
+  const selected = new RegExp(`^Selected ${headName}\\b`, 'i')
   await openPage(page, merged)
   await waitForDrawing(page, coreCounts(file, merged))
   await page.locator('#find').fill(member)

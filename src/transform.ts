@@ -22,14 +22,14 @@ function holders(before: Graph, after: Graph, step: TransformStep) {
         ).runs
       : new Map<string, string[]>()
   const held = new Map([
+    ...[...runs].flatMap(([head, members]) =>
+      members.map(id => [id, head] as const),
+    ),
     ...after.nodes.flatMap(n =>
       (n.members ?? []).flatMap(name => {
         const id = idOfName.get(name)
         return id === undefined ? [] : [[id, n.id] as const]
       }),
-    ),
-    ...[...runs].flatMap(([head, members]) =>
-      members.map(id => [id, head] as const),
     ),
   ])
   return new Map(
