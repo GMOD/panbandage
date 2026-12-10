@@ -65,11 +65,10 @@ finding a node there, or a link naming it, zooms in until it is drawn.
 
 The key lists what the pane shows, the drawing under the key included, and
 nothing else: a mark, an exon or a node thickness off the pane is not keyed. It
-is read again once a pan or zoom comes to rest. A deletion's row draws its arch,
-solid or dashed as the drawing paints it, from one reference node over a second
-to a third, `deletion from GRCh38 chr6`, the nodes in the position colours where
-the key has them; a line end's row draws its tip leaving a node,
-`continues outside the region`. A plain link has no row of its own.
+is read again once a pan or zoom comes to rest. A skip's row draws its arch
+alone, solid or dashed as the drawing paints it, `skips part of GRCh38 chr6`; a
+line end's row draws its tip leaving a node, `continues outside the region`. A
+plain link has no row of its own.
 
 ### Layout settings
 
@@ -155,9 +154,11 @@ loop can be read against the genes it lies in.
 ### What genes add to a drawing
 
 - **On the drawing,** a gold outline rings each reference node an exon overlaps,
-  and the gene's name is written beside it in a gold box. Hovering a name gives
-  the gene's span and strand. The last row of the key says which file or track
-  the genes were read from, such as `exon, from NCBI RefSeq genes (hg38)`
+  and the gene's name is written beside it on a pale backing, so gold marks
+  exons alone. A gene the drawing holds only part of is named
+  `TNXB (partly in view)`. Hovering a name gives the gene's span and strand. The
+  last row of the key says which file or track the genes were read from, such as
+  `exon, from NCBI RefSeq genes (hg38)`
 - **In a node's hover and details,** panbandage lists the genes a reference node
   overlaps: up to three in the hover, and all of them under **Genes** in the
   details a click opens. For a gene of several exons the line says how many the

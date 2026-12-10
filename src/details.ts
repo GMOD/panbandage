@@ -83,7 +83,7 @@ function linksHtml(node: GraphNode, links: NodeLink[]) {
         l.nodeId === node.id ? 'itself' : formatBp(other?.length ?? 0),
         ...(other?.stable?.rank === 0 ? ['reference'] : []),
         ...(walked ? [`${walks} walk${walks === 1 ? '' : 's'}`] : []),
-        ...(deletion ? [`deletion of ${formatBp(deletion.bp)}`] : []),
+        ...(deletion ? [`skips ${formatBp(deletion.bp)}`] : []),
       ]
       return `<li><button type="button" class="node-link" data-node="${esc(l.nodeId)}">${esc(other?.name ?? l.nodeId)}</button> <small>${esc(notes.join(' · '))}</small><code>${esc(gfaLink(edge))}</code></li>`
     })

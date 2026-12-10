@@ -20,6 +20,7 @@ import {
 } from './derived'
 import { svgDom } from './elDom'
 import { walkRowsKeyHtml } from './overlays'
+import { keyReference } from './reference'
 import {
   abridged,
   axis,
@@ -103,6 +104,7 @@ const TICKS_KEY =
 const keyOf = memo(
   (
     bars: WalkRows,
+    referenceName: string,
     frame: StripFrame,
     ramp: Ramp,
     genes: GeneGaps | undefined,
@@ -111,13 +113,23 @@ const keyOf = memo(
     medium: KeyMedium,
   ) =>
     walkRowsKeyHtml(
-      stripKey(bars, frame, rampInterval(ramp), genes, inks, hollow, medium),
+      stripKey(
+        bars,
+        referenceName,
+        frame,
+        rampInterval(ramp),
+        genes,
+        inks,
+        hollow,
+        medium,
+      ),
     ) + TICKS_KEY,
 )
 
 const keyReserveOf = memo(
   (
     bars: WalkRows,
+    referenceName: string,
     frame: StripFrame,
     ramp: Ramp,
     genes: GeneGaps | undefined,
@@ -125,7 +137,15 @@ const keyReserveOf = memo(
     medium: KeyMedium,
   ) =>
     walkRowsKeyHtml(
-      stripKeyReserve(bars, frame, rampInterval(ramp), genes, hollow, medium),
+      stripKeyReserve(
+        bars,
+        referenceName,
+        frame,
+        rampInterval(ramp),
+        genes,
+        hollow,
+        medium,
+      ),
     ) + TICKS_KEY,
 )
 
@@ -200,8 +220,25 @@ function drawStrip() {
       id === null ? undefined : facts().nodeById.get(id),
     ),
     labels: labelsOf(bars, f, state.walkLayers),
-    key: keyOf(bars, f, ramp, genes, inks, abridged(), keyMedium()),
-    keyReserve: keyReserveOf(bars, f, ramp, genes, abridged(), keyMedium()),
+    key: keyOf(
+      bars,
+      keyReference(),
+      f,
+      ramp,
+      genes,
+      inks,
+      abridged(),
+      keyMedium(),
+    ),
+    keyReserve: keyReserveOf(
+      bars,
+      keyReference(),
+      f,
+      ramp,
+      genes,
+      abridged(),
+      keyMedium(),
+    ),
     locator,
   }
   ui.stripSvg.setAttribute('width', String(f.width))

@@ -66,6 +66,7 @@ import {
   walkRowsLayer,
 } from './overlays'
 import {
+  keyReference,
   referenceAssembly,
   referenceName,
   referenceWindow,
@@ -440,7 +441,7 @@ const facetKeyOf = memo(
     graphKeyHtml(
       graphKey(graph, layout, {
         region: state.region,
-        referenceName: referenceName() ?? referenceAssembly(),
+        referenceName: keyReference(),
         spec: resolved(),
         panels,
         walkLabel: name => facts().walkLabels.get(name) ?? name,
@@ -911,7 +912,7 @@ function legendsOf(
     ? legendsHtml({
         key: graphKey(graph, layout, {
           region: state.region,
-          referenceName: referenceName() ?? referenceAssembly(),
+          referenceName: keyReference(),
           spec: resolved(),
           lift,
           walkLabel: name => f.walkLabels.get(name) ?? name,
@@ -942,6 +943,7 @@ function legendsOf(
         at: hoveredOn,
         paths: pathsDrawn() && graph.paths ? pathLegend(graph.paths) : [],
         walkBars: d.bars,
+        referenceName: keyReference(),
         rowGenes: d.rowGenes?.size ? state.walkGeneNote : undefined,
         walkRamp: d.bars ? rampInterval(d.ramp) : undefined,
       })

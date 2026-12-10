@@ -276,7 +276,7 @@ test("the strip under a node layout draws an abridged walk's runs not loaded hol
     serializeEl(stripTree(bars, frame, undefined, undefined, [])),
   ).toContain(NOT_LOADED_CSS)
   expect(
-    stripKey(bars, frame, undefined, undefined, []).map(e => e.label),
+    stripKey(bars, 'K-12', frame, undefined, undefined, []).map(e => e.label),
   ).toContain(abridgedKeyText())
 })
 

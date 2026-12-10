@@ -165,6 +165,7 @@ export const stripTree = (
 
 export const stripKey = (
   bars: WalkRows,
+  referenceName: string,
   frame: StripFrame,
   ramp: { start: number; end: number } | undefined,
   genes: GeneGaps | undefined,
@@ -173,6 +174,7 @@ export const stripKey = (
   medium?: KeyMedium,
 ) =>
   walkRowsKey(bars, {
+    referenceName,
     ramp,
     rampCss: RAMP_GRADIENT_CSS,
     genes,
@@ -203,6 +205,7 @@ function keyUnion(a: KeyEntry[], b: KeyEntry[]) {
 
 export const stripKeyReserve = (
   bars: WalkRows,
+  referenceName: string,
   frame: StripFrame,
   ramp: { start: number; end: number } | undefined,
   genes: GeneGaps | undefined,
@@ -210,9 +213,10 @@ export const stripKeyReserve = (
   medium?: KeyMedium,
 ) =>
   keyUnion(
-    stripKey(bars, frame, ramp, genes, [], abridged, medium),
+    stripKey(bars, referenceName, frame, ramp, genes, [], abridged, medium),
     stripKey(
       bars,
+      referenceName,
       frame,
       ramp,
       genes,

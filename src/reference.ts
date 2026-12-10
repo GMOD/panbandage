@@ -1,6 +1,7 @@
 import {
   backboneAssembly,
   graphBackbone,
+  keyReferenceName,
   panSNContig,
   panSNSample,
   referenceLabel,
@@ -322,6 +323,14 @@ export function referenceName() {
   return label && !backboneOf(state.graph)?.named && bound.status === 'bound'
     ? `${bound.assembly.name} ${label}`
     : label
+}
+
+// What the keys call the reference, the graph's key and the walk rows' alike
+export function keyReference() {
+  const name = referenceName() ?? referenceAssembly()
+  return state.graph
+    ? keyReferenceName(state.graph, state.region, name)
+    : (name ?? 'the reference')
 }
 
 // why the page has no assembly for the reference, if it hasn't

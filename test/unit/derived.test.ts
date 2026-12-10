@@ -129,11 +129,11 @@ test("a walk lifted by pass paints its strip row in its passes' colours, and los
     stopColors(serializeEl(stripTree(bars, frame, undefined, undefined, inks))),
   ).toEqual(expect.arrayContaining(passColors))
   expect(
-    barFills(stripKey(bars, frame, undefined, undefined, [])),
+    barFills(stripKey(bars, 'ref chr1', frame, undefined, undefined, [])),
   ).not.toContain(WALK_ON_PATH_STRIP_INK)
-  expect(barFills(stripKey(bars, frame, undefined, undefined, inks))).toContain(
-    WALK_ON_PATH_STRIP_INK,
-  )
+  expect(
+    barFills(stripKey(bars, 'ref chr1', frame, undefined, undefined, inks)),
+  ).toContain(WALK_ON_PATH_STRIP_INK)
   expect(passBars(view.lift, undefined).map(bar => bar.walk)).toEqual([
     'hap#1#ctg',
   ])
@@ -145,23 +145,32 @@ const ink = (walk: string) => ({ walk, stops: [] })
 test('the strip key reserve holds every key a highlight can make, in its order', () => {
   const bars = rowsOf(loadGraph(REPEAT, 'repeat'), undefined)!
   const frame = walkStripFrame(bars, { width: 800 })
-  const reserve = stripKeyReserve(bars, frame, undefined, undefined).map(
-    e => e.label,
-  )
+  const reserve = stripKeyReserve(
+    bars,
+    'ref chr1',
+    frame,
+    undefined,
+    undefined,
+  ).map(e => e.label)
   for (const inks of [
     [],
     [ink('hap#1#ctg')],
     [ink('ref#0#chr1')],
     [ink('ref#0#chr1'), ink('hap#1#ctg')],
   ]) {
-    const labels = stripKey(bars, frame, undefined, undefined, inks).map(
-      e => e.label,
-    )
+    const labels = stripKey(
+      bars,
+      'ref chr1',
+      frame,
+      undefined,
+      undefined,
+      inks,
+    ).map(e => e.label)
     expect(reserve.filter(label => labels.includes(label))).toEqual(labels)
   }
-  expect(barFills(stripKeyReserve(bars, frame, undefined, undefined))).toEqual(
-    expect.arrayContaining([WALK_ON_PATH_STRIP_INK]),
-  )
+  expect(
+    barFills(stripKeyReserve(bars, 'ref chr1', frame, undefined, undefined)),
+  ).toEqual(expect.arrayContaining([WALK_ON_PATH_STRIP_INK]))
 })
 
 test('a strip of rows too close for the grey on-path strip keys none', () => {
@@ -179,9 +188,9 @@ test('a strip of rows too close for the grey on-path strip keys none', () => {
   expect(strips(frame)).toContain(WALK_ON_PATH_STRIP_INK)
   expect(strips(dense)).not.toContain(WALK_ON_PATH_STRIP_INK)
   expect(
-    barFills(stripKey(bars, dense, undefined, undefined, inks)),
+    barFills(stripKey(bars, 'ref chr1', dense, undefined, undefined, inks)),
   ).not.toContain(WALK_ON_PATH_STRIP_INK)
   expect(
-    barFills(stripKeyReserve(bars, dense, undefined, undefined)),
+    barFills(stripKeyReserve(bars, 'ref chr1', dense, undefined, undefined)),
   ).not.toContain(WALK_ON_PATH_STRIP_INK)
 })

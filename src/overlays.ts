@@ -1,6 +1,5 @@
 import {
   BUBBLE_HALO_COLOR,
-  EXON_COLOR,
   HALO_FACTOR,
   LABEL_PAD,
   LABEL_PX,
@@ -261,7 +260,7 @@ function geneLabels(p: Pane) {
       w,
       text,
       color: GENE_INK,
-      border: EXON_COLOR,
+      border: 'none',
       italic: true,
       title: geneText(pin.gene, pin.covered),
     })
@@ -652,6 +651,8 @@ export function legendsHtml(o: {
   at: (walk: LiftedWalk) => string | undefined
   paths: { name: string; label: string; color: string }[]
   walkBars: WalkRows | undefined
+  // what the walk rows' key calls the reference, as the graph's key does
+  referenceName: string
   // the walk rows' gene key, with the rows it couldn't read genes for
   rowGenes: GeneGaps | undefined
   walkRamp: { start: number; end: number } | undefined
@@ -676,6 +677,7 @@ export function legendsHtml(o: {
     o.walkBars
       ? walkRowsKeyHtml(
           walkRowsKey(o.walkBars, {
+            referenceName: o.referenceName,
             ramp: o.walkRamp,
             rampCss: RAMP_GRADIENT_CSS,
             genes: o.rowGenes,
