@@ -14,7 +14,7 @@ minimumReleaseAgeExclude:
   - '@jbrowse/graph-stress-layout@0.1.1 || 1.0.0 || 1.1.0'
   - '@gmod/gfa-tabix'
   - '@jbrowse/graph-fold'
-  - '@jbrowse/graph-fmmm-layout@1.0.2 || 1.1.1'
+  - '@jbrowse/graph-fmmm-layout@1.0.2 || 1.1.1 || 1.2.1'
   - '@gmod/tabix@3.13.1'
   - '@jbrowse/autogen@1.0.0 || 2.0.0'
   - generic-filehandle2@2.7.1
