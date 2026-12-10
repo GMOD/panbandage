@@ -19,6 +19,7 @@ import {
   graphKey,
   keyedView,
   layoutGeometryInputs,
+  colorColumn,
   layoutLabels,
   nodesNotDrawn,
   PASS_BAR_HEIGHT,
@@ -1082,6 +1083,7 @@ function drawOverlays() {
           )
         : [],
     folded: drawnFold()?.nodes,
+    nodeColorColumn: colorColumn(resolved()),
   })
   const pane = {
     width: state.width,

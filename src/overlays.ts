@@ -96,6 +96,7 @@ export interface Pane {
 }
 
 const GENE_INK = '#1c1c22'
+const SIZE_INK = '#18181c'
 
 const css = abgrToCssRgba
 
@@ -278,6 +279,20 @@ function passLabels(p: Pane) {
   })
 }
 
+// Each loop named beside it, where no spot along it was free, in the loop's
+// colour with a leader to its middle, as bandage-core's figure names it
+function loopNames(p: Pane) {
+  return p.labels.loopNames.map(({ item, x, y, w, text, leader }) => {
+    const ink = item.color === undefined ? SIZE_INK : css(item.color)
+    const line = leader?.(x, y)
+    return `<g class="loop">${
+      line
+        ? `<line x1="${line.x1}" x2="${line.x2}" y1="${line.y1}" y2="${line.y2}" stroke="${ink}" stroke-width="0.8"/>`
+        : ''
+    }${chip({ x, y, w, text, color: ink, border: 'none' })}</g>`
+  })
+}
+
 function chips(p: Pane) {
   const genes = geneLabels(p)
   const bubbles = p.labels.bubbles.map(({ item: h, x, y, w, text }) =>
@@ -295,7 +310,12 @@ function chips(p: Pane) {
         : `data-halo="${p.halos.indexOf(h)}"`,
     }),
   )
-  return genes.join('') + passLabels(p).join('') + bubbles.join('')
+  return (
+    genes.join('') +
+    loopNames(p).join('') +
+    passLabels(p).join('') +
+    bubbles.join('')
+  )
 }
 
 // Walk rows as core's element tree, so they read the same here, in the plugin
@@ -337,8 +357,8 @@ export function overlayHtml(p: Pane) {
         `<div class="row-label" style="top:${screenY}px">${esc(label)}</div>`,
     )
   const sizes = p.labels.sizes.map(
-    ({ text, x, y }) =>
-      `<div class="size-label" style="left:${x}px;top:${y}px">${esc(text)}</div>`,
+    ({ text, x, y, color }) =>
+      `<div class="size-label" style="left:${x}px;top:${y}px${color === undefined ? '' : `;color:${css(color)}`}">${esc(text)}</div>`,
   )
   return rows.join('') + sizes.join('')
 }

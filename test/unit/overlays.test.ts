@@ -25,6 +25,7 @@ const pane = {
     passes: [],
     names: [],
     sizes: [],
+    loopNames: [],
   } satisfies LabelLayout,
   rowLabels: [],
   walkBars: undefined,
