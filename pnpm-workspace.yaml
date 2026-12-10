@@ -3,21 +3,17 @@ packages:
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  # The TypeScript 7.1 release candidate, for its JavaScript API; its native
-  # binaries come in @typescript/typescript-<platform> packages of the same
-  # version, which a name pattern cannot pin
   - typescript@7.1.1-rc
   - '@typescript/typescript-*'
   - '@astrojs/*'
   - astro
   - '@gmod/gbz-base@2.8.0 || 3.0.0 || 4.0.0 || 5.0.0 || 6.0.1 || 7.0.0'
   - '@jbrowse/bandage-core'
-  - '@jbrowse/tubemap-core@0.2.1 || 0.2.4 || 1.0.0 || 1.1.0 || 2.0.0 || 2.1.0 ||
-    2.1.1 || 4.0.0 || 6.0.0 || 6.3.0'
+  - '@jbrowse/tubemap-core@0.2.1 || 0.2.4 || 1.0.0 || 1.1.0 || 2.0.0 || 2.1.0 || 2.1.1 || 4.0.0 || 6.0.0 || 6.3.0'
   - '@jbrowse/graph-stress-layout@0.1.1 || 1.0.0 || 1.1.0'
   - '@gmod/gfa-tabix'
   - '@jbrowse/graph-fold'
-  - '@jbrowse/graph-fmmm-layout@1.0.2'
+  - '@jbrowse/graph-fmmm-layout@1.0.2 || 1.1.1'
   - '@gmod/tabix@3.13.1'
   - '@jbrowse/autogen@1.0.0 || 2.0.0'
   - generic-filehandle2@2.7.1
