@@ -74,19 +74,37 @@ const UNFOLD_MARGIN = 1.05
 
 // The least zoom at which the drawing draws each of `ids` that `fold`, built
 // at zoom `builtAt`, folds as too small: a site's px on the reference grow
-// with the zoom, and it is drawn from the line it folds under
+// with the zoom, and it is drawn from the line it folds under, as a skip
+// allele is once its own bp reach the fold's line
 export function unfoldScale(
   ids: readonly string[],
   fold: Fold | undefined,
   builtAt: number,
+  nodeBp: (id: string) => number,
 ) {
-  return ids.reduce((least, id) => {
+  const alleleOf = new Map(
+    [...(fold?.skipAlleles.values() ?? [])].flatMap(skip =>
+      skip.nodes.map(id => [id, skip.nodes]),
+    ),
+  )
+  const need = (id: string) => {
     const site = fold?.siteOf.get(id)
-    return fold && site && fold.pxPerBp > 0
+    const allele = alleleOf.get(id)
+    return site
+      ? { px: site.px ?? SMALL_SITE_PX, bp: site.bp }
+      : allele && fold
+        ? {
+            px: fold.smallPx,
+            bp: allele.reduce((sum, n) => sum + nodeBp(n), 0),
+          }
+        : undefined
+  }
+  return ids.reduce((least, id) => {
+    const line = need(id)
+    return fold && line && line.bp > 0 && fold.pxPerBp > 0
       ? Math.max(
           least,
-          (builtAt * (site.px ?? SMALL_SITE_PX) * UNFOLD_MARGIN) /
-            (site.bp * fold.pxPerBp),
+          (builtAt * line.px * UNFOLD_MARGIN) / (line.bp * fold.pxPerBp),
         )
       : least
   }, 0)

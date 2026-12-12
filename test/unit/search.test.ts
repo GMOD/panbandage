@@ -91,11 +91,44 @@ test('unfoldScale zooms until each folded node asked for spans its site at SMALL
     ]),
     pxPerBp: 0.5,
   }
-  const x = unfoldScale(['x'], fold, 4)
+  const x = unfoldScale(['x'], fold, 4, () => 0)
   expect(2 * fold.pxPerBp * (x / 4)).toBeGreaterThanOrEqual(SMALL_SITE_PX)
   expect(2 * fold.pxPerBp * ((x / 4) * 0.9)).toBeLessThan(SMALL_SITE_PX)
-  expect(unfoldScale(['x', 'y'], fold, 4)).toBeCloseTo(2 * x)
-  expect(unfoldScale(['r1'], fold, 4)).toBe(0)
-  expect(unfoldScale(['x'], NO_FOLD, 4)).toBe(0)
-  expect(unfoldScale(['x'], undefined, 4)).toBe(0)
+  expect(unfoldScale(['x', 'y'], fold, 4, () => 0)).toBeCloseTo(2 * x)
+  expect(unfoldScale(['r1'], fold, 4, () => 0)).toBe(0)
+  expect(unfoldScale(['x'], NO_FOLD, 4, () => 0)).toBe(0)
+  expect(unfoldScale(['x'], undefined, 4, () => 0)).toBe(0)
+})
+
+test('unfoldScale zooms until the own bp of a skip allele reach the fold line, the summed length of its nodes', () => {
+  const edges: [number, number] = [3, 4]
+  const skip = {
+    nodes: ['a1', 'a2'],
+    edges,
+    from: 'r1',
+    to: 'r2',
+    refName: 'chr',
+    start: 0,
+    end: 1000,
+    bp: 1000,
+  }
+  const fold = {
+    ...NO_FOLD,
+    skipAlleles: new Map([
+      [3, skip],
+      [4, skip],
+    ]),
+    pxPerBp: 0.01,
+    smallPx: 40,
+  }
+  const lengths = new Map([
+    ['a1', 30],
+    ['a2', 10],
+  ])
+  const nodeBp = (id: string) => lengths.get(id) ?? 0
+  const x = unfoldScale(['a2'], fold, 2, nodeBp)
+  expect(40 * fold.pxPerBp * (x / 2)).toBeGreaterThanOrEqual(fold.smallPx)
+  expect(40 * fold.pxPerBp * ((x / 2) * 0.9)).toBeLessThan(fold.smallPx)
+  expect(unfoldScale(['a1'], fold, 2, nodeBp)).toBeCloseTo(x)
+  expect(unfoldScale(['r1'], fold, 2, nodeBp)).toBe(0)
 })

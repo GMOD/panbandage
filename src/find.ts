@@ -111,7 +111,12 @@ export function frameNodes(ids: string[]) {
         pixelRows(),
         fitted()?.scale,
       ),
-      unfoldScale(ids, drawnFold(), state.built?.scale ?? state.scale),
+      unfoldScale(
+        ids,
+        drawnFold(),
+        state.built?.scale ?? state.scale,
+        id => facts().nodeById.get(id)?.length ?? 0,
+      ),
     ),
   )
   const box = at(scale)!

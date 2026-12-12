@@ -1084,6 +1084,7 @@ function drawOverlays() {
           )
         : [],
     folded: drawnFold()?.nodes,
+    skipAlleles: drawnFold()?.skipAlleles,
     nodeColor: resolved().nodes?.encoding?.color,
   })
   const pane = {
