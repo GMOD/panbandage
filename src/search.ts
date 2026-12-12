@@ -68,13 +68,13 @@ export function frameScale(
   return clampZoom(Math.max(least, Math.min(byX, byY, MAX_FIND_ZOOM)))
 }
 
-// a site's px on the reference at the zoom unfoldScale gives, over
-// SMALL_SITE_PX, so rounding never leaves it a hair short
+// a site's px on the reference at the zoom unfoldScale gives, over the line
+// it folds under, so rounding never leaves it a hair short
 const UNFOLD_MARGIN = 1.05
 
 // The least zoom at which the drawing draws each of `ids` that `fold`, built
 // at zoom `builtAt`, folds as too small: a site's px on the reference grow
-// with the zoom, and it is drawn from SMALL_SITE_PX
+// with the zoom, and it is drawn from the line it folds under
 export function unfoldScale(
   ids: readonly string[],
   fold: Fold | undefined,
@@ -85,7 +85,8 @@ export function unfoldScale(
     return fold && site && fold.pxPerBp > 0
       ? Math.max(
           least,
-          (builtAt * SMALL_SITE_PX * UNFOLD_MARGIN) / (site.bp * fold.pxPerBp),
+          (builtAt * (site.px ?? SMALL_SITE_PX) * UNFOLD_MARGIN) /
+            (site.bp * fold.pxPerBp),
         )
       : least
   }, 0)

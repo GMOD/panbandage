@@ -107,6 +107,7 @@ function legendAt(
   )
   const spec = resolvedOn(
     {
+      layout: { mode: 'ordered' },
       nodes: {
         encoding: {
           color,
