@@ -30,7 +30,7 @@ import {
 } from './hollow'
 import { siteConfig } from './hubs'
 import { relayout, stopLayout } from './layout'
-import { askView } from './linkView'
+import { askView, forgetAskedView } from './linkView'
 import { gbzData, gbzOfData } from './query'
 import { fetchOk, fileBytes, readError } from './read'
 import { remember } from './recent'
@@ -151,6 +151,13 @@ function referenceData(): GeneData | undefined {
 
 // the path a link asks to draw x along, which the next graph to open takes
 let askedAlong = ''
+
+function failOpen(e: unknown) {
+  askWalks()
+  forgetAskedView()
+  askedAlong = ''
+  fail(e)
+}
 
 const NODE_LIMIT = 40_000
 let nodeLimit = NODE_LIMIT
@@ -327,7 +334,7 @@ function openGFA(
     })
     onOpen?.()
   } catch (e) {
-    fail(e)
+    failOpen(e)
   } finally {
     done(work)
   }
@@ -374,7 +381,7 @@ export async function openUrl(
     }
   } catch (e) {
     if (live() && !signal.aborted) {
-      fail(e)
+      failOpen(e)
     }
   } finally {
     done(work)
@@ -540,7 +547,7 @@ export async function openGbz(
       loaded()
     }
     if (live() && !signal.aborted) {
-      fail(readError(e, src.db))
+      failOpen(readError(e, src.db))
     }
   } finally {
     done(work)
@@ -567,7 +574,7 @@ export async function openFile(
     }
   } catch (e) {
     if (live()) {
-      fail(e)
+      failOpen(e)
     }
   } finally {
     done(work)

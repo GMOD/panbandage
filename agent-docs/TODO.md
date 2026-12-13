@@ -14,11 +14,11 @@ remove a row here when you add or remove an entry.
 
 ## Ready to take
 
-| Item                                                                                            | Area      | First move                                                                                       |
-| ----------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| [Improve the jbrowse integration](todo/jbrowse-graph-display.md)                                | jbrowse   | Teach trackFrom in src/hubConfig.ts the GfaWalksSyntenyAdapter and GfaTabixAdapter lanes tracks. |
-| [A failed open leaks the link's requested view and walks](todo/failed-open-leaks-link-state.md) | links     | Clear the asked view and walks on the failure path of beginOpen.                                 |
-| [The reference dialog keeps stale state between openings](todo/reference-dialog-state.md)       | reference | Reset referenceRemember.checked in showReferenceDialog and pass widened to choose().             |
+| Item                                                                                                              | Area      | First move                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| [Improve the jbrowse integration](todo/jbrowse-graph-display.md)                                                  | jbrowse   | Teach trackFrom in src/hubConfig.ts the GfaWalksSyntenyAdapter and GfaTabixAdapter lanes tracks.               |
+| [A declined Draw anyway leaks the link's requested view and walks](todo/declined-draw-anyway-leaks-link-state.md) | links     | Carry the asked view and walks into the Draw anyway action of openGFA, and clear them from module state there. |
+| [The reference dialog keeps stale state between openings](todo/reference-dialog-state.md)                         | reference | Reset referenceRemember.checked in showReferenceDialog and pass widened to choose().                           |
 
 ## Needs a visual call
 

@@ -15,9 +15,17 @@ import type { View } from './address'
 const VIEW_DEBOUNCE_MS = 400
 
 let asked: { node?: string; view?: View } | undefined
+let writtenNode = ''
+let writtenView = ''
 
 export function askView(link: { node?: string; view?: View }) {
   asked = link
+  writtenNode = link.node ?? ''
+  writtenView = link.view ? formatView(link.view) : ''
+}
+
+export function forgetAskedView() {
+  asked = undefined
 }
 
 function currentView(): View {
@@ -63,8 +71,6 @@ export function takeAskedView() {
   return a.view !== undefined || node !== undefined
 }
 
-let writtenNode = ''
-let writtenView = ''
 // the view waiting to be written, after the moves settle
 let pendingView: string | undefined
 let viewTimer: ReturnType<typeof setTimeout> | undefined

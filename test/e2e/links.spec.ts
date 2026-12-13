@@ -204,3 +204,28 @@ test('the legend keys the dashed links of a graph without walks as skipping part
   await waitForDrawing(page, /nodes/)
   await expect(page.locator('#legends')).not.toContainText(/skips part of \S/)
 })
+
+test("a link whose graph fails to open leaves its view and walks out of the next graph's", async ({
+  page,
+}) => {
+  await page.route('**/missing.gfa', route => route.fulfill({ status: 404 }))
+  await openPage(
+    page,
+    {
+      data: { url: 'missing.gfa', format: { type: 'gfa' } },
+      walks: [{ name: 'K12#1#chr:1004500-1004961' }],
+    },
+    { view: '0,0,5' },
+  )
+  await expect(page.locator('#toast')).toContainText('missing.gfa')
+
+  await menuButton(page, 'Examples').click()
+  await page
+    .locator('#menu-popup')
+    .getByRole('menuitem', { name: /^E\. coli pggb subgraph/ })
+    .click()
+  await waitForDrawing(page, /nodes/)
+  await expect.poll(() => linkSpec(page).data?.url).toContain('ecoli')
+  expect(linkSpec(page).walks).toBeUndefined()
+  await expect.poll(() => linkBeside(page, 'view')).toBeNull()
+})
