@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+Built on @jbrowse/bandage-core 31.0.1 and @gmod/gfa-tabix 14.1.0.
+
+- The key gives a thickness scale as one wedge, thin end to thick, beside its
+  range, "1 to 4 walks", where it drew a bar each for the most walks, half and
+  one. Under lifted walks the wedge is in the backdrop's grey at full strength
 - A node's hover gives its share of the haplotypes drawn, "50% of the 2
   haplotypes drawn", and a link's hover the share of them that take it
 - A graph whose reference W line has `*` for its start names no place on a
