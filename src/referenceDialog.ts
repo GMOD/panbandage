@@ -434,7 +434,7 @@ async function draw() {
   await readHubs()
   const bound = binding()
   picked ??=
-    bound.status === 'bound'
+    bound.status === 'bound' && hubs.some(h => h.url === bound.hub.url)
       ? { hub: bound.hub, assembly: bound.assembly }
       : undefined
   drawHubs()

@@ -879,6 +879,46 @@ test('removing the hub of the genome picked in the reference dialog drops the pi
   await expect(dialog.locator('#reference-apply')).toBeDisabled()
 })
 
+test('the reference dialog offers no assembly from a hub the user removed, though the graph is still bound to it', async ({
+  page,
+}) => {
+  await page.route(
+    url => url.pathname === '/config.json' && url.hostname === 'localhost',
+    route =>
+      route.fulfill({
+        json: {
+          hubs: [],
+          genomes: { genark: 'https://jbrowse.org/hubs/genark/' },
+        },
+      }),
+  )
+  await openExampleText(page, 'kay12.gfa', KAY12_WINDOW)
+  await waitForDrawing(page, '4 nodes')
+  const dialog = await showReferenceDialog(page)
+  await pickGenome(dialog, 'GCF_000005845.2', /GCF_000005845\.2/)
+  await dialog.locator('#reference-remember').uncheck()
+  await dialog.getByRole('button', { name: 'Use GCF_000005845.2' }).click()
+  await expect(genes(page).filter({ hasText: 'ycbF' })).toHaveCount(1)
+
+  await showReferenceDialog(page)
+  await dialog.locator('#reference-hubs summary').click()
+  const remove = dialog.getByRole('button', { name: /^Remove / })
+  await expect(remove).toHaveCount(1)
+  await remove.click()
+  await expect(remove).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await showReferenceDialog(page)
+  await expect(dialog.locator('#reference-status')).toContainText(
+    'as chosen for this graph',
+  )
+  await expect(
+    dialog.getByRole('button', { name: 'Use GCF_000005845.2' }),
+  ).toBeHidden()
+  await expect(dialog.locator('#reference-apply')).toBeDisabled()
+})
+
 test('an assembly a link names goes to every graph of its sample once ticked', async ({
   page,
 }) => {
