@@ -853,6 +853,32 @@ test('a genome picked in the reference dialog stays picked when a hub is removed
   await expect(use).toBeVisible()
 })
 
+test('removing the hub of the genome picked in the reference dialog drops the pick', async ({
+  page,
+}) => {
+  await page.route(
+    url => url.pathname === '/config.json' && url.hostname === 'localhost',
+    route => route.fulfill({ json: { hubs: [K12_HUB] } }),
+  )
+  await openExampleText(page, 'kay12.gfa', KAY12_WINDOW)
+  await waitForDrawing(page, '4 nodes')
+  const dialog = await showReferenceDialog(page)
+  await dialog.locator('#reference-hubs summary').click()
+  await dialog
+    .locator('#hub-url')
+    .fill('https://jbrowse.org/ucsc/hs1/config.json')
+  await dialog.locator('#hub-add').click()
+  const remove = dialog.getByRole('button', { name: /^Remove / })
+  await expect(remove).toBeVisible()
+  await pickGenome(dialog, 'hs1', /hs1/)
+  const use = dialog.getByRole('button', { name: 'Use hs1' })
+  await expect(use).toBeVisible()
+  await remove.click()
+  await expect(remove).toBeHidden()
+  await expect(use).toBeHidden()
+  await expect(dialog.locator('#reference-apply')).toBeDisabled()
+})
+
 test('an assembly a link names goes to every graph of its sample once ticked', async ({
   page,
 }) => {

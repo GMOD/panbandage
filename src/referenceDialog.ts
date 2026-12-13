@@ -501,6 +501,9 @@ ui.hubList.addEventListener('click', e => {
     eventElement(e)?.closest<HTMLElement>('[data-forget]')?.dataset.forget
   if (url) {
     forgetHub(url)
+    if (picked !== 'auto' && picked?.hub.url === url) {
+      picked = undefined
+    }
     void draw()
   }
 })
