@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0
+
+Built on @jbrowse/bandage-core 30.3.0 and @gmod/gfa-tabix 14.1.0.
+
+- A force layout folds sites too small to draw, under 2π node thicknesses, and
+  says so in one key line: "351 sites under 1 kb folded, 10 carried by most
+  haplotypes", for a graph folded to threads too. An allele too small to draw in
+  place of reference that is not draws as one dashed skip, labelled with the
+  reference it skips, and a long skip is laid out as long as the reference it
+  replaces (ADR-008), so CFH's 84.7 kb skip draws as a lens
+- Find zooms until the site it names reaches the line it folds under
+- A graph whose reference lies on more than one contig is laid out by force,
+  where the layouts along the reference drew chr1 over chr2
+- Sample rows and the anchored layout draw a walk-file departure over the
+  reference it skips, where a deletion spanning the window left its row empty
+- A node's hover states its depth only where the file states one, and no rank
+- A layout or force engine picked inside a popped bubble draws that bubble
+  alone: Back draws the graph as it was, and Copy link keeps naming it
+- An assembly remembered for a sample wins over a hub that names the sample
+- A link whose graph fails to open leaves its view and walks out of the next
+  graph opened
+- The reference dialog opens with its remember box ticked, keeps a pick while
+  it reads hubs, and never writes back a hub the user removed
+
 ## 0.2.0
 
 The app is panbandage, where it was BandageJS: its page, docs and package, at
