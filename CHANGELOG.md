@@ -21,8 +21,8 @@ Built on @jbrowse/bandage-core 30.3.0 and @gmod/gfa-tabix 14.1.0.
 - An assembly remembered for a sample wins over a hub that names the sample
 - A link whose graph fails to open leaves its view and walks out of the next
   graph opened
-- The reference dialog opens with its remember box ticked, keeps a pick while
-  it reads hubs, and never writes back a hub the user removed
+- The reference dialog opens with its remember box ticked, keeps a pick while it
+  reads hubs, and never writes back a hub the user removed
 
 ## 0.2.0
 
