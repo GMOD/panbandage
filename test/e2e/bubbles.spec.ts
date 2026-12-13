@@ -52,7 +52,7 @@ test('a pop opens the bubbles inside the one it opened', async ({ page }) => {
   await expect(own).not.toHaveAttribute('data-halo')
 })
 
-test('a layout picked inside a popped bubble draws only that bubble, and Back draws and links the layout the graph had', async ({
+test('a layout or force engine picked inside a popped bubble draws only that bubble, and Back draws and links the layout the graph had', async ({
   page,
 }) => {
   await page.route('**/examples/nested.gfa', route =>
@@ -64,6 +64,19 @@ test('a layout picked inside a popped bubble draws only that bubble, and Back dr
   await waitForDrawing(page, '8 nodes')
   await page.locator('#overlay-svg [data-halo]').first().click()
   await waitForDrawing(page, '6 nodes')
+
+  await (
+    await openMenu(page, 'Layout')
+  )
+    .getByRole('menuitemradio', { name: 'Force-directed (stress)' })
+    .click()
+  await expect(
+    (await openMenu(page, 'Layout')).getByRole('menuitemradio', {
+      name: 'Force-directed (stress)',
+    }),
+  ).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('Escape')
+  expect((await savedSpec(page)).layout?.engine ?? 'fmmm').toBe('fmmm')
 
   const inside = await openMenu(page, 'Layout')
   await inside.getByRole('menuitemradio', { name: 'Ordered' }).click()
@@ -82,4 +95,5 @@ test('a layout picked inside a popped bubble draws only that bubble, and Back dr
     }),
   ).toHaveAttribute('aria-checked', 'true')
   expect((await savedSpec(page)).layout?.mode ?? 'force').toBe('force')
+  expect((await savedSpec(page)).layout?.engine ?? 'fmmm').toBe('fmmm')
 })

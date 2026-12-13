@@ -312,6 +312,7 @@ function openGFA(
     state.layout = undefined
     state.stack = []
     state.modeOverride = undefined
+    state.engineOverride = undefined
     showTransformed()
     state.walkLayers = takeAskedWalks(graph, walks)
     clearInteraction()

@@ -7,6 +7,7 @@ import { cancelLayout, isSuperseded, workerEngine } from './engine'
 import { done, fail, progress } from './feedback'
 import { takeAskedView } from './linkView'
 import {
+  effectiveEngine,
   effectiveMode,
   full,
   layoutFit,
@@ -26,7 +27,10 @@ let layoutWork: Work | undefined
 function forceOf(graph: Graph) {
   return forceCache.layout(
     graph,
-    { layout: spec().layout, deletions: spec().deletions },
+    {
+      layout: { ...spec().layout, engine: effectiveEngine() },
+      deletions: spec().deletions,
+    },
     workerEngine,
     layoutFit(),
   )

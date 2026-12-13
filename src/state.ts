@@ -41,6 +41,7 @@ import type {
   GraphSpec,
   GraphTables,
   KeyMedium,
+  LayoutEngineKind,
   LayoutModeValue,
   LayoutResult,
   MinigraphBubble,
@@ -136,11 +137,13 @@ export const state = {
   stack: [] as {
     graph: Graph
     mode: LayoutModeValue
+    engine: LayoutEngineKind
     bubble: MinigraphBubble
   }[],
   // the layout a popped bubble draws in place of the chosen one, which it
   // can't take
   modeOverride: undefined as LayoutModeValue | undefined,
+  engineOverride: undefined as LayoutEngineKind | undefined,
   layout: undefined as LayoutResult | undefined,
   // the mode that drew `layout`, which is force-directed when the chosen one
   // can't draw the graph
@@ -198,6 +201,10 @@ export const keyMovesFit = (room: number) =>
 
 export function effectiveMode() {
   return state.modeOverride ?? layoutOf().mode
+}
+
+export function effectiveEngine() {
+  return state.engineOverride ?? layoutOf().engine
 }
 
 // What the transform reads of the spec: its steps, and what a fold step's

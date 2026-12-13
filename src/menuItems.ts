@@ -48,9 +48,9 @@ import {
 import {
   abridged,
   drawnMode,
+  effectiveEngine,
   facetOf,
   facts,
-  layoutOf,
   resolvedDefaults,
   shown,
   spec,
@@ -101,14 +101,13 @@ const ENGINE_NAMES: readonly (readonly [LayoutEngineKind, string])[] = [
 ]
 
 function chooseLayout(mode: LayoutModeValue, engine?: LayoutEngineKind) {
-  const popped = state.stack.length > 0
-  updateSpec(s =>
-    withLayout(s, {
-      ...(popped ? {} : { mode }),
-      ...(engine ? { engine } : {}),
-    }),
-  )
-  state.modeOverride = popped ? mode : undefined
+  if (state.stack.length > 0) {
+    state.modeOverride = mode
+    state.engineOverride = engine ?? state.engineOverride
+  } else {
+    updateSpec(s => withLayout(s, { mode, ...(engine ? { engine } : {}) }))
+    state.modeOverride = undefined
+  }
   loadGenes()
   applySettings('layout')
 }
@@ -220,7 +219,7 @@ export function layoutItems(): MenuItem[] {
         ? ENGINE_NAMES.map(([engine, name]) => ({
             label: `${layoutName(m.label)} (${name})`,
             radio: true,
-            checked: drawn === m.value && layoutOf().engine === engine,
+            checked: drawn === m.value && effectiveEngine() === engine,
             onClick: () => {
               chooseLayout(m.value, engine)
             },

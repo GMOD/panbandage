@@ -19,7 +19,14 @@ import {
   withNodeWidth,
 } from './settings'
 import { recut } from './sources'
-import { effectiveMode, layoutOf, spec, state, updateSpec } from './state'
+import {
+  effectiveEngine,
+  effectiveMode,
+  layoutOf,
+  spec,
+  state,
+  updateSpec,
+} from './state'
 import { ui } from './ui'
 import { rebuild } from './view'
 
@@ -139,7 +146,7 @@ function draw() {
   const layout = layoutOf()
   depth.checked = nodeWidthPreset(spec()) !== 'uniform'
   spread.value = layout.spread
-  engineSelect.value = layout.engine
+  engineSelect.value = effectiveEngine()
   const graph = state.graph
   const uniform = !!graph && !depthVaries(graph)
   depth.disabled = uniform
@@ -187,7 +194,11 @@ spread.addEventListener('change', () => {
 engineSelect.addEventListener('change', () => {
   const choice = LAYOUT_ENGINES.find(c => c.value === engineSelect.value)
   if (choice) {
-    updateSpec(s => withLayout(s, { engine: choice.value }))
+    if (state.stack.length > 0) {
+      state.engineOverride = choice.value
+    } else {
+      updateSpec(s => withLayout(s, { engine: choice.value }))
+    }
     applySettings('layout')
   }
 })

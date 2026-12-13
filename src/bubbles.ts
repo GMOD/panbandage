@@ -7,7 +7,13 @@ import {
 import { notify } from './feedback'
 import { relayout } from './layout'
 import { recut } from './sources'
-import { clearInteraction, effectiveMode, layoutOf, state } from './state'
+import {
+  clearInteraction,
+  effectiveEngine,
+  effectiveMode,
+  layoutOf,
+  state,
+} from './state'
 import { showCaption } from './view'
 
 import type { MinigraphBubble } from '@jbrowse/bandage-core'
@@ -30,7 +36,12 @@ export function popBubble(bubble: MinigraphBubble) {
     notify('None of the segments of this bubble are in the graph')
     return
   }
-  state.stack.push({ graph, mode: effectiveMode(), bubble })
+  state.stack.push({
+    graph,
+    mode: effectiveMode(),
+    engine: effectiveEngine(),
+    bubble,
+  })
   const label = bubbleLabel(bubble)
   state.graph = {
     ...sub,
@@ -50,6 +61,8 @@ export function unpopBubble() {
     state.graph = from.graph
     state.layout = undefined
     state.modeOverride = from.mode === layoutOf().mode ? undefined : from.mode
+    state.engineOverride =
+      from.engine === layoutOf().engine ? undefined : from.engine
     keepingSelection(clearInteraction)
     showCaption()
     if (!recut()) {
