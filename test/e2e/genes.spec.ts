@@ -15,7 +15,7 @@ import {
 } from './fixtures'
 
 import type { GraphSpec } from '@jbrowse/bandage-core'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const genes = (page: Page) => page.locator('#overlay-svg .gene')
 const exons = (page: Page) =>
@@ -765,6 +765,92 @@ test('an assembly remembered for a sample wins over the hub that names it', asyn
   await openExampleText(page, 'grch38.gfa', grch38)
   await waitForDrawing(page, '4 nodes')
   await expect(await referenceMenu(page)).toContainText('Reference genome: hs1')
+})
+
+async function showReferenceDialog(page: Page) {
+  await (
+    await referenceMenu(page)
+  )
+    .getByRole('menuitem', { name: /reference genome/i })
+    .click()
+  return page.locator('#reference-dialog')
+}
+
+async function pickGenome(dialog: Locator, query: string, name: RegExp) {
+  await dialog.getByRole('searchbox').fill(query)
+  await dialog
+    .locator('#genome-results')
+    .getByRole('button', { name })
+    .first()
+    .click()
+}
+
+test('the remember box is ticked again each time the reference dialog opens', async ({
+  page,
+}) => {
+  await openExampleText(page, 'kay12.gfa', KAY12_WINDOW)
+  await waitForDrawing(page, '4 nodes')
+  const dialog = await showReferenceDialog(page)
+  await pickGenome(dialog, 'coli', /GCF_000005845\.2/)
+  await dialog.locator('#reference-remember').uncheck()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await showReferenceDialog(page)
+  await pickGenome(dialog, 'coli', /GCF_000005845\.2/)
+  await expect(dialog.locator('#reference-remember')).toBeChecked()
+})
+
+test('an untick left on a remember box since hidden keeps a remembered sample remembered', async ({
+  page,
+}) => {
+  await openExampleText(page, 'kay12.gfa', KAY12_WINDOW)
+  await waitForDrawing(page, '4 nodes')
+  const dialog = await showReferenceDialog(page)
+  await pickGenome(dialog, 'coli', /GCF_000005845\.2/)
+  await dialog.getByRole('button', { name: 'Use GCF_000005845.2' }).click()
+  await expect(genes(page).filter({ hasText: 'ycbF' })).toHaveCount(1)
+
+  await showReferenceDialog(page)
+  await expect(dialog.locator('#reference-status')).toContainText(
+    'as you chose for Kay12',
+  )
+  await pickGenome(dialog, 'hs1', /hs1/)
+  await dialog.locator('#reference-remember').uncheck()
+  await pickGenome(dialog, 'coli', /GCF_000005845\.2/)
+  await expect(dialog.locator('#reference-remember')).toBeHidden()
+  await dialog.getByRole('button', { name: 'Use GCF_000005845.2' }).click()
+  await expect(dialog).toBeHidden()
+
+  await showReferenceDialog(page)
+  await expect(dialog.locator('#reference-status')).toContainText(
+    'as you chose for Kay12',
+  )
+})
+
+test('a genome picked in the reference dialog stays picked when a hub is removed', async ({
+  page,
+}) => {
+  await page.route(
+    url => url.pathname === '/config.json' && url.hostname === 'localhost',
+    route => route.fulfill({ json: { hubs: [K12_HUB] } }),
+  )
+  await openExampleText(page, 'kay12.gfa', KAY12_WINDOW)
+  await waitForDrawing(page, '4 nodes')
+  const dialog = await showReferenceDialog(page)
+  await dialog.locator('#reference-hubs summary').click()
+  await dialog
+    .locator('#hub-url')
+    .fill('https://jbrowse.org/ucsc/hs1/config.json')
+  await dialog.locator('#hub-add').click()
+  const remove = dialog.getByRole('button', { name: /^Remove / })
+  await expect(remove).toBeVisible()
+  await pickGenome(dialog, 'coli', /GCF_000005845\.2/)
+  const use = dialog.getByRole('button', { name: 'Use GCF_000005845.2' })
+  await expect(use).toBeVisible()
+  await remove.click()
+  await expect(remove).toBeHidden()
+  await expect(use).toBeVisible()
 })
 
 test('an assembly a link names goes to every graph of its sample once ticked', async ({

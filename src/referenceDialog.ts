@@ -433,7 +433,7 @@ async function draw() {
   ui.genomeHint.textContent = 'Reading hubs…'
   await readHubs()
   const bound = binding()
-  picked =
+  picked ??=
     bound.status === 'bound'
       ? { hub: bound.hub, assembly: bound.assembly }
       : undefined
@@ -448,6 +448,7 @@ export function showReferenceDialog() {
   ui.hubUrl.value = ''
   ui.hubUrl.setCustomValidity('')
   picked = undefined
+  ui.referenceRemember.checked = true
   ui.referenceChosen.hidden = true
   ui.referenceDialog.showModal()
   void draw()
@@ -577,8 +578,8 @@ ui.referenceDialog.addEventListener('close', () => {
   // the assembly already bound, which choosing again would only restate
   // unless the remember box, shown and ticked, widens it to the sample
   const bound = binding()
-  const widened =
-    !ui.referenceRememberRow.hidden && ui.referenceRemember.checked
+  const offered = !ui.referenceRememberRow.hidden
+  const widened = offered && ui.referenceRemember.checked
   if (
     bound.status === 'bound' &&
     sameChoice(choice, bound) &&
@@ -593,6 +594,6 @@ ui.referenceDialog.addEventListener('close', () => {
   choose(
     choice,
     Object.keys(contigs).length ? contigs : undefined,
-    ui.referenceRemember.checked,
+    !offered || ui.referenceRemember.checked,
   )
 })
