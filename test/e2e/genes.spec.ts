@@ -737,6 +737,36 @@ test('an unknown sample is found by search and remembered', async ({
   await expect(await referenceMenu(page)).toContainText('GCF_000005845.2')
 })
 
+test('an assembly remembered for a sample wins over the hub that names it', async ({
+  page,
+}) => {
+  const grch38 = BARE.map(l => l.replace('SN:Z:chr6', 'SN:Z:GRCh38#0#chr6'))
+  const dialog = page.locator('#reference-dialog')
+  await openExampleText(page, 'grch38.gfa', grch38)
+  await waitForDrawing(page, '4 nodes')
+  await (
+    await referenceMenu(page)
+  )
+    .getByRole('menuitem', { name: /^Reference genome/ })
+    .click()
+  await expect(dialog.locator('#reference-status')).toContainText(
+    'found by its sample name',
+  )
+  await dialog.getByRole('searchbox').fill('hs1')
+  await dialog
+    .locator('#genome-results')
+    .getByRole('button', { name: /hs1/ })
+    .first()
+    .click()
+  await expect(dialog.locator('#reference-remember')).toBeChecked()
+  await dialog.getByRole('button', { name: 'Use hs1' }).click()
+  await expect(dialog).toBeHidden()
+
+  await openExampleText(page, 'grch38.gfa', grch38)
+  await waitForDrawing(page, '4 nodes')
+  await expect(await referenceMenu(page)).toContainText('Reference genome: hs1')
+})
+
 test('an assembly a link names goes to every graph of its sample once ticked', async ({
   page,
 }) => {

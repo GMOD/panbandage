@@ -23,6 +23,7 @@ import { state } from './state'
 import type { Hub, HubAssembly } from './hubConfig'
 import type { OrderedHub } from './hubs'
 import type { Region, Target } from './jbrowse'
+import type { HubOverlay } from './siteConfig'
 import type { Backbone, Graph } from '@jbrowse/bandage-core'
 
 // A graph names the sample its backbone lies on (`GRCh38#0#chr6`), not the
@@ -138,6 +139,13 @@ async function candidatesFor(b: Backbone, hubs: Hub[]) {
 const overlaid = (entry: OrderedHub, hub: Hub) =>
   withOverlay(hub, mergeOverlays(entry.site, entry.user))
 
+function rememberedAssembly(b: Backbone, hub: Hub, user: HubOverlay) {
+  const prefixes = new Set(b.prefixes.map(p => p.toLowerCase()))
+  return hub.assemblies.find(a =>
+    user.aliases?.[a.name]?.some(n => prefixes.has(n.toLowerCase())),
+  )
+}
+
 async function resolve(
   b: Backbone,
   d: Declaration | undefined,
@@ -148,11 +156,16 @@ async function resolve(
   const load = async (entry: OrderedHub) => {
     try {
       const hub = await loadHub(entry.url)
-      loaded.push({ entry, hub })
+      if (!loaded.some(l => l.entry === entry)) {
+        loaded.push({ entry, hub })
+      }
       return hub
     } catch (e) {
       console.error(e)
-      failed.push(hubLabel(entry.url))
+      const label = hubLabel(entry.url)
+      if (!failed.includes(label)) {
+        failed.push(label)
+      }
       return undefined
     }
   }
@@ -173,6 +186,14 @@ async function resolve(
       }
     }
   } else if (b.prefixes.length) {
+    for (const entry of entries.filter(e => e.user.aliases)) {
+      const raw = await load(entry)
+      const hub = raw && overlaid(entry, raw)
+      const assembly = hub && rememberedAssembly(b, hub, entry.user)
+      if (hub && assembly) {
+        return { status: 'bound', how: 'remembered', hub, assembly }
+      }
+    }
     for (const entry of entries) {
       const raw = await load(entry)
       const assembly =
@@ -185,13 +206,6 @@ async function resolve(
           hub,
           assembly: assemblyNamed(hub, assembly.name)!,
         }
-      }
-    }
-    for (const { entry, hub: raw } of loaded) {
-      const hub = overlaid(entry, raw)
-      const assembly = backboneAssembly(b, hub.assemblies)
-      if (assembly) {
-        return { status: 'bound', how: 'remembered', hub, assembly }
       }
     }
   } else {
