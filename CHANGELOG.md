@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A link whose graph is over the node limit leaves its view and walks out of the
+  next graph opened where Draw anyway is ignored, and Draw anyway still draws
+  them
+
 ## 0.3.0
 
 Built on @jbrowse/bandage-core 30.3.0 and @gmod/gfa-tabix 14.1.0.

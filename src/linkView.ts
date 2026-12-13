@@ -1,6 +1,7 @@
 import { axisScaleOf, screenToLayout } from '@jbrowse/bandage-core'
 
 import { formatView, writeBeside } from './address'
+import { asked } from './asked'
 import { notify } from './feedback'
 import { findable, selectNode } from './find'
 import { axis, pixelRows, selectedNode, state } from './state'
@@ -14,18 +15,17 @@ import type { View } from './address'
 
 const VIEW_DEBOUNCE_MS = 400
 
-let asked: { node?: string; view?: View } | undefined
 let writtenNode = ''
 let writtenView = ''
 
 export function askView(link: { node?: string; view?: View }) {
-  asked = link
+  asked.link = link
   writtenNode = link.node ?? ''
   writtenView = link.view ? formatView(link.view) : ''
 }
 
 export function forgetAskedView() {
-  asked = undefined
+  asked.link = undefined
 }
 
 function currentView(): View {
@@ -49,8 +49,8 @@ function applyView(v: View) {
 // zooming to be drawn; a view it states wins over framing the node. Says
 // whether the link asked anything.
 export function takeAskedView() {
-  const a = asked
-  asked = undefined
+  const a = asked.link
+  asked.link = undefined
   if (!a || !state.graph || !state.layout) {
     return false
   }

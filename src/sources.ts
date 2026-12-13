@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/bandage-core'
 
 import { readAddress, writeSpec } from './address'
+import { setAsideAsked } from './asked'
 import {
   dismiss,
   done,
@@ -259,12 +260,14 @@ function openGFA(
       if (overLimit) {
         overLimit(graph)
       } else {
+        const restoreAsked = setAsideAsked()
         notify(
           `${source.name} has ${graph.nodes.length.toLocaleString()} nodes, over the ${maxNodes.toLocaleString()} this page draws by default. On a laptop, ${NODE_LIMIT.toLocaleString()} nodes take about 20 s to lay out.`,
           false,
           {
             label: 'Draw anyway',
             run: () => {
+              restoreAsked()
               if (drawPast) {
                 drawPast(graph)
               } else {
