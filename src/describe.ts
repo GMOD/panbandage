@@ -7,9 +7,11 @@ import {
   nodeDepthText,
   panSNContig,
   rowSpan,
+  statedLocus,
   walkRowReadout,
   walkedBp,
 } from '@jbrowse/bandage-core'
+import { linkShareText, nodeShareText } from '@jbrowse/bandage-core/foldedHover'
 
 import { HPRC, HPRC_WALKS } from './gbz'
 import { hollowDetails, hollowHover } from './hollow'
@@ -102,7 +104,7 @@ const MAX_HOVER_GENES = 3
 // and with `loads` that a click leads to its load, where one can work
 export function nodeHtml(
   node: GraphNode,
-  graph: Pick<Graph, 'depthStated'> | undefined,
+  graph: Graph | undefined,
   genes?: GeneModel[],
   abridged?: AbridgedCut,
   loads = false,
@@ -113,14 +115,24 @@ export function nodeHtml(
     : graphNodeHtml(node, graph, genes)
 }
 
+const locusText = (node: GraphNode) => {
+  const locus = statedLocus(node)
+  return locus
+    ? `${locus.refName}:${(locus.start + 1).toLocaleString()}`
+    : undefined
+}
+
 function graphNodeHtml(
   node: GraphNode,
-  graph: Pick<Graph, 'depthStated'> | undefined,
+  graph: Graph | undefined,
   genes?: GeneModel[],
 ) {
+  const lines = [graph && nodeShareText(graph, node), locusText(node)].filter(
+    line => line !== undefined,
+  )
   let html = `<strong>${esc(node.name)}</strong> — ${[lengthText(node), nodeDepthText(graph, node)].filter(Boolean).join(', ')}`
-  if (node.stable) {
-    html += `<br>${esc(node.stable.refName)}:${(node.stable.start + 1).toLocaleString()}`
+  for (const line of lines) {
+    html += `<br>${esc(line)}`
   }
   const over = genesOn(node, genes)
   for (const g of over.slice(0, MAX_HOVER_GENES)) {
@@ -136,10 +148,12 @@ export function nodeText(
   node: GraphNode,
   graph: Pick<Graph, 'depthStated'> | undefined,
 ) {
-  const at = node.stable
-    ? `${node.stable.refName}:${(node.stable.start + 1).toLocaleString()}`
-    : undefined
-  return [node.name, lengthText(node), nodeDepthText(graph, node), at]
+  return [
+    node.name,
+    lengthText(node),
+    nodeDepthText(graph, node),
+    locusText(node),
+  ]
     .filter(Boolean)
     .join(', ')
 }
@@ -147,15 +161,18 @@ export function nodeText(
 // A link that skips reference sequence says how much in the key's words, and
 // no event
 export function edgeHtml(
+  graph: Graph,
   edge: GraphEdge,
   skip: DeletionEdge | PaddedFoot | undefined,
   nameOf: (id: string) => string,
   reference: string | undefined,
 ) {
   const text = edgeHoverText(edge, skip, nameOf)
-  return text.deletion
+  const share = linkShareText(graph, edge)
+  const said = text.deletion
     ? `${esc(deletionHoverText(text.deletion.bp, reference))}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
     : `Edge: ${esc(text.ends)}`
+  return share ? `${said}<br>${esc(share)}` : said
 }
 
 // A gene's name, its span in 1-based closed coordinates and its strand, and

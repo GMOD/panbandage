@@ -183,7 +183,7 @@ export function nodeLink(
   contigs: Record<string, string> = {},
 ) {
   const stable = node.stable
-  if (!stable) {
+  if (!stable || stable.startUnstated) {
     return undefined
   }
   const contig = panSNContig(stable.refName)

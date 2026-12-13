@@ -1195,6 +1195,7 @@ function drawInfo() {
     html = nodeHtml(hovered, state.graph, shownGenes(), abridged(), cutsAgain())
   } else if (edge && state.graph && state.hoveredEdge !== null) {
     html = edgeHtml(
+      state.graph,
       edge,
       skipAt(
         state.graph,

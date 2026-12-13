@@ -195,6 +195,9 @@ test("a haplotype's links open the gene track the hub's overlay chose", () => {
   }
   expect(tracksIn(nodeLink(node, t))).toEqual(['chosen'])
   expect(tracksIn(rowLink(row, false, t))).toEqual(['chosen'])
+  expect(
+    nodeLink({ ...node, stable: { ...node.stable!, startUnstated: true } }, t),
+  ).toBeUndefined()
 })
 
 const STARRED = [

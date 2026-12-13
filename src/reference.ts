@@ -33,9 +33,12 @@ import type { Backbone, Graph } from '@jbrowse/bandage-core'
 // narrows the choice down and asks.
 
 // the rank-0 nodes' contigs and their spans
-export const backboneOf = memo((graph: Graph | undefined) =>
-  graph ? graphBackbone(graph) : undefined,
-)
+export const backboneOf = memo((graph: Graph | undefined) => {
+  const backbone = graph ? graphBackbone(graph) : undefined
+  return backbone?.contigs.some(contig => contig.startUnstated)
+    ? undefined
+    : backbone
+})
 
 // what a declaration is keyed by: the sample, else the bare contigs
 export function backboneKey(b: Backbone) {

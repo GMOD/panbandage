@@ -315,8 +315,33 @@ test("a link skipping reference sequence says how many bp of the named reference
   const graph = loadGraph(SKIP_GFA, 'skip', { referencePath: 'GRCh38#0#chr1' })
   const [skip] = deletionEdges(graph)
   const edge = graph.edges[skip!.edgeIndex]!
-  const html = edgeHtml(edge, skip, id => id, referenceLabel(graph))
-  expect(html).toBe('skips 50 bp of GRCh38 chr1<br>GRCh38#0#chr1:101-150')
+  const html = edgeHtml(graph, edge, skip, id => id, referenceLabel(graph))
+  expect(html).toBe(
+    'skips 50 bp of GRCh38 chr1<br>GRCh38#0#chr1:101-150<br>50% of the 2 haplotypes drawn',
+  )
+})
+
+test('a graph whose reference W line states no start names no place for a node or a skip', () => {
+  const graph = loadGraph(
+    SKIP_GFA.replace('chr1\t0\t250', 'chr1\t*\t*'),
+    'starred',
+    { referencePath: 'GRCh38#0#chr1' },
+  )
+  const node = graph.nodes.find(n => n.name === '2')!
+  const [skip] = deletionEdges(graph)
+  expect(nodeHtml(node, graph)).toBe(
+    '<strong>2</strong> — 50 bp<br>50% of the 2 haplotypes drawn',
+  )
+  expect(nodeText(node, graph)).toBe('2, 50 bp')
+  expect(
+    edgeHtml(
+      graph,
+      graph.edges[skip!.edgeIndex]!,
+      skip,
+      id => id,
+      referenceLabel(graph),
+    ),
+  ).toBe('skips 50 bp of GRCh38 chr1<br>50% of the 2 haplotypes drawn')
 })
 
 // SV-rep-1k-10k: HG01109's 2 bp in place of 1,839 bp of GRCh38, whose routed
@@ -344,13 +369,14 @@ test("a padded foot a force layout routed says what its walk's run skips, as the
   )
   const html = (routes: Record<number, { x: number; y: number }[]>) =>
     edgeHtml(
+      graph,
       graph.edges[foot]!,
       skipAt(graph, foot, deletionEdges(graph), routes),
       name => name,
       referenceLabel(graph),
     )
   expect(html({ [foot]: [{ x: 0, y: 0 }] })).toBe(
-    'skips 1,839 bp of GRCh38 chr5<br>GRCh38#0#chr5:2,001-3,839',
+    'skips 1,839 bp of GRCh38 chr5<br>GRCh38#0#chr5:2,001-3,839<br>50% of the 2 haplotypes drawn',
   )
   expect(html({})).toMatch(/^Edge: /)
 })
@@ -385,12 +411,13 @@ test('a padded foot whose walks skip different stretches says only that it skips
   )
   expect(
     edgeHtml(
+      graph,
       graph.edges[foot]!,
       skipAt(graph, foot, deletionEdges(graph), { [foot]: [{ x: 0, y: 0 }] }),
       name => name,
       referenceLabel(graph),
     ),
-  ).toBe('skips part of GRCh38 chr5')
+  ).toBe('skips part of GRCh38 chr5<br>67% of the 3 haplotypes drawn')
 })
 
 test("a box whose carriers' copies differ in length gives their range in its hover", () => {

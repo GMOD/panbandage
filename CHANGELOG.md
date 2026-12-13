@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A node's hover gives its share of the haplotypes drawn, "50% of the 2
+  haplotypes drawn", and a link's hover the share of them that take it
+- A graph whose reference W line has `*` for its start names no place on a
+  contig for a node or a skip, opens no linear view at a node and binds no
+  assembly or genes: its nodes still lie along the reference walk's steps, but
+  the file says nowhere where that walk starts
 - A link whose graph is over the node limit leaves its view and walks out of the
   next graph opened where Draw anyway is ignored, and Draw anyway still draws
   them
