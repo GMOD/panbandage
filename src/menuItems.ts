@@ -101,8 +101,14 @@ const ENGINE_NAMES: readonly (readonly [LayoutEngineKind, string])[] = [
 ]
 
 function chooseLayout(mode: LayoutModeValue, engine?: LayoutEngineKind) {
-  updateSpec(s => withLayout(s, engine ? { mode, engine } : { mode }))
-  state.modeOverride = undefined
+  const popped = state.stack.length > 0
+  updateSpec(s =>
+    withLayout(s, {
+      ...(popped ? {} : { mode }),
+      ...(engine ? { engine } : {}),
+    }),
+  )
+  state.modeOverride = popped ? mode : undefined
   loadGenes()
   applySettings('layout')
 }

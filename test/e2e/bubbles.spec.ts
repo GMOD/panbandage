@@ -1,4 +1,12 @@
-import { expect, gfa, openPage, test, waitForDrawing } from './fixtures'
+import {
+  expect,
+  gfa,
+  openMenu,
+  openPage,
+  savedSpec,
+  test,
+  waitForDrawing,
+} from './fixtures'
 
 // chr 0 1 2 5, and an alt arm from 1 to 2 with a SNP between a and d. Popping
 // 1..2 by reach would derive 1..2 again; it opens into a..d instead.
@@ -42,4 +50,36 @@ test('a pop opens the bubbles inside the one it opened', async ({ page }) => {
   const own = page.locator('#overlay-svg .chip', { hasText: 'SNP' })
   await expect(own).toBeVisible()
   await expect(own).not.toHaveAttribute('data-halo')
+})
+
+test('a layout picked inside a popped bubble draws only that bubble, and Back draws and links the layout the graph had', async ({
+  page,
+}) => {
+  await page.route('**/examples/nested.gfa', route =>
+    route.fulfill({
+      body: NESTED_GFA.map(l => l.replaceAll(' ', '\t')).join('\n'),
+    }),
+  )
+  await openPage(page, gfa('nested.gfa', { bubbles: { show: true } }))
+  await waitForDrawing(page, '8 nodes')
+  await page.locator('#overlay-svg [data-halo]').first().click()
+  await waitForDrawing(page, '6 nodes')
+
+  const inside = await openMenu(page, 'Layout')
+  await inside.getByRole('menuitemradio', { name: 'Ordered' }).click()
+  await expect(
+    (await openMenu(page, 'Layout')).getByRole('menuitemradio', {
+      name: 'Ordered',
+    }),
+  ).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('Escape')
+
+  await page.locator('#back').click()
+  await waitForDrawing(page, '8 nodes')
+  await expect(
+    (await openMenu(page, 'Layout')).getByRole('menuitemradio', {
+      name: 'Force-directed (FMMM)',
+    }),
+  ).toHaveAttribute('aria-checked', 'true')
+  expect((await savedSpec(page)).layout?.mode ?? 'force').toBe('force')
 })
