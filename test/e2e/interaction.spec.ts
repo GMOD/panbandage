@@ -39,7 +39,7 @@ test('hovering a node describes it beside the pointer and clicking opens its det
   await expect(info).toBeHidden()
   await page.mouse.move(node.x, node.y)
   await expect(info).toBeVisible()
-  await expect(info).toContainText('bp, depth')
+  await expect(info).toContainText(/— [\d,\u2013]+ bp/)
   const box = (await info.boundingBox())!
   expect(Math.abs(box.x - node.x)).toBeLessThan(box.width + 40)
   expect(Math.abs(box.y - node.y)).toBeLessThan(box.height + 40)
@@ -77,7 +77,7 @@ test('hovering paints the hover layer, not the drawing', async ({ page }) => {
   await expect.poll(async () => (await painted('#hover')).inked).toBe(0)
   const before = (await painted('#graph')).url
   await page.mouse.move(node.x, node.y)
-  await expect(page.locator('#info')).toContainText('bp, depth')
+  await expect(page.locator('#info')).toContainText(/— [\d,\u2013]+ bp/)
   await expect
     .poll(async () => (await painted('#hover')).inked)
     .toBeGreaterThan(0)

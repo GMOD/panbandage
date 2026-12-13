@@ -459,11 +459,11 @@ test("pointing at a haplotype's walk row names the node it passes there", async 
   const label = (await sakai.boundingBox())!
   const info = page.locator('#info')
   await page.mouse.move(600, label.y + label.height / 2)
-  await expect(info).toContainText(/bp, depth/)
+  await expect(info).toContainText(/— [\d,\u2013]+ bp/)
   // a click selects the row, which the box then holds, link and all
   await page.mouse.click(600, label.y + label.height / 2)
   await expect(info).toContainText('Sakai')
-  await expect(info).not.toContainText('depth')
+  await expect(info).not.toContainText(/— [\d,\u2013]+ bp/)
 })
 
 test('walk rows follow a zoom, and are built again once it rests', async ({

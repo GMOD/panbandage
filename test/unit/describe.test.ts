@@ -114,6 +114,7 @@ test('nodeHtml lists three genes over a node and counts the rest', () => {
       depth: 1,
       stable: { refName, start: 0, rank: 0 },
     },
+    undefined,
     [
       gene('aaa', [{ start: 0, end: 100 }]),
       gene('bbb', [
@@ -211,19 +212,21 @@ test("hovering a placeholder says bandage-core's placeholder text, as the plugin
     placeholder: true as const,
     stable: { refName: 'IAI39#1#chr', start: 1004600, rank: 1 },
   }
-  expect(nodeHtml(placeholder)).toBe(
+  expect(nodeHtml(placeholder, undefined)).toBe(
     placeholderHoverText(placeholder, undefined, 'print'),
   )
-  expect(nodeHtml(placeholder)).toBe('IAI39#1: 11 bp here, not read')
-  expect(nodeHtml(placeholder, undefined, hollowCut(true), true)).toBe(
+  expect(nodeHtml(placeholder, undefined)).toBe('IAI39#1: 11 bp here, not read')
+  expect(
+    nodeHtml(placeholder, undefined, undefined, hollowCut(true), true),
+  ).toBe(
     'IAI39#1: 11 bp here, not read yet<br>Click for details and Load IAI39#1 in full',
   )
-  expect(nodeHtml(placeholder, undefined, hollowCut(true))).toBe(
+  expect(nodeHtml(placeholder, undefined, undefined, hollowCut(true))).toBe(
     'IAI39#1: 11 bp here, not read yet',
   )
-  expect(nodeHtml(placeholder, undefined, hollowCut(false), true)).toBe(
-    'IAI39#1: 11 bp here, too large to read in this region',
-  )
+  expect(
+    nodeHtml(placeholder, undefined, undefined, hollowCut(false), true),
+  ).toBe('IAI39#1: 11 bp here, too large to read in this region')
 })
 
 const HOLLOW_NODE = {
@@ -286,7 +289,7 @@ test('the details of a stretch left out to make room for the others say so, and 
     action:
       '<button type="button" class="load" data-full="IAI39#1">Load IAI39#1 in full</button>',
   })
-  expect(nodeHtml(HOLLOW_NODE, undefined, crowded, true)).toBe(
+  expect(nodeHtml(HOLLOW_NODE, undefined, undefined, crowded, true)).toBe(
     'IAI39#1: 11 bp here, not read, to make room for the others<br>Click for details and Load IAI39#1 in full',
   )
 })
@@ -398,8 +401,10 @@ test("a box whose carriers' copies differ in length gives their range in its hov
     lengthSpan: { least: 32_737, most: 32_739 },
     depth: 6,
   }
-  expect(nodeText(node)).toBe('r0, 32,737\u201332,739 bp, depth 6.0')
-  expect(nodeText({ ...node, lengthSpan: undefined })).toBe(
-    'r0, 32,739 bp, depth 6.0',
+  const stated = { depthStated: true }
+  expect(nodeText(node, stated)).toBe('r0, 32,737\u201332,739 bp, depth 6')
+  expect(nodeText({ ...node, lengthSpan: undefined }, stated)).toBe(
+    'r0, 32,739 bp, depth 6',
   )
+  expect(nodeText(node, {})).toBe('r0, 32,737\u201332,739 bp')
 })

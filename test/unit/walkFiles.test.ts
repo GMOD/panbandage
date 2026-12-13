@@ -216,15 +216,15 @@ test('a hovered hollow node says whose sequence it is, and where a click leads t
     n => n.placeholder && n.name.startsWith('Sakai'),
   )!
   const said = `Sakai#1: ${node.length} bp here, not read yet`
-  expect(nodeHtml(node, undefined, abridged)).toBe(said)
-  expect(nodeHtml(node, undefined, abridged, true)).toBe(
+  expect(nodeHtml(node, undefined, undefined, abridged)).toBe(said)
+  expect(nodeHtml(node, undefined, undefined, abridged, true)).toBe(
     `${said}<br>Click for details and Load Sakai#1 in full`,
   )
   const missed = await cutUnderNodes(
     { region: K12, unabridged: ['Sakai#1'] },
     40,
   )
-  expect(nodeHtml(node, undefined, missed.abridged, true)).toBe(
+  expect(nodeHtml(node, undefined, undefined, missed.abridged, true)).toBe(
     `Sakai#1: ${node.length} bp here, too large to read in this region`,
   )
 })

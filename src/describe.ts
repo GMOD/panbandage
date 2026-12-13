@@ -4,6 +4,7 @@ import {
   edgeHoverText,
   formatBp,
   loadingText,
+  nodeDepthText,
   panSNContig,
   rowSpan,
   walkRowReadout,
@@ -19,6 +20,7 @@ import type {
   AbridgedCut,
   DeletionEdge,
   GeneModel,
+  Graph,
   GraphEdge,
   GraphNode,
   PaddedFoot,
@@ -100,6 +102,7 @@ const MAX_HOVER_GENES = 3
 // and with `loads` that a click leads to its load, where one can work
 export function nodeHtml(
   node: GraphNode,
+  graph: Pick<Graph, 'depthStated'> | undefined,
   genes?: GeneModel[],
   abridged?: AbridgedCut,
   loads = false,
@@ -107,13 +110,17 @@ export function nodeHtml(
   const hollow = hollowHover(node, abridged, loads)
   return hollow
     ? hollow.map(line => esc(line)).join('<br>')
-    : graphNodeHtml(node, genes)
+    : graphNodeHtml(node, graph, genes)
 }
 
-function graphNodeHtml(node: GraphNode, genes?: GeneModel[]) {
-  let html = `<strong>${esc(node.name)}</strong> — ${lengthText(node)}, depth ${node.depth.toFixed(1)}`
+function graphNodeHtml(
+  node: GraphNode,
+  graph: Pick<Graph, 'depthStated'> | undefined,
+  genes?: GeneModel[],
+) {
+  let html = `<strong>${esc(node.name)}</strong> — ${[lengthText(node), nodeDepthText(graph, node)].filter(Boolean).join(', ')}`
   if (node.stable) {
-    html += `<br>${esc(node.stable.refName)}:${(node.stable.start + 1).toLocaleString()} (rank ${node.stable.rank})`
+    html += `<br>${esc(node.stable.refName)}:${(node.stable.start + 1).toLocaleString()}`
   }
   const over = genesOn(node, genes)
   for (const g of over.slice(0, MAX_HOVER_GENES)) {
@@ -125,11 +132,16 @@ function graphNodeHtml(node: GraphNode, genes?: GeneModel[]) {
   return html
 }
 
-export function nodeText(node: GraphNode) {
+export function nodeText(
+  node: GraphNode,
+  graph: Pick<Graph, 'depthStated'> | undefined,
+) {
   const at = node.stable
-    ? `, ${node.stable.refName}:${(node.stable.start + 1).toLocaleString()} (rank ${node.stable.rank})`
-    : ''
-  return `${node.name}, ${lengthText(node)}, depth ${node.depth.toFixed(1)}${at}`
+    ? `${node.stable.refName}:${(node.stable.start + 1).toLocaleString()}`
+    : undefined
+  return [node.name, lengthText(node), nodeDepthText(graph, node), at]
+    .filter(Boolean)
+    .join(', ')
 }
 
 // A link that skips reference sequence says how much in the key's words, and

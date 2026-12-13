@@ -332,7 +332,7 @@ export async function findNode(page: Page) {
         )
         await new Promise(r => requestAnimationFrame(r))
         await new Promise(r => requestAnimationFrame(r))
-        if (!info.hidden && info.textContent.includes('bp, depth')) {
+        if (!info.hidden && /— [\d,\u2013]+ bp/.test(info.textContent)) {
           found = p
           break
         }

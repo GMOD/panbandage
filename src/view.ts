@@ -1192,7 +1192,7 @@ function drawInfo() {
   let html = ''
   let interactive = false
   if (hovered && (state.pointer || state.stripHover)) {
-    html = nodeHtml(hovered, shownGenes(), abridged(), cutsAgain())
+    html = nodeHtml(hovered, state.graph, shownGenes(), abridged(), cutsAgain())
   } else if (edge && state.graph && state.hoveredEdge !== null) {
     html = edgeHtml(
       edge,
@@ -1236,7 +1236,7 @@ function drawInfo() {
   ui.info.classList.toggle('interactive', interactive)
   placeInfo()
   const said = selected
-    ? `Selected ${nodeText(selected)}`
+    ? `Selected ${nodeText(selected, state.graph)}`
     : selectedRow
       ? `Selected ${selectedRow.label}`
       : ''
