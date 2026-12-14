@@ -14,12 +14,7 @@ remove a row here when you add or remove an entry.
 
 ## Ready to take
 
-| Item                                                             | Area    | First move                                                                                       |
-| ---------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| [Improve the jbrowse integration](todo/jbrowse-graph-display.md) | jbrowse | Teach trackFrom in src/hubConfig.ts the GfaWalksSyntenyAdapter and GfaTabixAdapter lanes tracks. |
-
-## Needs a visual call
-
-| Item                                                                      | Area   | First move                                                                                               |
-| ------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
-| [Grey out the layouts a graph cannot draw](todo/grey-out-layout-modes.md) | layout | Show every mode in the Layout menu, greying those not drawable, and look at it on a graph with no walks. |
+| Item                                                                      | Area    | First move                                                                                               |
+| ------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| [Improve the jbrowse integration](todo/jbrowse-graph-display.md)          | jbrowse | Teach trackFrom the rGFA (GfaTabixAdapter) track; open one LinearGenomeView with a LinearGraphDisplay.   |
+| [Grey out the layouts a graph cannot draw](todo/grey-out-layout-modes.md) | layout  | Show every mode in the Layout menu, greying those not drawable, and look at it on a graph with no walks. |

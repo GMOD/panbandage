@@ -4,7 +4,7 @@ description:
   The Layout menu hides modes the graph cannot draw, where bandage-core says to
   grey them out with their descriptions.
 metadata:
-  category: visual-call
+  category: ready
   area: layout
   first_move:
     'Show every mode in the Layout menu, greying those not drawable, and look at

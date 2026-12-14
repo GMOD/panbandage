@@ -13,9 +13,8 @@ and loading an odgi layout would only help as one part of an overview mode.
 
 ## Why we can't today
 
-- Data: walk files and GBZ cuts read a window, and a cut stops at
-  `GBZ_CUT_DEFAULTS.limit` (100,000 nodes, core `gbzWindow.ts`). `loadGraph` in
-  core `pipeline.ts` rejects anything over `maxNodes` and says "zoom in".
+- Data: walk files read a window, and a cut stops at its node limit. `loadGraph`
+  in core `pipeline.ts` rejects anything over `maxNodes` and says "zoom in".
   Nothing reads a whole chromosome
 - Layout: every layout runs in the browser on each load (FMMM or stress, core
   `layoutEngines.ts`). That is fine up to a few thousand nodes and slow beyond.
@@ -59,6 +58,7 @@ and loading an odgi layout would only help as one part of an overview mode.
 
 ## Not covered by this
 
-- Region views keep the layouts from ADR-042: a straight reference backbone,
-  bubbles and deletion arcs. An imported layout has none of these, so don't use
-  one for cuts
+- Region views keep their own layout of each cut. An imported whole-graph layout
+  is not used for cuts
+- The walk-file side of the same question is gfa-to-tabix
+  `agent-docs/ideas/waiting-on-a-call/walk-file-overview-tier.md`

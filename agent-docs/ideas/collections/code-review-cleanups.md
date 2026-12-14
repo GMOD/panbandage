@@ -14,8 +14,7 @@ description:
   (60-127) into a binding module; `src/menuItems.ts` imports `choiceLabel` from
   the dialog today
 - Move link and query building out of `src/sources.ts` (67-152, 455-486) beside
-  `query.ts`/`address.ts`, which also eases
-  [declined-draw-anyway-leaks-link-state](../../todo/declined-draw-anyway-leaks-link-state.md)
+  `query.ts`/`address.ts`
 - Move the hover-intent state in `src/menus.ts` (110-116, 395-520) into
   `submenuAim.ts`
 - Split `src/input.ts` into hit tests (57-125), gestures (164-270), and the
