@@ -125,11 +125,7 @@ const FOLDS: readonly { threshold: FoldStep['threshold']; label: string }[] = [
   { threshold: 1000, label: 'Under 1 kb' },
 ]
 
-// The fold thresholds the drawn layout takes: a tube map has no zoom to set
-// `auto` from
 function foldItems(): MenuItem[] {
-  const mode = drawnMode().value
-  const boxes = BOX_MODES.includes(mode)
   const fold = stepOf(spec(), 'fold')
   return [
     {
@@ -140,16 +136,14 @@ function foldItems(): MenuItem[] {
         setStep('fold', undefined)
       },
     },
-    ...FOLDS.filter(f => !boxes || f.threshold !== 'auto').map(
-      (f): MenuItem => ({
-        label: f.label,
-        radio: true,
-        checked: fold?.threshold === f.threshold,
-        onClick: () => {
-          setStep('fold', { ...fold, type: 'fold', threshold: f.threshold })
-        },
-      }),
-    ),
+    ...FOLDS.map((f): MenuItem => ({
+      label: f.label,
+      radio: true,
+      checked: fold?.threshold === f.threshold,
+      onClick: () => {
+        setStep('fold', { ...fold, type: 'fold', threshold: f.threshold })
+      },
+    })),
   ]
 }
 

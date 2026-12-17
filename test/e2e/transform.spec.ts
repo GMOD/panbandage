@@ -165,25 +165,33 @@ test('Layout › Merge unbranched chains and Unstrand add their steps to the spe
     .toEqual([{ type: 'unstrand' }])
 })
 
-test('Layout › Fold variants offers no auto threshold to a tube map, which has no zoom to set it from', async ({
+test('Layout › Fold variants › Auto folds a tube map as its pane needs: nothing where every column fits, small variants where they do not', async ({
   page,
 }) => {
   const file = 'ecoli_pggb_subgraph.gfa'
-  await openPage(page, gfa(file, { layout: { mode: 'anchored' } }))
-  await waitForDrawing(page, coreCounts(file, {}))
+  const tubes = gfa(file, { layout: { mode: 'tubemap' } })
+  const auto: GraphSpec = {
+    ...tubes,
+    transform: [{ type: 'fold', threshold: 'auto' }],
+  }
+  const whole = coreCounts(file, tubes)
+  await openPage(page, auto)
+  await waitForDrawing(page, whole)
+
+  await page.setViewportSize({ width: 800, height: 720 })
+  await openPage(page, tubes)
+  await waitForDrawing(page, whole)
+  const width = await page.locator('#pane').evaluate(pane => pane.clientWidth)
+  const folded = coreCounts(file, { ...auto, width })
+  expect(folded).not.toBe(whole)
   const fold = await openMenu(page, 'Layout', 'Fold variants')
-  await expect(fold.getByRole('menuitemradio', { name: /^Auto/ })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('Escape')
-  await openPage(page, gfa(file, { layout: { mode: 'tubemap' } }))
-  await waitForDrawing(page, /Tube map/)
-  const boxes = await openMenu(page, 'Layout', 'Fold variants')
-  await expect(
-    boxes.getByRole('menuitemradio', { name: 'Under 3 bp' }),
-  ).toBeVisible()
-  await expect(boxes.getByRole('menuitemradio', { name: /^Auto/ })).toHaveCount(
-    0,
-  )
+  const item = fold.getByRole('menuitemradio', { name: /^Auto/ })
+  await item.click()
+  await waitForDrawing(page, folded)
+  await expect(item).toHaveAttribute('aria-checked', 'true')
+  await expect
+    .poll(() => linkSpec(page).transform)
+    .toEqual([{ type: 'fold', threshold: 'auto' }])
 })
 
 test('find, and a link naming a node, select the merged chain a node read was merged into', async ({
