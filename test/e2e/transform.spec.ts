@@ -5,6 +5,7 @@ import {
   laidOutGraph,
   loadGraph,
   readGraphSpec,
+  specTubeMapFold,
   transformedGraph,
 } from '@jbrowse/bandage-core'
 
@@ -177,6 +178,8 @@ test('Layout › Fold variants › Auto folds a tube map as its pane needs: noth
   const whole = coreCounts(file, tubes)
   await openPage(page, auto)
   await waitForDrawing(page, whole)
+  const hidden = page.locator('#legends').getByText(/variants? under .* hidden/)
+  await expect(hidden).toHaveCount(0)
 
   await page.setViewportSize({ width: 800, height: 720 })
   await openPage(page, tubes)
@@ -184,11 +187,18 @@ test('Layout › Fold variants › Auto folds a tube map as its pane needs: noth
   const width = await page.locator('#pane').evaluate(pane => pane.clientWidth)
   const folded = coreCounts(file, { ...auto, width })
   expect(folded).not.toBe(whole)
+  const autoBp = specTubeMapFold(loadGraph(exampleText(file), file), {
+    ...auto,
+    width,
+  })!.threshold
   const fold = await openMenu(page, 'Layout', 'Fold variants')
   const item = fold.getByRole('menuitemradio', { name: /^Auto/ })
   await item.click()
   await waitForDrawing(page, folded)
   await expect(item).toHaveAttribute('aria-checked', 'true')
+  await expect(hidden).toHaveText(
+    new RegExp(`^\\d+ variants under ${autoBp} bp hidden$`),
+  )
   await expect
     .poll(() => linkSpec(page).transform)
     .toEqual([{ type: 'fold', threshold: 'auto' }])

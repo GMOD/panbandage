@@ -80,6 +80,7 @@ import {
   drawnMode,
   facetOf,
   facts,
+  hiddenVariants,
   keyMedium,
   keyMovesFit,
   layoutFit,
@@ -941,6 +942,7 @@ function legendsOf(
           ? unlabelledCount(unlabelled, f.placeholders)
           : undefined,
         at: hoveredOn,
+        hidden: hiddenVariants(),
         paths: pathsDrawn() && graph.paths ? pathLegend(graph.paths) : [],
         walkBars: d.bars,
         referenceName: keyReference(),

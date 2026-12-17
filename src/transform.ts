@@ -1,6 +1,27 @@
-import { transformedGraph } from '@jbrowse/bandage-core'
+import { specTubeMapFold, transformedGraph } from '@jbrowse/bandage-core'
 
 import type { Graph, GraphSpec, TransformStep } from '@jbrowse/bandage-core'
+
+// What a tube map's fold hides: how many variants, and the bp it hid them
+// under, which an `auto` threshold took from the pane's width
+export interface HiddenVariants {
+  variants: number
+  underBp: number
+}
+
+// A variant several walks carry counts once
+function hiddenBy(
+  fold: NonNullable<ReturnType<typeof specTubeMapFold>>,
+): HiddenVariants | undefined {
+  const variants = new Set(
+    [...fold.deviations.values()].flatMap(carried =>
+      carried.map(
+        d => `${d.start}-${d.end}:${d.bp}${d.inverted ? ' inverted' : ''}`,
+      ),
+    ),
+  ).size
+  return variants > 0 ? { variants, underBp: fold.threshold } : undefined
+}
 
 const STEP_ORDER: readonly TransformStep['type'][] = [
   'fold',
@@ -30,14 +51,22 @@ function holders(before: Graph, after: Graph) {
 }
 
 // The graph a spec's transform draws, by core's transformedGraph a step at a
-// time, with the node on it that draws each node read, by id
+// time, with the node on it that draws each node read, by id, and what a tube
+// map's fold hid
 export function transformed(read: Graph, spec: GraphSpec) {
-  return (spec.transform ?? []).reduce(
-    ({ graph, holder }, step) => {
-      const next = transformedGraph(graph, { ...spec, transform: [step] })
+  return (spec.transform ?? []).reduce<{
+    graph: Graph
+    holder: Map<string, string>
+    hidden?: HiddenVariants
+  }>(
+    ({ graph, holder, hidden }, step) => {
+      const stepSpec = { ...spec, transform: [step] }
+      const fold = specTubeMapFold(graph, stepSpec)
+      const next = fold?.graph ?? transformedGraph(graph, stepSpec)
       const held = holders(graph, next)
       return {
         graph: next,
+        hidden: fold ? hiddenBy(fold) : hidden,
         holder: new Map(
           [...holder].flatMap(([id, at]) => {
             const to = held.get(at)

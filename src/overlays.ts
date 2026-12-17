@@ -23,6 +23,7 @@ import {
   walkRowsTree,
 } from '@jbrowse/bandage-core'
 import { elOf } from '@jbrowse/bandage-core/el'
+import { foldedSitesText } from '@jbrowse/bandage-core/graphKey'
 import {
   CHEVRON_HALO,
   CHEVRON_INK,
@@ -40,6 +41,7 @@ import { THREAD_PX } from '@jbrowse/bandage-core/renderer/walkLanes'
 import { geneText } from './describe'
 
 import type { AskedChip } from './hollow'
+import type { HiddenVariants } from './transform'
 import type {
   AbridgedCut,
   BubbleHalo,
@@ -666,6 +668,8 @@ export function legendsHtml(o: {
   // the haplotypes asked for in full, and the notices for those missed and
   // the names that match none
   asked?: { chips: AskedChip[]; notes: readonly string[] }
+  // what a tube map's fold left undrawn
+  hidden?: HiddenVariants
 }) {
   return [
     graphKeyHtml(o.key, o.at, o.unlabelled),
@@ -677,6 +681,9 @@ export function legendsHtml(o: {
               `<div class="legend-row"><div class="swatch" style="background:${color}"></div><span>${esc(label)}</span></div>`,
           )
           .join('')}</div>`
+      : '',
+    o.hidden
+      ? `<div class="legend"><div class="legend-note">${esc(foldedSitesText(o.hidden.variants, 0, o.hidden.underBp))}</div></div>`
       : '',
     o.walkBars
       ? walkRowsKeyHtml(

@@ -94,7 +94,8 @@ bandage-core's figure and the graph genome viewer do for the same spec:
 - **Fold variants** folds alleles under a threshold into the reference, and a
   graph with walks into haplotype threads. **Auto** sets the threshold from the
   pane's width over the region; a tube map folds nothing where each column gets
-  16 px, else under the smallest of 3, 10, 50 and 1000 bp that gives it
+  16 px, else under the smallest of 3, 10, 50 and 1000 bp that gives it, and its
+  key says how many variants are hidden
 - **Merge unbranched chains** draws each run of nodes with no branch between as
   one node, named after its first
 - **Unstrand** reads every walk forward and joins every link end to start, so

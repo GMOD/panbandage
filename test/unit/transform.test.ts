@@ -53,3 +53,33 @@ test('a spec with no transform draws the graph read, each node by itself', () =>
   expect(graph).toBe(read)
   expect(read.nodes.every(n => holder.get(n.id) === n.id)).toBe(true)
 })
+
+// one SNP both other walks carry
+const SHARED_SNP = [
+  'S\t1\tACGTACGTAC',
+  'S\t2\tA',
+  'S\t3\tG',
+  'S\t4\tACGTACGTAC',
+  ...['1\t+\t2', '1\t+\t3', '2\t+\t4', '3\t+\t4'].map(l => `L\t${l}\t+\t0M`),
+  'W\tref\t0\tchr\t0\t21\t>1>2>4',
+  'W\ta\t1\tchr\t0\t21\t>1>3>4',
+  'W\tb\t1\tchr\t0\t21\t>1>3>4',
+].join('\n')
+
+test("a tube map's fold says how many variants it hid, each once however many walks carry it, and under what size", () => {
+  const read = loadGraph(SHARED_SNP, 'snp', { referencePath: 'ref#0#chr' })
+  const tubes = {
+    layout: { mode: 'tubemap' as const },
+    transform: [
+      { type: 'fold' as const, threshold: 3 },
+      { type: 'merge' as const },
+    ],
+  }
+  expect(transformed(read, tubes).hidden).toEqual({ variants: 1, underBp: 3 })
+  expect(
+    transformed(read, { ...tubes, transform: [{ type: 'merge' }] }).hidden,
+  ).toBeUndefined()
+  expect(
+    transformed(read, { ...tubes, layout: { mode: 'anchored' } }).hidden,
+  ).toBeUndefined()
+})

@@ -252,6 +252,13 @@ export function showTransformed() {
   }
 }
 
+// The variants the tube map on screen hides, none inside a popped bubble,
+// which is drawn as read
+export const hiddenVariants = () =>
+  state.layout?.tubeMap && transformedLast?.drawn.graph === state.graph
+    ? transformedLast?.drawn.hidden
+    : undefined
+
 // The graph whose walks the pickers list: the walks read, which a fold step
 // folds into threads, or a popped bubble's own
 const walkedGraph = () =>
