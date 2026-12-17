@@ -12,9 +12,9 @@ where the other walks pass that node:
 
 ![LPA KIV-2 in eight HPRC samples, force-directed with its walk rows beneath](../img/kiv2_strip.png)
 
-The CFH locus and its CFHR genes are drawn for three HPRC samples. A dashed edge
-skips CFHR3 and CFHR1. HG02055 and HG01123 take it, so their rows run 85 kb
-short, and HG00097 does not:
+The CFH locus and its CFHR genes are drawn for three HPRC samples. An edge skips
+CFHR3 and CFHR1. HG02055 and HG01123 take it, so their rows run 85 kb short, and
+HG00097 does not:
 
 ![The CFH locus in three HPRC samples, force-directed with genes](../img/cfh_force.png)
 
@@ -31,9 +31,8 @@ and "partial walk" a walk that leaves the cut region:
 
 ![The amylase locus in four HPRC samples, as walk rows with their genes](../img/amy1_rows.png)
 
-A slice of an HPRC rGFA draws HLA-DRB5, DRB6 and DRB1 force-directed. The dashed
-edge skips a stretch of GRCh38, and the large loop is sequence that GRCh38
-lacks:
+A slice of an HPRC rGFA draws HLA-DRB5, DRB6 and DRB1 force-directed. An edge
+skips a stretch of GRCh38, and the large loop is sequence that GRCh38 lacks:
 
 ![The MHC class II DRB region, force-directed](../img/mhc_force.png)
 

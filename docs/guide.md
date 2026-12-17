@@ -66,9 +66,9 @@ finding a node there, or a link naming it, zooms in until it is drawn.
 The key lists what the pane shows, the drawing under the key included, and
 nothing else: a mark, an exon or a node thickness off the pane is not keyed. It
 is read again once a pan or zoom comes to rest. A skip's row draws its arch
-alone, solid or dashed as the drawing paints it, `skips part of GRCh38 chr6`; a
-line end's row draws its tip leaving a node, `continues outside the region`. A
-plain link has no row of its own.
+alone in the ink the drawing paints it, `skips part of GRCh38 chr6`; a line
+end's row draws its tip leaving a node, `continues outside the region`. A plain
+link has no row of its own.
 
 ### Layout settings
 
