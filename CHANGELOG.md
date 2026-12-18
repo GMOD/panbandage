@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+Built on @jbrowse/bandage-core 32.0.0 and @gmod/gfa-tabix 14.1.0.
+
+- Under stress or the anchored and ordered modes, an inversion's two links draw
+  as a loop round the stretch they turn, keyed "turns to read <reference>
+  backwards", and a long skip lying flat on the reference under stress arches
+  over it; FMMM draws as before
+- The key's fold line says how many variants are hidden and under what size,
+  "1,040 variants under 5.1 kb hidden", on a tube map as on a force drawing
+- Layout › Fold variants offers Auto to a tube map: nothing folds where every
+  column gets 16 px of the pane, else variants under the smallest of 3, 10, 50
+  and 1000 bp whose columns do
+- An exon too short for its outline is outlined as a capsule
+- A skip in a graph without walks draws solid, not dashed
+
 ## 0.4.0
 
 Built on @jbrowse/bandage-core 31.0.1 and @gmod/gfa-tabix 14.1.0.
