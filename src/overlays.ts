@@ -427,6 +427,7 @@ function swatchHtml(swatch: GraphKeySwatch) {
         `<line x1="5" x2="13" y1="6" y2="6" stroke="${css(swatch.ink)}" stroke-width="1.5"/>`,
       )
     case 'skip':
+    case 'turn':
     case 'lineEnd':
       return motifSwatch(swatch)
     case 'outline':

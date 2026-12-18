@@ -6,6 +6,7 @@ import {
   findHoveredNode,
   screenToLayout,
   segmentAt,
+  straightLayout,
   tubeMapNodeAt,
   wheelZoomFactor,
   zoomAbout,
@@ -18,7 +19,15 @@ import { focusLocate } from './locate'
 import { droppedHandle } from './recent'
 import { store, stored } from './settings'
 import { openFile } from './sources'
-import { axis, current, pathsDrawn, pixelRows, state, tube } from './state'
+import {
+  axis,
+  current,
+  pathsDrawn,
+  pixelRows,
+  resolved,
+  state,
+  tube,
+} from './state'
 import { eventElement, ui } from './ui'
 import {
   bubbleAt,
@@ -116,6 +125,7 @@ function edgeAtScreen(sx: number, sy: number) {
     layout.deletionRoutes,
     layout.stranded,
     drawnFold(),
+    straightLayout(resolved(), graph),
   )
 }
 
