@@ -46,7 +46,9 @@ const socialImage = new URL(`${base}/img/kiv2_force.png`, Astro.site).href
     <header class="site-header">
       <a class="brand" href={`${base}/`}>
         <img src={`${base}/favicon.svg`} alt="" width="28" height="28" />
-        <span><span class="pan">pan</span>bandage</span>
+        <span>
+          <span class="pan">pan</span>bandage
+        </span>
       </a>
       <nav aria-label="Primary">
         {nav.map(item => (
@@ -55,7 +57,9 @@ const socialImage = new URL(`${base}/img/kiv2_force.png`, Astro.site).href
           </a>
         ))}
       </nav>
-      <a class="button" href={demo.href}>{demo.label}</a>
+      <a class="button" href={demo.href}>
+        {demo.label}
+      </a>
       <a
         class="github-icon"
         href={repo}
