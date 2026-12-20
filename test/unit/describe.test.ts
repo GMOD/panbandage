@@ -18,6 +18,7 @@ import {
   recentDetail,
   rowHtml,
 } from '../../src/describe'
+import { transformed } from '../../src/transform'
 
 import type { AbridgedCut, AbridgedWalk, WalkRow } from '@jbrowse/bandage-core'
 
@@ -342,6 +343,56 @@ test('a graph whose reference W line states no start names no place for a node o
       referenceLabel(graph),
     ),
   ).toBe('skips 50 bp of GRCh38 chr1<br>50% of the 2 haplotypes drawn')
+})
+
+// HG002 skips node 2 and HG003 reads node 4 in its place, each 100 bp of
+// GRCh38 chr1 or more, which a fold to threads at 50 bp keeps as events
+const EVENTS_GFA = [
+  'H\tVN:Z:1.1',
+  `S\t1\t${'A'.repeat(100)}`,
+  `S\t2\t${'C'.repeat(100)}`,
+  `S\t3\t${'G'.repeat(100)}`,
+  `S\t4\t${'T'.repeat(300)}`,
+  'L\t1\t+\t2\t+\t0M',
+  'L\t2\t+\t3\t+\t0M',
+  'L\t1\t+\t3\t+\t0M',
+  'L\t1\t+\t4\t+\t0M',
+  'L\t4\t+\t3\t+\t0M',
+  'W\tGRCh38\t0\tchr1\t0\t300\t>1>2>3',
+  'W\tHG002\t1\tchr1\t0\t200\t>1>3',
+  'W\tHG003\t1\tchr1\t0\t500\t>1>4>3',
+].join('\n')
+
+test('a fold to threads hovers its nodes and its skips with the labels the tube maps print for their events', () => {
+  const { graph } = transformed(
+    loadGraph(EVENTS_GFA, 'events', { referencePath: 'GRCh38#0#chr1' }),
+    { transform: [{ type: 'fold', threshold: 50 }] },
+  )
+  const inserted = graph.nodes.find(n => n.id.startsWith('ins:'))!
+  expect(nodeHtml(inserted, graph).split('<br>')[1]).toBe(
+    '300 bp in place of 100 bp, 1 haplotype',
+  )
+  const [skip] = deletionEdges(graph)
+  const html = edgeHtml(
+    graph,
+    graph.edges[skip!.edgeIndex]!,
+    skip,
+    id => id,
+    referenceLabel(graph),
+  )
+  expect(html.split('<br>')[0]).toBe(
+    '<strong>deletion 100 bp, 1 haplotype</strong>',
+  )
+  // a graph read as it is has no events
+  const read = loadGraph(EVENTS_GFA, 'events', {
+    referencePath: 'GRCh38#0#chr1',
+  })
+  expect(
+    nodeHtml(
+      read.nodes.find(n => n.name === '4')!,
+      read,
+    ),
+  ).not.toContain('in place of')
 })
 
 // SV-rep-1k-10k: HG01109's 2 bp in place of 1,839 bp of GRCh38, whose routed

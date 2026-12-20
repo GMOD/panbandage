@@ -11,7 +11,12 @@ import {
   walkRowReadout,
   walkedBp,
 } from '@jbrowse/bandage-core'
-import { linkShareText, nodeShareText } from '@jbrowse/bandage-core/foldedHover'
+import {
+  linkEventLines,
+  linkShareText,
+  nodeEventLines,
+  nodeShareText,
+} from '@jbrowse/bandage-core/foldedHover'
 
 import { HPRC, HPRC_WALKS } from './gbz'
 import { hollowDetails, hollowHover } from './hollow'
@@ -127,9 +132,11 @@ function graphNodeHtml(
   graph: Graph | undefined,
   genes?: GeneModel[],
 ) {
-  const lines = [graph && nodeShareText(graph, node), locusText(node)].filter(
-    line => line !== undefined,
-  )
+  const lines = [
+    ...(graph ? nodeEventLines(graph, graph.threadEvents, node.id) : []),
+    graph && nodeShareText(graph, node),
+    locusText(node),
+  ].filter(line => line !== undefined)
   let html = `<strong>${esc(node.name)}</strong> — ${[lengthText(node), nodeDepthText(graph, node)].filter(Boolean).join(', ')}`
   for (const line of lines) {
     html += `<br>${esc(line)}`
@@ -158,8 +165,8 @@ export function nodeText(
     .join(', ')
 }
 
-// A link that skips reference sequence says how much in the key's words, and
-// no event
+// A link that skips reference sequence says how much in the key's words, under
+// the label of the fold's deletion it is, as the tube maps print it
 export function edgeHtml(
   graph: Graph,
   edge: GraphEdge,
@@ -169,10 +176,19 @@ export function edgeHtml(
 ) {
   const text = edgeHoverText(edge, skip, nameOf)
   const share = linkShareText(graph, edge)
+  const events = linkEventLines(
+    graph,
+    graph.threadEvents,
+    graph.edges.indexOf(edge),
+  )
   const said = text.deletion
     ? `${esc(deletionHoverText(text.deletion.bp, reference))}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
     : `Edge: ${esc(text.ends)}`
-  return share ? `${said}<br>${esc(share)}` : said
+  return [
+    ...events.map(line => `<strong>${esc(line)}</strong>`),
+    said,
+    ...(share ? [esc(share)] : []),
+  ].join('<br>')
 }
 
 // A gene's name, its span in 1-based closed coordinates and its strand, and
