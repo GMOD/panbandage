@@ -6,6 +6,7 @@ import {
   FIT_PADDING,
   axisScaleOf,
   buildGeometry,
+  drawnOf,
   contains,
   drawTubeMap,
   drawTubeMapHighlight,
@@ -562,6 +563,26 @@ function buildPicture() {
 // or while side by side the first panel's, since every panel folds alike
 export function drawnFold() {
   return paneBatch.collapsed ?? facets[0]?.batch.collapsed
+}
+
+// What a hit test reads of the drawing on the canvas, off the options it was
+// built from: the pane's, or while side by side a panel's, which draws no
+// path's colours. Walk rows draw their bars as an overlay, and a point on a
+// bar still finds its node, so the layout's own positions are tested
+export function drawnPicture() {
+  const { graph, layout } = state
+  return graph && layout && !layout.tubeMap
+    ? drawnOf(
+        {
+          ...layoutGeometryInputs(layout, current().drawing),
+          graph,
+          spec: grid() ? withoutPaths(resolved()) : resolved(),
+          axis: axis(),
+          version: state.positionsVersion,
+        },
+        { collapsed: drawnFold() },
+      )
+    : undefined
 }
 
 // how wide the drawing on the canvas draws each node, which the hit test

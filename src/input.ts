@@ -6,7 +6,6 @@ import {
   findHoveredNode,
   screenToLayout,
   segmentAt,
-  straightLayout,
   tubeMapNodeAt,
   wheelZoomFactor,
   zoomAbout,
@@ -19,20 +18,12 @@ import { focusLocate } from './locate'
 import { droppedHandle } from './recent'
 import { store, stored } from './settings'
 import { openFile } from './sources'
-import {
-  axis,
-  current,
-  pathsDrawn,
-  pixelRows,
-  resolved,
-  state,
-  tube,
-} from './state'
+import { axis, current, pixelRows, state, tube } from './state'
 import { eventElement, ui } from './ui'
 import {
   bubbleAt,
-  drawnFold,
   drawnInk,
+  drawnPicture,
   fitView,
   onSurface,
   placeInfo,
@@ -91,42 +82,21 @@ function nodeAtScreen(sx: number, sy: number) {
     const frame = tubeFrame()
     return frame ? tubeMapNodeAt(drawing, frame, sx, sy) : null
   }
-  if (!layout) {
+  const drawn = drawnPicture()
+  if (!drawn) {
     return null
   }
   const { x, y } = screenToLayout(sx, sy, state, axis())
-  return findHoveredNode(
-    layout.nodePositions,
-    x,
-    y,
-    axis(),
-    state.positionsVersion,
-    drawnInk(),
-    drawnFold(),
-  )
+  return findHoveredNode(drawn, x, y, drawnInk())
 }
 
 function edgeAtScreen(sx: number, sy: number) {
-  const { graph, layout } = state
-  if (!graph || !layout || layout.tubeMap) {
+  const drawn = drawnPicture()
+  if (!drawn) {
     return null
   }
   const { x, y } = screenToLayout(sx, sy, state, axis())
-  return findHoveredEdge(
-    layout.nodePositions,
-    graph,
-    x,
-    y,
-    axis(),
-    pathsDrawn(),
-    state.positionsVersion,
-    current().drawing.bypassed,
-    current().drawing.hidden,
-    layout.deletionRoutes,
-    layout.stranded,
-    drawnFold(),
-    straightLayout(resolved(), graph),
-  )
+  return findHoveredEdge(drawn, x, y)
 }
 
 function zoomAt(factor: number, cx: number, cy: number) {
