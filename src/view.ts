@@ -1198,7 +1198,7 @@ function drawInfo() {
   } else if (edge && state.graph && state.hoveredEdge !== null) {
     html = edgeHtml(
       state.graph,
-      edge,
+      state.hoveredEdge,
       skipAt(
         state.graph,
         state.hoveredEdge,

@@ -28,7 +28,6 @@ import type {
   DeletionEdge,
   GeneModel,
   Graph,
-  GraphEdge,
   GraphNode,
   PaddedFoot,
   WalkRow,
@@ -169,18 +168,15 @@ export function nodeText(
 // the label of the fold's deletion it is, as the tube maps print it
 export function edgeHtml(
   graph: Graph,
-  edge: GraphEdge,
+  edgeIndex: number,
   skip: DeletionEdge | PaddedFoot | undefined,
   nameOf: (id: string) => string,
   reference: string | undefined,
 ) {
+  const edge = graph.edges[edgeIndex]!
   const text = edgeHoverText(edge, skip, nameOf)
   const share = linkShareText(graph, edge)
-  const events = linkEventLines(
-    graph,
-    graph.threadEvents,
-    graph.edges.indexOf(edge),
-  )
+  const events = linkEventLines(graph, graph.threadEvents, edgeIndex)
   const said = text.deletion
     ? `${esc(deletionHoverText(text.deletion.bp, reference))}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
     : `Edge: ${esc(text.ends)}`

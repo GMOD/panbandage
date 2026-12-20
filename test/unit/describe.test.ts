@@ -315,8 +315,13 @@ const SKIP_GFA = [
 test("a link skipping reference sequence says how many bp of the named reference it skips, in the key's words", () => {
   const graph = loadGraph(SKIP_GFA, 'skip', { referencePath: 'GRCh38#0#chr1' })
   const [skip] = deletionEdges(graph)
-  const edge = graph.edges[skip!.edgeIndex]!
-  const html = edgeHtml(graph, edge, skip, id => id, referenceLabel(graph))
+  const html = edgeHtml(
+    graph,
+    skip!.edgeIndex,
+    skip,
+    id => id,
+    referenceLabel(graph),
+  )
   expect(html).toBe(
     'skips 50 bp of GRCh38 chr1<br>GRCh38#0#chr1:101-150<br>50% of the 2 haplotypes drawn',
   )
@@ -335,13 +340,7 @@ test('a graph whose reference W line states no start names no place for a node o
   )
   expect(nodeText(node, graph)).toBe('2, 50 bp')
   expect(
-    edgeHtml(
-      graph,
-      graph.edges[skip!.edgeIndex]!,
-      skip,
-      id => id,
-      referenceLabel(graph),
-    ),
+    edgeHtml(graph, skip!.edgeIndex, skip, id => id, referenceLabel(graph)),
   ).toBe('skips 50 bp of GRCh38 chr1<br>50% of the 2 haplotypes drawn')
 })
 
@@ -375,7 +374,7 @@ test('a fold to threads hovers its nodes and its skips with the labels the tube 
   const [skip] = deletionEdges(graph)
   const html = edgeHtml(
     graph,
-    graph.edges[skip!.edgeIndex]!,
+    skip!.edgeIndex,
     skip,
     id => id,
     referenceLabel(graph),
@@ -421,7 +420,7 @@ test("a padded foot a force layout routed says what its walk's run skips, as the
   const html = (routes: Record<number, { x: number; y: number }[]>) =>
     edgeHtml(
       graph,
-      graph.edges[foot]!,
+      foot,
       skipAt(graph, foot, deletionEdges(graph), routes),
       name => name,
       referenceLabel(graph),
@@ -463,7 +462,7 @@ test('a padded foot whose walks skip different stretches says only that it skips
   expect(
     edgeHtml(
       graph,
-      graph.edges[foot]!,
+      foot,
       skipAt(graph, foot, deletionEdges(graph), { [foot]: [{ x: 0, y: 0 }] }),
       name => name,
       referenceLabel(graph),
