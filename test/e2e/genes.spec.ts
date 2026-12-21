@@ -527,7 +527,7 @@ async function k12Genes(page: Page, contig: string) {
   // a gene that runs past the window is cut afresh, at its own span
   await page.locator('#locate').fill('pyrd')
   await page.locator('#locate').press('Enter')
-  await expect(page.locator('#legends')).toContainText('1,004,768-1,005,778')
+  await expect(page.locator('#legends')).toContainText('1.0048-1.0058 Mb (1 kb)')
   await expect(genes(page).filter({ hasText: 'pyrD' })).toHaveCount(1)
 
   await openGenesFile(page, 'mine.bed', K12_BED)
