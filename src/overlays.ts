@@ -398,11 +398,9 @@ function headsSwatch(ink: number, haloed: boolean) {
 
 const MOTIF_HEIGHT_PX = 16
 
-// a ring stands as tall as the ring it keys (its motif's height)
 function motifSwatch(swatch: KeyMotifSwatch) {
   const motif = keyMotif(swatch)
-  const height = Math.max(MOTIF_HEIGHT_PX, motif.height ?? 0)
-  return `<svg class="swatch-outline" width="${motif.width}" height="${height}" viewBox="0 ${-height / 2} ${motif.width} ${height}" aria-hidden="true">${motifSvg(motif)}</svg>`
+  return `<svg class="swatch-outline" width="${motif.width}" height="${MOTIF_HEIGHT_PX}" viewBox="0 ${-MOTIF_HEIGHT_PX / 2} ${motif.width} ${MOTIF_HEIGHT_PX}" aria-hidden="true">${motifSvg(motif)}</svg>`
 }
 
 // bandage-core's swatch as markup, beside its words in a legend row
@@ -431,7 +429,6 @@ function swatchHtml(swatch: GraphKeySwatch) {
     case 'skip':
     case 'turn':
     case 'lineEnd':
-    case 'ring':
     case 'tube':
       return motifSwatch(swatch)
     case 'outline':
