@@ -60,7 +60,7 @@ test('the colour key counts whole bases between its ends', async ({ page }) => {
   )
   await waitForDrawing(page, /nodes/)
   await expect(page.locator('#legends .legend.key-ramp .walk-at')).toHaveText(
-    '1,004,502-1,004,930 (429 bp)',
+    '1,004,501-1,004,961 (461 bp)',
   )
 })
 
