@@ -161,12 +161,12 @@ test("the legend is bandage-core's graph key: each skip row only where its mark 
   expect(asNodes).not.toContain('solid where too short')
 })
 
-test('the legend keys the node thickness ends and a lifted walk with what it fades', () => {
+test('the legend keys the node thickness ends and a lifted walk with what it fades and the skip it takes', () => {
   const lifted = legendAt(1200, ['a#1#c'])
   expect(lifted).toContain('<div class="legend-title">Node thickness</div>')
   expect(lifted).toContain('<strong>a#1#c</strong>')
   expect(lifted).toContain('<span>other haplotypes</span>')
-  expect(lifted).not.toMatch(/skips part of [^<]+/)
+  expect(lifted).toMatch(/skips part of [^<]+/)
 })
 
 test('the legend keys skipped sequence only where a hollow node is drawn', () => {
