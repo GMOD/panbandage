@@ -66,6 +66,8 @@ interface Level {
   list: MenuItem[]
   panel: HTMLElement
   opener?: HTMLButtonElement
+  // the opener's label
+  label?: string
   apex?: Point
 }
 
@@ -94,6 +96,14 @@ function itemHtml(item: MenuItem, i: number) {
     ? icon(item.checked ? 'radioOn' : 'radio', item.checked)
     : icon(item.checked ? 'checkboxOn' : 'checkbox', item.checked)
   return `<button type="button" role="${role}" aria-checked="${item.checked}" tabindex="-1" data-i="${i}"${disabled}>${label}${glyph}</button>`
+}
+
+// Where the item a submenu opened from is in its menu's items read again: the
+// one of its label, as a setting can add items before it, or the one in its
+// place, as a setting can be in the label
+function openerIndex(list: readonly MenuItem[], { label, opener }: Level) {
+  const at = list.findIndex(item => 'submenu' in item && item.label === label)
+  return at === -1 ? Number(opener!.dataset.i) : at
 }
 
 function labelOf(b: HTMLButtonElement) {
@@ -332,7 +342,14 @@ export function menuBar(bar: HTMLElement, given: Menu[]) {
     panel.setAttribute('role', 'menu')
     panel.setAttribute('aria-label', item.label)
     levels[depth]!.panel.append(panel)
-    const level = { items: item.submenu, list: [], panel, opener, apex }
+    const level = {
+      items: item.submenu,
+      list: [],
+      panel,
+      opener,
+      label: item.label,
+      apex,
+    }
     levels.push(level)
     opener.setAttribute('aria-expanded', 'true')
     fill(level)
@@ -383,14 +400,15 @@ export function menuBar(bar: HTMLElement, given: Menu[]) {
       fill(level)
       const child = levels[d + 1]
       if (child) {
-        const at = child.opener!.dataset.i!
-        const item = level.list[Number(at)]
+        const at = openerIndex(level.list, child)
+        const item = level.list[at]
         const opener = level.panel.querySelector<HTMLButtonElement>(
           `:scope > button[data-i="${at}"]`,
         )
         if (opener && item && 'submenu' in item && !item.disabled) {
           opener.setAttribute('aria-expanded', 'true')
           child.opener = opener
+          child.label = item.label
           child.items = item.submenu
         } else {
           closeFrom(d + 1)
