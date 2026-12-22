@@ -1,3 +1,4 @@
+import { FOLDED_WALKS } from '../foldedWalks'
 import {
   expect,
   gfa,
@@ -122,4 +123,29 @@ test('a click on a bar highlights its walk and selects its row; a second drops i
       name: 'Clear highlights',
     }),
   ).toBeDisabled()
+})
+
+test('walk rows under a graph folded to threads show each haplotype whole, and a point on one lights the node that draws it', async ({
+  page,
+}) => {
+  await page.route('**/examples/folded.gfa', route =>
+    route.fulfill({ body: FOLDED_WALKS }),
+  )
+  await openPage(
+    page,
+    gfa('folded.gfa', {
+      layout: { mode: 'force' },
+      rows: { show: true },
+      transform: [{ type: 'fold', threshold: 100 }],
+    }),
+  )
+  await waitForDrawing(page, /4 nodes/)
+  const labels = page.locator('#strip-labels')
+  await expect(labels.locator('text')).toHaveCount(4)
+  await expect(labels).toContainText('HG3#1')
+  const at = await onRow(page, 3)
+  await page.mouse.move(at.x, at.y)
+  await expect(page.locator('#strip-locator circle')).toHaveCount(2)
+  // each of the four walks passes the node, ticked over and under its bar
+  await expect(page.locator('#strip-marks rect')).toHaveCount(8)
 })

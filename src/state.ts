@@ -211,17 +211,21 @@ export function effectiveEngine() {
 // threshold and a tube map's fold are measured against, an `auto` threshold
 // the pane's px over the window as the exported figure's is
 function transformSpecOf(read: Graph): GraphSpec {
-  const mode = effectiveMode()
+  const asked = effectiveMode()
+  const mode = layoutModeByValue(asked).available(read) ? asked : 'force'
   return {
-    transform: stated.transform,
+    // walk rows draw no nodes to fold, and a fold would leave one row to the
+    // haplotypes that share a thread
+    transform:
+      mode === 'walkrows'
+        ? stated.transform?.filter(step => step.type !== 'fold')
+        : stated.transform,
     width:
       stepOf(stated, 'fold')?.threshold === 'auto'
         ? state.width || stated.width
         : undefined,
     sites: stated.sites?.encoding && { encoding: stated.sites.encoding },
-    layout: {
-      mode: layoutModeByValue(mode).available(read) ? mode : 'force',
-    },
+    layout: { mode },
     data: state.region ? { region: coreRegion(state.region) } : undefined,
   }
 }
@@ -261,7 +265,7 @@ export const hiddenVariants = () =>
 
 // The graph whose walks the pickers list: the walks read, which a fold step
 // folds into threads, or a popped bubble's own
-const walkedGraph = () =>
+export const walkedGraph = () =>
   state.stack.length > 0 ? state.graph : (state.read ?? state.graph)
 
 const factsOf = memo((graph: Graph | undefined, walked: Graph | undefined) => ({
@@ -362,23 +366,25 @@ export const pathsDrawn = () =>
 
 // Walk rows under the drawing: asked for, under a layout that draws nodes and
 // not while a tube map or walk rows are still on screen, for a graph with
-// walks, and not while a bubble is popped
+// walks, and not while a bubble is popped. They measure the walks read: a fold
+// step leaves one path to the haplotypes that share a thread, short of the
+// sites it hid
 export const stripRows = () =>
   walkStripApplies({
     rows: full().rows,
     mode: drawnMode(),
     drawsPicture: !!tube() || !!current().bars,
     popped: state.stack.length > 0,
-    walks: state.graph?.paths?.length ?? 0,
+    walks: walkedGraph()?.paths?.length ?? 0,
   })
-    ? rowsOf(state.graph, state.region)
+    ? rowsOf(walkedGraph(), state.region)
     : undefined
 
 // The rows the strip draws once the chosen layout is on screen and any popped
 // bubble is closed, which its genes are read for ahead of either
 export function stripRowsWanted() {
   const root = state.stack[0]
-  const graph = root?.graph ?? state.graph
+  const graph = state.read ?? root?.graph ?? state.graph
   const mode = root ? layoutModeByValue(root.mode) : drawnMode()
   return walkStripApplies({
     rows: full().rows,

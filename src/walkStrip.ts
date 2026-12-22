@@ -2,7 +2,6 @@ import {
   WALK_STRIP_CEILING_PX,
   segmentAt,
   stripGeneGaps,
-  stripMarks,
   stripRowAt,
   walkMarksTree,
   walkRowReadout,
@@ -19,17 +18,18 @@ import {
   stripTree,
 } from './derived'
 import { svgDom } from './elDom'
+import { heldMarks, heldNodes } from './heldMarks'
 import { walkRowsKeyHtml } from './overlays'
 import { keyReference } from './reference'
 import {
   abridged,
   axis,
   current,
-  facts,
   keyMedium,
   state,
   stripGenes,
   stripRows,
+  walkedGraph,
   walks,
 } from './state'
 import { ui } from './ui'
@@ -71,19 +71,21 @@ const barsOf = memo(
   ) => svgDom(stripTree(bars, frame, rampInterval(ramp), rowGenes, inks)),
 )
 
+const heldOf = memo(heldNodes)
+
 const marksOf = memo(
   (
     bars: WalkRows,
     frame: StripFrame,
     graph: Graph | undefined,
-    node: GraphNode | undefined,
+    nodes: readonly GraphNode[] | undefined,
   ) =>
     svgDom(
       walkMarksTree(
         bars,
         frame,
-        graph && node
-          ? stripMarks(graph, [bars.reference, ...bars.rows], node)
+        graph && nodes
+          ? heldMarks(graph, [bars.reference, ...bars.rows], nodes)
           : [],
       ),
     ),
@@ -216,8 +218,8 @@ function drawStrip() {
     marks: marksOf(
       bars,
       f,
-      state.graph,
-      id === null ? undefined : facts().nodeById.get(id),
+      walkedGraph(),
+      id === null ? undefined : heldOf(walkedGraph(), state.holder).get(id),
     ),
     labels: labelsOf(bars, f, state.walkLayers),
     key: keyOf(
@@ -288,10 +290,12 @@ function showTip(text: string | undefined, x = 0, y = 0) {
 
 ui.stripSvg.addEventListener('pointermove', e => {
   const at = hit(e)
-  const node =
-    at && state.graph
-      ? segmentAt(state.graph, at.row, at.offset, at.frame.scaleX)
+  const walked = walkedGraph()
+  const read =
+    at && walked
+      ? segmentAt(walked, at.row, at.offset, at.frame.scaleX)
       : undefined
+  const node = read === undefined ? undefined : state.holder.get(read)
   if ((node ?? null) !== state.hoveredNode || !!node !== state.stripHover) {
     state.hoveredNode = node ?? null
     state.hoveredEdge = null
