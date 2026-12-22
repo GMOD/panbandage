@@ -580,7 +580,8 @@ export function drawnPicture() {
           axis: axis(),
           version: state.positionsVersion,
         },
-        { collapsed: drawnFold() },
+        // the panels lift a walk each, along the links' own lines
+        facets[0]?.batch ?? paneBatch,
       )
     : undefined
 }
