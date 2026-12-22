@@ -485,3 +485,27 @@ test("a box whose carriers' copies differ in length gives their range in its hov
   )
   expect(nodeText(node, {})).toBe('r0, 32,737\u201332,739 bp')
 })
+
+const segment = (name: string, start: number, length: number) =>
+  `S\t${name}\t*\tLN:i:${length}\tSN:Z:GRCh38#0#chr8\tSO:i:${start}\tSR:i:0`
+
+test('a link that turns strand on the reference reads as an inversion, with its size and place', () => {
+  const graph = loadGraph(
+    [
+      segment('a', 0, 2000),
+      segment('b', 2000, 5000),
+      segment('c', 7000, 2000),
+      'L\ta\t+\tb\t+\t0M',
+      'L\tb\t+\tc\t+\t0M',
+      'L\ta\t+\tb\t-\t0M',
+      'L\tb\t-\tc\t+\t0M',
+    ].join('\n'),
+    'inversion',
+  )
+  const html = (edge: number) =>
+    edgeHtml(graph, edge, undefined, id => id, referenceLabel(graph))
+  const said = 'inversion, 5,000 bp of GRCh38 chr8<br>GRCh38#0#chr8:2,001-7,000'
+  expect(html(2)).toBe(said)
+  expect(html(3)).toBe(said)
+  expect(html(0)).toMatch(/^Edge: /)
+})

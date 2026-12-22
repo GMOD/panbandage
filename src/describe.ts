@@ -3,11 +3,13 @@ import {
   deletionHoverText,
   edgeHoverText,
   formatBp,
+  inversionHoverText,
   loadingText,
   nodeDepthText,
   panSNContig,
   rowSpan,
   statedLocus,
+  turnedStretch,
   walkRowReadout,
   walkedBp,
 } from '@jbrowse/bandage-core'
@@ -164,7 +166,11 @@ export function nodeText(
     .join(', ')
 }
 
-// A link that skips reference sequence says how much in the key's words, under
+const onNextLine = (where: string | undefined) =>
+  where ? `<br>${esc(where)}` : ''
+
+// A link that skips reference sequence, or turns strand on it as an inversion
+// does, says how much in the key's words, under
 // the label of the fold's deletion it is, as the tube maps print it
 export function edgeHtml(
   graph: Graph,
@@ -174,12 +180,20 @@ export function edgeHtml(
   reference: string | undefined,
 ) {
   const edge = graph.edges[edgeIndex]!
-  const text = edgeHoverText(edge, skip, nameOf)
+  const text = edgeHoverText(
+    edge,
+    skip,
+    nameOf,
+    undefined,
+    turnedStretch(edge, id => graph.nodes.find(node => node.id === id)),
+  )
   const share = linkShareText(graph, edge)
   const events = linkEventLines(graph, graph.threadEvents, edgeIndex)
   const said = text.deletion
-    ? `${esc(deletionHoverText(text.deletion.bp, reference))}${text.deletion.where ? `<br>${esc(text.deletion.where)}` : ''}`
-    : `Edge: ${esc(text.ends)}`
+    ? `${esc(deletionHoverText(text.deletion.bp, reference))}${onNextLine(text.deletion.where)}`
+    : text.inversion
+      ? `${esc(inversionHoverText(text.inversion.bp, reference))}${onNextLine(text.inversion.where)}`
+      : `Edge: ${esc(text.ends)}`
   return [
     ...events.map(line => `<strong>${esc(line)}</strong>`),
     said,
