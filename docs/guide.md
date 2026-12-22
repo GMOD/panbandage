@@ -159,9 +159,8 @@ loop can be read against the genes it lies in.
 
 - **On the drawing,** a gold outline rings each reference node an exon overlaps,
   and the gene's name is written beside it on a pale backing, so gold marks
-  exons alone. A gene the drawing holds only part of is named
-  `TNXB (partly in view)`. Hovering a name gives the gene's span and strand. The
-  last row of the key says which file or track the genes were read from, such as
+  exons alone. Hovering a name gives the gene's span and strand. The last row of
+  the key says which file or track the genes were read from, such as
   `exon, from NCBI RefSeq genes (hg38)`
 - **In a node's hover and details,** panbandage lists the genes a reference node
   overlaps: up to three in the hover, and all of them under **Genes** in the

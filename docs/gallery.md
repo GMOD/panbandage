@@ -13,8 +13,8 @@ where the other walks pass that node:
 ![LPA KIV-2 in eight HPRC samples, force-directed with its walk rows beneath](../img/kiv2_strip.png)
 
 The CFH locus and its CFHR genes are drawn for three HPRC samples. An edge skips
-CFHR3 and CFHR1. HG02055 and HG01123 take it, so their rows run 85 kb short, and
-HG00097 does not:
+CFHR3 and CFHR1. HG02055 and HG01123 take it, so they are 85 kb shorter here
+than GRCh38, and HG00097 does not:
 
 ![The CFH locus in three HPRC samples, force-directed with genes](../img/cfh_force.png)
 
@@ -27,7 +27,7 @@ The amylase locus is drawn as walk rows for four HPRC samples, with CAT's genes
 boxed and named. The boxes count AMY1 copies: one at 146 kb, two at 168 kb,
 three at 240 kb (as in GRCh38) and four at 318 kb. Charcoal marks a stretch off
 GRCh38's path, a thin line a stretch the graph left out (19 kb in HG00097#1),
-and "partial walk" a walk that leaves the cut region:
+and "≥ 227 kb" is the least length of a walk that leaves the cut region:
 
 ![The amylase locus in four HPRC samples, as walk rows with their genes](../img/amy1_rows.png)
 
