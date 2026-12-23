@@ -1,4 +1,5 @@
 import {
+  addressOf,
   expect,
   gfa,
   haplotypesMenu,
@@ -51,6 +52,23 @@ test('the selected node goes into the address, and a link selects it', async ({
   await page.keyboard.press('Escape')
   await expect(page.locator('#details')).toBeHidden()
   await expect.poll(() => linkBeside(page, 'node')).toBeNull()
+})
+
+test('a link followed as the page rewrites its address opens the link, not the graph it left', async ({
+  page,
+}) => {
+  await page.evaluate(
+    link => {
+      const left = location.href
+      location.hash = link
+      // a redraw of the graph it leaves, before the page hears of the link
+      history.replaceState(null, '', left)
+    },
+    addressOf(gfa('hprc_kiv2.gfa', { layout: { engine: 'stress' } })).slice(1),
+  )
+  await expect
+    .poll(() => linkSpec(page))
+    .toMatchObject({ layout: { engine: 'stress' } })
 })
 
 test('a link naming no such node says so', async ({ page }) => {

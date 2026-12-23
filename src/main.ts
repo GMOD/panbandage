@@ -32,7 +32,8 @@ await loadExamples()
 openFromAddress(location.hash)
 
 // a link pasted into the address of an open page, which the page's own
-// rewrites of the address never fire
-addEventListener('hashchange', () => {
-  openFromAddress(location.hash)
+// rewrites of the address never fire. The link is read from the event, since a
+// redraw of the last graph may have rewritten the address by the time it fires
+window.addEventListener('hashchange', event => {
+  openFromAddress(new URL(event.newURL).hash)
 })
