@@ -15,6 +15,7 @@ import {
   motifSvg,
   passLeader,
   walkKeyEntry,
+  walkOverlapsText,
   walkPosition,
   el,
   serializeEl,
@@ -47,6 +48,7 @@ import type {
   BubbleHalo,
   GeneGaps,
   GenePin,
+  Graph,
   GraphKeyEntry,
   GraphKeySection,
   GraphKeySwatch,
@@ -672,6 +674,8 @@ export function legendsHtml(o: {
   asked?: { chips: AskedChip[]; notes: readonly string[] }
   // what a tube map's fold left undrawn
   hidden?: HiddenVariants
+  // the walks whose lengths count overlapping sequence twice
+  overlaps?: Graph['walkOverlaps']
 }) {
   return [
     graphKeyHtml(o.key, o.at, o.unlabelled),
@@ -686,6 +690,9 @@ export function legendsHtml(o: {
       : '',
     o.hidden
       ? `<div class="legend"><div class="legend-note">${esc(foldedSitesText(o.hidden.variants, 0, o.hidden.underBp))}</div></div>`
+      : '',
+    o.overlaps
+      ? `<div class="legend"><div class="asked-note">${esc(walkOverlapsText(o.overlaps))}</div></div>`
       : '',
     o.walkBars
       ? walkRowsKeyHtml(

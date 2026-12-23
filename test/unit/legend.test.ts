@@ -140,6 +140,7 @@ function legendAt(
     referenceName: 'the reference',
     rowGenes: undefined,
     walkRamp: undefined,
+    overlaps: graph.walkOverlaps,
   })
 }
 
@@ -159,6 +160,13 @@ test("the legend is bandage-core's graph key: each skip row only where its mark 
   const asNodes = legendAt(150, [], SKIP, 'ref#0#chr', true)
   expect(asNodes).toMatch(/skips part of [^<]+/)
   expect(asNodes).not.toContain('solid where too short')
+})
+
+test('the legend says that walks over overlapping links count the shared sequence twice', () => {
+  expect(legendAt(1200)).not.toContain('overlap')
+  expect(legendAt(1200, [], SKIP.replaceAll('0M', '7M'))).toContain(
+    '2 walks cross links whose segments overlap by up to 7 bp',
+  )
 })
 
 test('the legend keys the node thickness ends and a lifted walk with what it fades and the skip it takes', () => {

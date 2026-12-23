@@ -967,6 +967,7 @@ function legendsOf(
           : undefined,
         at: hoveredOn,
         hidden: hiddenVariants(),
+        overlaps: graph.walkOverlaps,
         paths: pathsDrawn() && graph.paths ? pathLegend(graph.paths) : [],
         walkBars: d.bars,
         referenceName: keyReference(),

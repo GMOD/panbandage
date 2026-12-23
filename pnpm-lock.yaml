@@ -22,8 +22,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1
       '@jbrowse/bandage-core':
-        specifier: ^36.0.0
-        version: 36.0.0
+        specifier: ^37.0.0
+        version: 37.0.0
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -435,8 +435,8 @@ packages:
     resolution: {integrity: sha512-DD8M/4j/9e+9c01smho6pGipohFSgi0BEv9Rp3/YOTnoT/vIhBmSq5A5V3yXDtytwpZrjMRPmwHLJrKfssVSFA==}
     engines: {node: '>=20'}
 
-  '@gmod/gfa@1.1.0':
-    resolution: {integrity: sha512-Vpza0jyB/2ByWamj8w0XhMuuV6Ba9gppqzdbKCzazQZF2B6cfF9J6XQYVh+2tsVSF8FehcQei/lcs/7D0RcPgw==}
+  '@gmod/gfa@1.2.0':
+    resolution: {integrity: sha512-E68MnmRId2wj7ePBtWmQn0blj2T3gt3AtoSRe/W6LKEuONmDSHuUcafvGZpn7TWY/YF49iggQXcUByrj8SIEHg==}
 
   '@gmod/shared-read-cache@2.1.0':
     resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
@@ -610,8 +610,8 @@ packages:
     resolution: {integrity: sha512-4jGUWxOCBSg3i9qgrXTJK7ZONxFZwoHgujc4gYIB6L5ltGBexN98pz3rlAzrVWkZjDicc7W5XhlPK8sLBMYmFA==}
     engines: {node: '>=22.15.0'}
 
-  '@jbrowse/bandage-core@36.0.0':
-    resolution: {integrity: sha512-dwG2I/HnaKUCRqw0fNmNrdqxu217IVockAq4eHgp7YbD9M4IhX3t2+3Y4BEgFSMAq6QTkoON9jNMyPI+lyOpmQ==}
+  '@jbrowse/bandage-core@37.0.0':
+    resolution: {integrity: sha512-5p7IThKr5NlOT6jgvXSx7onbzuUou9nCGZ4I54aoXS/nNPmcW+GnsK5gUU5X0TCr8bmIhbZOliDhY0/ZJh04cQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -630,8 +630,8 @@ packages:
     resolution: {integrity: sha512-zToC0THd94TGr4cWMp9eOCRB8eeN004ncajZzVOoM8WEWV90YMTX5SX9zY6Nk1hhY7ASKWnfOmguXt7SoXaLzw==}
     engines: {node: '>=22'}
 
-  '@jbrowse/tubemap-core@7.1.1':
-    resolution: {integrity: sha512-S6jtSSB6TdbrUzGOfW6inJTaV2ME5lifhKeAG/cZ3sSwOxl6ensakniD00O+XszxXe6UfltXYza7Iv8oZ/obWA==}
+  '@jbrowse/tubemap-core@9.0.0':
+    resolution: {integrity: sha512-3meLdlLkU7iEvkz744KZOSCcmmZy7ITPd2YrHq0+yLfTRSR/ewVOMQMYWS+e04/hYxeUvGYstptkqp3wMpi77g==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -2929,7 +2929,7 @@ snapshots:
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/gfa@1.1.0': {}
+  '@gmod/gfa@1.2.0': {}
 
   '@gmod/shared-read-cache@2.1.0': {}
 
@@ -3051,16 +3051,16 @@ snapshots:
     dependencies:
       typescript: 7.1.2
 
-  '@jbrowse/bandage-core@36.0.0':
+  '@jbrowse/bandage-core@37.0.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
-      '@gmod/gfa': 1.1.0
+      '@gmod/gfa': 1.2.0
       '@gmod/gfa-tabix': 14.4.0
       '@gmod/tabix': 3.13.2
       '@jbrowse/graph-fmmm-layout': 1.2.1
       '@jbrowse/graph-fold': 5.0.0
       '@jbrowse/graph-stress-layout': 1.1.0
-      '@jbrowse/tubemap-core': 7.1.1
+      '@jbrowse/tubemap-core': 9.0.0
 
   '@jbrowse/graph-fmmm-layout@1.2.1': {}
 
@@ -3070,7 +3070,7 @@ snapshots:
 
   '@jbrowse/quick-lru@8.0.0': {}
 
-  '@jbrowse/tubemap-core@7.1.1': {}
+  '@jbrowse/tubemap-core@9.0.0': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 

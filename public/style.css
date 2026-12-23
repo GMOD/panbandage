@@ -938,6 +938,14 @@ main.faceted #back {
   white-space: normal;
 }
 
+/* wraps here, so a sentence does not widen the key and narrow the drawing
+   beside it; a phone's key fills the width, with the drawing under it */
+@media (min-width: 721px) {
+  .asked-note {
+    max-width: 240px;
+  }
+}
+
 .count-cell {
   display: grid;
 }
