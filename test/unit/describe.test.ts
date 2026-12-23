@@ -394,6 +394,39 @@ test('a fold to threads hovers its nodes and its skips with the labels the tube 
   ).not.toContain('in place of')
 })
 
+// HG002 reads the 3,000 bp of node 2 after the 4,000 bp of node 3, not before
+test('a link over a block its haplotype reads on the other side of the next one says the two are swapped, not that it skips one', () => {
+  const { graph } = transformed(
+    loadGraph(
+      [
+        'H\tVN:Z:1.1',
+        `S\t1\t${'A'.repeat(1000)}`,
+        `S\t2\t${'C'.repeat(3000)}`,
+        `S\t3\t${'G'.repeat(4000)}`,
+        `S\t4\t${'T'.repeat(1000)}`,
+        'L\t1\t+\t2\t+\t0M',
+        'L\t2\t+\t3\t+\t0M',
+        'L\t3\t+\t4\t+\t0M',
+        'L\t1\t+\t3\t+\t0M',
+        'L\t3\t+\t2\t+\t0M',
+        'L\t2\t+\t4\t+\t0M',
+        'W\tGRCh38\t0\tchr1\t0\t9000\t>1>2>3>4',
+        'W\tHG002\t1\tchr1\t0\t9000\t>1>3>2>4',
+      ].join('\n'),
+      'swap',
+      { referencePath: 'GRCh38#0#chr1' },
+    ),
+    { transform: [{ type: 'fold', threshold: 50 }] },
+  )
+  const said = deletionEdges(graph).map(skip =>
+    edgeHtml(graph, skip.edgeIndex, skip, id => id, referenceLabel(graph)),
+  )
+  expect(said).toEqual([
+    '<strong>3 kb swapped with the 4 kb after it, 1 haplotype</strong><br>3,000 bp of GRCh38 chr1, swapped with the 4,000 bp after it<br>GRCh38#0#chr1:1,001-4,000<br>50% of the 2 haplotypes drawn',
+    '<strong>4 kb swapped with the 3 kb before it, 1 haplotype</strong><br>4,000 bp of GRCh38 chr1, swapped with the 3,000 bp before it<br>GRCh38#0#chr1:4,001-8,000<br>50% of the 2 haplotypes drawn',
+  ])
+})
+
 // SV-rep-1k-10k: HG01109's 2 bp in place of 1,839 bp of GRCh38, whose routed
 // feet draw in a skip's ink, hovered as "Edge: r1 → x"
 test("a padded foot a force layout routed says what its walk's run skips, as the plugin does", () => {

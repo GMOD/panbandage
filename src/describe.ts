@@ -9,6 +9,7 @@ import {
   panSNContig,
   rowSpan,
   statedLocus,
+  swapHoverText,
   turnedStretch,
   walkRowReadout,
   walkedBp,
@@ -171,7 +172,9 @@ const onNextLine = (where: string | undefined) =>
 
 // A link that skips reference sequence, or turns strand on it as an inversion
 // does, says how much in the key's words, under
-// the label of the fold's deletion it is, as the tube maps print it
+// the label of the fold's deletion it is, as the tube maps print it. One over
+// a block its haplotypes read on the other side of its neighbour says the two
+// are swapped, since they skip neither
 export function edgeHtml(
   graph: Graph,
   edgeIndex: number,
@@ -189,11 +192,13 @@ export function edgeHtml(
   )
   const share = linkShareText(graph, edge)
   const events = linkEventLines(graph, graph.threadEvents, edgeIndex)
-  const said = text.deletion
-    ? `${esc(deletionHoverText(text.deletion.bp, reference))}${onNextLine(text.deletion.where)}`
-    : text.inversion
-      ? `${esc(inversionHoverText(text.inversion.bp, reference))}${onNextLine(text.inversion.where)}`
-      : `Edge: ${esc(text.ends)}`
+  const said = text.swap
+    ? `${esc(swapHoverText(text.swap.bp, text.swap.other, text.swap.first, reference))}${onNextLine(text.swap.where)}`
+    : text.deletion
+      ? `${esc(deletionHoverText(text.deletion.bp, reference))}${onNextLine(text.deletion.where)}`
+      : text.inversion
+        ? `${esc(inversionHoverText(text.inversion.bp, reference))}${onNextLine(text.inversion.where)}`
+        : `Edge: ${esc(text.ends)}`
   return [
     ...events.map(line => `<strong>${esc(line)}</strong>`),
     said,
