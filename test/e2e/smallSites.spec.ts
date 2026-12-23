@@ -228,10 +228,16 @@ test('a node or link the drawing folds is neither hovered nor selected, where dr
     'data-not-drawn',
     /^8 nodes under \d+ bp not drawn$/,
   )
-  // the view is the user's, so neither key refits it
-  await page.keyboard.press('+')
-  await page.keyboard.press('-')
+  // in to where the loop's links are long enough to point at, though its 8 bp
+  // still fold, and the view is the user's, so no toggle refits it
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('+')
+  }
   await page.waitForTimeout(500)
+  await expect(key).toHaveAttribute(
+    'data-not-drawn',
+    /^8 nodes under \d+ bp not drawn$/,
+  )
   const folded = new Set(await inked(page, 1))
   await toggleSmallSites(page)
   await expect(page.locator('#legends')).not.toHaveAttribute(
@@ -829,7 +835,7 @@ test('side by side, no key line under the panels says what the panels leave undr
   await expect(key).not.toHaveAttribute('data-not-drawn', /bp not drawn/)
   // six panels of the loop down a wide pane fill its height, and leave the
   // line its room
-  await page.setViewportSize({ width: 3000, height: 720 })
+  await page.setViewportSize({ width: 3000, height: 680 })
   const samples = Array.from({ length: 4 }, (_, i) => `s${i}`)
   const many = [
     LOOP,

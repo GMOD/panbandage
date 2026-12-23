@@ -188,7 +188,7 @@ export function edgeHtml(
     skip,
     nameOf,
     undefined,
-    turnedStretch(edge, id => graph.nodes.find(node => node.id === id)),
+    turnedStretch(graph, edge),
   )
   const share = linkShareText(graph, edge)
   const events = linkEventLines(graph, graph.threadEvents, edgeIndex)
