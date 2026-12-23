@@ -1,4 +1,8 @@
-import { specTubeMapFold, transformedGraph } from '@jbrowse/bandage-core'
+import {
+  TRANSFORM_STEPS,
+  specTubeMapFold,
+  transformedGraph,
+} from '@jbrowse/bandage-core'
 
 import type { Graph, GraphSpec, TransformStep } from '@jbrowse/bandage-core'
 
@@ -22,12 +26,6 @@ function hiddenBy(
   ).size
   return variants > 0 ? { variants, underBp: fold.threshold } : undefined
 }
-
-const STEP_ORDER: readonly TransformStep['type'][] = [
-  'fold',
-  'merge',
-  'unstrand',
-]
 
 // For each node of `before`, the node of `after` that draws it: itself, the
 // chain a merge made it part of, or the fold's node that holds its name
@@ -83,7 +81,7 @@ export function transformed(read: Graph, spec: GraphSpec) {
 }
 
 // The spec with its `type` step `step`, or none where `step` is undefined,
-// placed in the order fold, merge, unstrand among the steps it states
+// placed in core's order among the steps it states
 export function withStep(
   s: GraphSpec,
   type: TransformStep['type'],
@@ -91,7 +89,7 @@ export function withStep(
 ): GraphSpec {
   const rest = (s.transform ?? []).filter(t => t.type !== type)
   const later = rest.findIndex(
-    t => STEP_ORDER.indexOf(t.type) > STEP_ORDER.indexOf(type),
+    t => TRANSFORM_STEPS.indexOf(t.type) > TRANSFORM_STEPS.indexOf(type),
   )
   const steps = step
     ? rest.toSpliced(later < 0 ? rest.length : later, 0, step)
@@ -102,7 +100,4 @@ export function withStep(
 export const stepOf = <T extends TransformStep['type']>(
   s: GraphSpec,
   type: T,
-) =>
-  s.transform?.find(
-    (t): t is Extract<TransformStep, { type: T }> => t.type === type,
-  )
+) => s.transform?.find((t): t is TransformStep & { type: T } => t.type === type)
