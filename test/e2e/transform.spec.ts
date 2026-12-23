@@ -204,6 +204,28 @@ test('Layout › Fold variants › Auto folds a tube map as its pane needs: noth
     .toEqual([{ type: 'fold', threshold: 'auto' }])
 })
 
+test('a graph folded under Auto is folded anew where the pane takes another width, as core folds it at that width', async ({
+  page,
+}) => {
+  const file = 'hprc_mhc_class2.gfa'
+  await openPage(
+    page,
+    gfa(file, {
+      layout: { mode: 'anchored' },
+      genes: { show: false },
+      transform: [{ type: 'fold', threshold: 'auto' }],
+    }),
+  )
+  await waitForDrawing(page, /Anchored/)
+  const hidden = page.locator('#legends').getByText(/variants? under .* hidden/)
+  const wide = await hidden.textContent()
+
+  await page.setViewportSize({ width: 900, height: 720 })
+  await expect(hidden).not.toHaveText(wide!)
+  const svg = await svgExport(page)
+  expect(svg).toBe(await coreFigure(file, figureSpecOf(svg)))
+})
+
 test('find, and a link naming a node, select the merged chain a node read was merged into', async ({
   page,
 }) => {

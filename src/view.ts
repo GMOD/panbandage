@@ -55,6 +55,7 @@ import {
   withHollowMark,
 } from './hollow'
 import { rowLink } from './jbrowse'
+import { relayout } from './layout'
 import {
   esc,
   graphKeyHtml,
@@ -81,6 +82,7 @@ import {
   drawnMode,
   facetOf,
   facts,
+  foldsByWidth,
   hiddenVariants,
   keyMedium,
   keyMovesFit,
@@ -1328,11 +1330,25 @@ export function showCaption() {
   }
 }
 
-new ResizeObserver(() => {
+function measurePane() {
   state.width = ui.pane.clientWidth
   state.height = ui.pane.clientHeight
+}
+
+let refoldTimer: ReturnType<typeof setTimeout> | undefined
+
+// Measured once before a graph is read, since an `auto` fold hides variants by
+// the pane's width and the observer first runs after the page is laid out
+measurePane()
+new ResizeObserver(() => {
+  const { width } = state
+  measurePane()
   if (state.owner === 'fit') {
     fit()
   }
   rebuild()
+  if (state.width !== width && foldsByWidth()) {
+    clearTimeout(refoldTimer)
+    refoldTimer = setTimeout(() => void relayout(), REBUILD_DEBOUNCE_MS)
+  }
 }).observe(ui.pane)

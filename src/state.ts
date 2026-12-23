@@ -207,6 +207,13 @@ export function effectiveEngine() {
   return state.engineOverride ?? layoutOf().engine
 }
 
+// Whether the graph on screen is folded by the pane's width, so another width
+// folds it anew
+export const foldsByWidth = () =>
+  !!state.read &&
+  state.stack.length === 0 &&
+  stepOf(stated, 'fold')?.threshold === 'auto'
+
 // What the transform reads of the spec: its steps, and what a fold step's
 // threshold and a tube map's fold are measured against, an `auto` threshold
 // the pane's px over the window as the exported figure's is
