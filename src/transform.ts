@@ -1,5 +1,6 @@
 import {
   TRANSFORM_STEPS,
+  nodeHolders,
   specTubeMapFold,
   transformedGraph,
 } from '@jbrowse/bandage-core'
@@ -27,27 +28,6 @@ function hiddenBy(
   return variants > 0 ? { variants, underBp: fold.threshold } : undefined
 }
 
-// For each node of `before`, the node of `after` that draws it: itself, the
-// chain a merge made it part of, or the fold's node that holds its name
-function holders(before: Graph, after: Graph) {
-  const idOfName = new Map(before.nodes.map(n => [n.name, n.id]))
-  const kept = new Set(after.nodes.map(n => n.id))
-  const held = new Map(
-    after.nodes.flatMap(n =>
-      (n.members ?? []).flatMap(name => {
-        const id = idOfName.get(name)
-        return id === undefined ? [] : [[id, n.id] as const]
-      }),
-    ),
-  )
-  return new Map(
-    before.nodes.flatMap(n => {
-      const to = kept.has(n.id) ? n.id : held.get(n.id)
-      return to === undefined ? [] : [[n.id, to] as const]
-    }),
-  )
-}
-
 // The graph a spec's transform draws, by core's transformedGraph a step at a
 // time, with the node on it that draws each node read, by id, and what a tube
 // map's fold hid
@@ -61,7 +41,7 @@ export function transformed(read: Graph, spec: GraphSpec) {
       const stepSpec = { ...spec, transform: [step] }
       const fold = specTubeMapFold(graph, stepSpec)
       const next = fold?.graph ?? transformedGraph(graph, stepSpec)
-      const held = holders(graph, next)
+      const held = nodeHolders(graph, next)
       return {
         graph: next,
         hidden: fold ? hiddenBy(fold) : hidden,

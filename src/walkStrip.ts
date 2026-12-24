@@ -1,7 +1,9 @@
 import {
   WALK_STRIP_CEILING_PX,
+  heldNodes,
   segmentAt,
   stripGeneGaps,
+  stripMarks,
   stripRowAt,
   walkMarksTree,
   walkRowReadout,
@@ -18,7 +20,6 @@ import {
   stripTree,
 } from './derived'
 import { svgDom } from './elDom'
-import { heldMarks, heldNodes } from './heldMarks'
 import { walkRowsKeyHtml } from './overlays'
 import { keyReference } from './reference'
 import {
@@ -85,7 +86,7 @@ const marksOf = memo(
         bars,
         frame,
         graph && nodes
-          ? heldMarks(graph, [bars.reference, ...bars.rows], nodes)
+          ? stripMarks(graph, [bars.reference, ...bars.rows], nodes)
           : [],
       ),
     ),
@@ -210,6 +211,7 @@ function drawStrip() {
   const f = frameFor(bars)
   const ramp = current().ramp
   const id = state.hoveredNode ?? state.selectedNode
+  const walked = walkedGraph()
   const rowGenes = stripGenes(bars)
   const inks = rowInksOf(walks())
   const genes = stripGeneGaps(f, rowGenes, state.walkGeneNote)
@@ -218,8 +220,8 @@ function drawStrip() {
     marks: marksOf(
       bars,
       f,
-      walkedGraph(),
-      id === null ? undefined : heldOf(walkedGraph(), state.holder).get(id),
+      walked,
+      walked && id !== null ? heldOf(walked, state.holder).get(id) : undefined,
     ),
     labels: labelsOf(bars, f, state.walkLayers),
     key: keyOf(
