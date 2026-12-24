@@ -83,3 +83,22 @@ test("a tube map's fold says how many variants it hid, each once however many wa
     transformed(read, { ...tubes, layout: { mode: 'anchored' } }).hidden,
   ).toBeUndefined()
 })
+
+test('blocks read in swapped order are marked where the spec has no step', () => {
+  const swapped = loadGraph(
+    [
+      ...['a', 'b', 'c', 'd'].map(n => `S\t${n}\t*\tLN:i:3000`),
+      ...['a b', 'b c', 'c d', 'a c', 'c b', 'b d'].map(
+        l => `L\t${l.replace(' ', '\t+\t')}\t+\t0M`,
+      ),
+      'W\tREF\t0\tchr1\t0\t12000\t>a>b>c>d',
+      'W\tH1\t1\tchr1\t0\t12000\t>a>c>b>d',
+    ].join('\n'),
+    'swap',
+  )
+  const { graph, holder } = transformed(swapped, {})
+  expect(
+    graph.edges.filter(e => e.swapped).map(e => `${e.from} ${e.to}`),
+  ).toEqual(['a+ c+', 'b+ d+'])
+  expect([...holder.keys()]).toEqual(swapped.nodes.map(n => n.id))
+})

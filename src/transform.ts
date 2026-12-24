@@ -32,7 +32,8 @@ function hiddenBy(
 // time, with the node on it that draws each node read, by id, and what a tube
 // map's fold hid
 export function transformed(read: Graph, spec: GraphSpec) {
-  return (spec.transform ?? []).reduce<{
+  const steps = spec.transform ?? []
+  return steps.reduce<{
     graph: Graph
     holder: Map<string, string>
     hidden?: HiddenVariants
@@ -54,7 +55,8 @@ export function transformed(read: Graph, spec: GraphSpec) {
       }
     },
     {
-      graph: read,
+      // with no step core still marks blocks read in swapped order
+      graph: steps.length > 0 ? read : transformedGraph(read, spec),
       holder: new Map(read.nodes.map(n => [n.id, n.id])),
     },
   )
