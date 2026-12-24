@@ -422,8 +422,8 @@ test('a link over a block its haplotype reads on the other side of the next one 
     edgeHtml(graph, skip.edgeIndex, skip, id => id, referenceLabel(graph)),
   )
   expect(said).toEqual([
-    '<strong>3 kb swapped with the 4 kb after it, 1 haplotype</strong><br>3,000 bp of GRCh38 chr1, swapped with the 4,000 bp after it<br>GRCh38#0#chr1:1,001-4,000<br>50% of the 2 haplotypes drawn',
-    '<strong>4 kb swapped with the 3 kb before it, 1 haplotype</strong><br>4,000 bp of GRCh38 chr1, swapped with the 3,000 bp before it<br>GRCh38#0#chr1:4,001-8,000<br>50% of the 2 haplotypes drawn',
+    '<strong>3 kb swapped with the 4 kb after it, 1 haplotype</strong><br>3,000 bp of GRCh38 chr1, swapped with the 4,000 bp after it<br>GRCh38#0#chr1:1,001-4,000',
+    '<strong>4 kb swapped with the 3 kb before it, 1 haplotype</strong><br>4,000 bp of GRCh38 chr1, swapped with the 3,000 bp before it<br>GRCh38#0#chr1:4,001-8,000',
   ])
 })
 

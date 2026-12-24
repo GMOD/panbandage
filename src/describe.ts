@@ -174,7 +174,9 @@ const onNextLine = (where: string | undefined) =>
 // does, says how much in the key's words, under
 // the label of the fold's deletion it is, as the tube maps print it. One over
 // a block its haplotypes read on the other side of its neighbour says the two
-// are swapped, since they skip neither
+// are swapped, since they skip neither. The fold's label counts its haplotypes,
+// `deletion 1 kb, 1 of 2 haplotypes`, so such a link gives no share of the
+// haplotypes drawn, which would count them again among another total
 export function edgeHtml(
   graph: Graph,
   edgeIndex: number,
@@ -190,8 +192,8 @@ export function edgeHtml(
     undefined,
     turnedStretch(graph, edge),
   )
-  const share = linkShareText(graph, edge)
   const events = linkEventLines(graph, graph.threadEvents, edgeIndex)
+  const share = events.length > 0 ? undefined : linkShareText(graph, edge)
   const said = text.swap
     ? `${esc(swapHoverText(text.swap.bp, text.swap.other, text.swap.first, reference))}${onNextLine(text.swap.where)}`
     : text.deletion
