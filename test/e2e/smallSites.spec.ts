@@ -222,6 +222,8 @@ test('a loop the drawing lays a few dozen px across folds by its few bp at the f
 test('a node or link the drawing folds is neither hovered nor selected, where drawn it would be', async ({
   page,
 }) => {
+  // it hovers each inked px of the loop twice, two frames at a time: 27 s
+  test.slow()
   await openLoop(page)
   const key = page.locator('#legends')
   await expect(key).toHaveAttribute(
