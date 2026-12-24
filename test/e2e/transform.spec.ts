@@ -15,6 +15,7 @@ import {
   expect,
   gfa,
   haplotypesMenu,
+  linkBeside,
   linkSpec,
   menuButton,
   openMenu,
@@ -224,6 +225,33 @@ test('a graph folded under Auto is folded anew where the pane takes another widt
   await expect(hidden).not.toHaveText(wide!)
   const svg = await svgExport(page)
   expect(svg).toBe(await coreFigure(file, figureSpecOf(svg)))
+})
+
+test('a zoomed graph folded anew for a narrower pane keeps its zoom', async ({
+  page,
+}) => {
+  await openPage(
+    page,
+    gfa('hprc_mhc_class2.gfa', {
+      layout: { mode: 'anchored' },
+      genes: { show: false },
+      transform: [{ type: 'fold', threshold: 'auto' }],
+    }),
+  )
+  await waitForDrawing(page, /Anchored/)
+  const hidden = page.locator('#legends').getByText(/variants? under .* hidden/)
+  const wide = await hidden.textContent()
+  await page.locator('#zoom-in').click()
+  await page.locator('#zoom-in').click()
+  const zoom = () => linkBeside(page, 'view')?.split(',')[2]
+  await expect.poll(zoom).toBeDefined()
+  const zoomed = zoom()
+
+  await page.setViewportSize({ width: 900, height: 720 })
+  await expect(hidden).not.toHaveText(wide!)
+  // longer than the address waits to write a view that moved
+  await page.waitForTimeout(1000)
+  expect(zoom()).toBe(zoomed)
 })
 
 test('find, and a link naming a node, select the merged chain a node read was merged into', async ({

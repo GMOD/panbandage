@@ -1350,6 +1350,9 @@ new ResizeObserver(() => {
   rebuild()
   if (state.width !== width && foldsByWidth()) {
     clearTimeout(refoldTimer)
-    refoldTimer = setTimeout(() => void relayout(), REBUILD_DEBOUNCE_MS)
+    refoldTimer = setTimeout(
+      () => void relayout(undefined, true),
+      REBUILD_DEBOUNCE_MS,
+    )
   }
 }).observe(ui.pane)

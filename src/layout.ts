@@ -36,8 +36,14 @@ function forceOf(graph: Graph) {
   )
 }
 
-// `said` is what the page says it is doing while a force layout runs
-export async function relayout(said = 'Computing force-directed layout') {
+// `said` is what the page says it is doing while a force layout runs. A view the
+// user placed holds where `keepsView`, for the same graph folded anew, and both
+// drawings are along the reference's bp, so that what was on screen still is
+export async function relayout(
+  said = 'Computing force-directed layout',
+  keepsView = false,
+) {
+  const wasAlong = keepsView && state.layout?.referenceAxis === true
   showTransformed()
   const graph = state.graph
   if (!graph) {
@@ -63,10 +69,14 @@ export async function relayout(said = 'Computing force-directed layout') {
       state.layout = result
       state.layoutMode = layoutMode
       state.layoutMs = duration
-      state.owner = 'fit'
+      const holds =
+        wasAlong && result.referenceAxis === true && state.owner === 'user'
       state.positionsVersion++
       releasePicture()
-      fitBesideKey()
+      if (!holds) {
+        state.owner = 'fit'
+        fitBesideKey()
+      }
       rebuild()
       if (takeAskedView()) {
         rebuild()
