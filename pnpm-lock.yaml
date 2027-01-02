@@ -22,8 +22,8 @@ importers:
         specifier: ^2.0.2
         version: 2.0.2
       '@jbrowse/bandage-core':
-        specifier: ^46.1.0
-        version: 46.1.0
+        specifier: ^46.2.0
+        version: 46.2.0
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -619,8 +619,8 @@ packages:
     resolution: {integrity: sha512-WV8ezwDJuoo4uGpCsw5NwljBfS6m5keOmAibxuPE54vwBvwq4zdqvPiO9lsxAURb4WsWAMDjCN7kHG5RPT22AQ==}
     engines: {node: '>=22.15.0'}
 
-  '@jbrowse/bandage-core@46.1.0':
-    resolution: {integrity: sha512-JPq05FLmz7Ke6Oq0qRA5HlCR6accYIP/4Hy+7PtaxO6CfRAQmGRpDo3NBX1n24jzU1eTlhjJeN1yh6CbsWESww==}
+  '@jbrowse/bandage-core@46.2.0':
+    resolution: {integrity: sha512-2L3xIAha0iYU4Je2U7zBgvlwT3JcnkxNqo+ixrQAk8yJWkrkTheVglchCqkErF3B9UTh/eHzTo1X18n3eFYMHg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -628,8 +628,8 @@ packages:
     resolution: {integrity: sha512-VX2ln4oGW6JL41bJyWlpcojCcoOdAfs7wtGbukL84NatWWxJudI7p49GD/6fA9OIAzt2Zfo0hEWXnBY0pshn+g==}
     engines: {node: '>=20'}
 
-  '@jbrowse/graph-fold@6.3.2':
-    resolution: {integrity: sha512-IgCnUF3OtyeWBFjwV0D3zlyumeZkDxtYxpL07d8QZrkqE5Q/XDT0iK6pZMQ6nofA7kxAqmLrUgXzKq+TLFy5+Q==}
+  '@jbrowse/graph-fold@7.0.0':
+    resolution: {integrity: sha512-PCKsk5nkHlsSTn2IvEdhUkFNPoX6tSkTgS7SYvjdyl+nD0ZvDU6QdVstE2wg/If6L+o81Y2xugIEbteOSSON7w==}
 
   '@jbrowse/graph-stress-layout@2.0.2':
     resolution: {integrity: sha512-8KTO4Ufckkw5tEw6F8jW9U8sdsjnAeb6H5mR6w8ie3iTuv5gRdTh5NrhfEF4R7CWTqOqUbGIOzuaTlbAbtcxNg==}
@@ -2969,20 +2969,20 @@ snapshots:
     dependencies:
       typescript: 7.1.2
 
-  '@jbrowse/bandage-core@46.1.0':
+  '@jbrowse/bandage-core@46.2.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.2.1
       '@gmod/gfa-tabix': 14.11.1
       '@gmod/tabix': 3.13.4
       '@jbrowse/graph-fmmm-layout': 1.3.0
-      '@jbrowse/graph-fold': 6.3.2
+      '@jbrowse/graph-fold': 7.0.0
       '@jbrowse/graph-stress-layout': 2.0.2
       '@jbrowse/tubemap-core': 10.1.0
 
   '@jbrowse/graph-fmmm-layout@1.3.0': {}
 
-  '@jbrowse/graph-fold@6.3.2': {}
+  '@jbrowse/graph-fold@7.0.0': {}
 
   '@jbrowse/graph-stress-layout@2.0.2': {}
 

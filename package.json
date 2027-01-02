@@ -28,7 +28,7 @@
     "@gmod/gfa-tabix": "^14.11.1",
     "@gmod/tabix": "^3.13.4",
     "@jbrowse/autogen": "^2.0.2",
-    "@jbrowse/bandage-core": "^46.1.0",
+    "@jbrowse/bandage-core": "^46.2.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
